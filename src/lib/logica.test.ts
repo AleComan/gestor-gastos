@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { generarCsv } from './csv';
 import { mensajeError } from './errores';
-import { fechaCorta, hoy, nombreDia, sumarMeses } from './fechas';
+import { diaAnterior, fechaCorta, hoy, nombreDia, sumarMeses } from './fechas';
 import { centimosATexto, formatearEuros, parsearImporte } from './importes';
 import { diaTrasEditar, fechaEnMes, ocurrenciasPendientes } from './recurrentes';
 import {
+  categoriasFrecuentes,
   evolucion,
   gastosPorCategoria,
   ordenarCategorias,
@@ -292,5 +293,32 @@ describe('generarCsv', () => {
       '2026-11-05;gasto;Restaurantes;15,00;60,00;"Cena; ""amigos""";;',
       "2026-11-05;gasto;Restaurantes;2,50;;'=SUMA(A1);deseo;",
     ]);
+  });
+});
+
+describe('diaAnterior', () => {
+  it('cruza el cambio de mes y de año', () => {
+    expect(diaAnterior('2026-11-01')).toBe('2026-10-31');
+    expect(diaAnterior('2026-01-01')).toBe('2025-12-31');
+    expect(diaAnterior('2024-03-01')).toBe('2024-02-29');
+  });
+});
+
+describe('categoriasFrecuentes', () => {
+  const usos = (id: string, n: number, tipo: Movimiento['tipo'] = 'gasto') =>
+    Array.from({ length: n }, () => mov({ categoria_id: id, tipo }));
+
+  it('ordena por uso, ignora el otro tipo y pide al menos dos usos', () => {
+    const movs = [...usos('c1', 3), ...usos('c2', 5), ...usos('c4', 1), ...usos('c3', 9, 'ingreso')];
+    expect(categoriasFrecuentes(movs, 'gasto')).toEqual(['c2', 'c1']);
+  });
+
+  it('limita cuántas devuelve', () => {
+    const movs = ['a', 'b', 'c', 'd', 'e'].flatMap((id) => usos(id, 2));
+    expect(categoriasFrecuentes(movs, 'gasto', 3)).toHaveLength(3);
+  });
+
+  it('devuelve vacío si no hay historial', () => {
+    expect(categoriasFrecuentes([], 'gasto')).toEqual([]);
   });
 });

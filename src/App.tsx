@@ -175,6 +175,7 @@ function Principal({ email }: { email: string }) {
             categorias={categorias}
             subcategorias={subcategorias}
             cargando={cargando}
+            movimientos={movimientos}
             dia={dia}
             onGuardado={recargar}
           />

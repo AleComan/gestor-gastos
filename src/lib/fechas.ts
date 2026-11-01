@@ -40,6 +40,13 @@ function diaADate(fecha: string): Date {
   return new Date(a, m - 1, d);
 }
 
+/** El día anterior, como "2026-10-31". */
+export function diaAnterior(fecha: string): string {
+  const dia = diaADate(fecha);
+  dia.setDate(dia.getDate() - 1);
+  return hoy(dia);
+}
+
 /** "Hoy, 1 de noviembre", "Ayer, 31 de octubre" o "Viernes, 30 de octubre". */
 export function nombreDia(fecha: string, referencia = hoy()): string {
   const dia = diaADate(fecha);

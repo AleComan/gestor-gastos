@@ -1,5 +1,5 @@
 import { mesDe, sumarMeses } from './fechas';
-import type { Categoria, Movimiento } from './tipos';
+import type { Categoria, Movimiento, Tipo } from './tipos';
 
 export const MESES_EVOLUCION = 6;
 
@@ -108,4 +108,22 @@ export function techoEje(valor: number): number {
 export function ordenarCategorias(categorias: Categoria[]): Categoria[] {
   const esOtros = (c: Categoria) => (c.nombre.startsWith('Otros') ? 1 : 0);
   return [...categorias].sort((a, b) => esOtros(a) - esOtros(b) || a.nombre.localeCompare(b.nombre, 'es'));
+}
+
+const MOVIMIENTOS_RECIENTES = 100;
+const USOS_MINIMOS = 2;
+
+/** Ids de las categorías más usadas en los últimos movimientos del tipo dado, de más a menos. Pide al menos dos usos. */
+export function categoriasFrecuentes(movimientos: Movimiento[], tipo: Tipo, cuantas = 4): string[] {
+  const usos = new Map<string, number>();
+  movimientos
+    .filter((m) => m.tipo === tipo)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha))
+    .slice(0, MOVIMIENTOS_RECIENTES)
+    .forEach((m) => usos.set(m.categoria_id, (usos.get(m.categoria_id) ?? 0) + 1));
+  return [...usos]
+    .filter(([, n]) => n >= USOS_MINIMOS)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, cuantas)
+    .map(([id]) => id);
 }

@@ -1,7 +1,8 @@
 import { type SyntheticEvent, type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from 'react';
 import { borrarMovimiento, guardarMovimiento } from '../lib/api';
-import { hoy } from '../lib/fechas';
+import { diaAnterior, hoy } from '../lib/fechas';
 import { centimosATexto, formatearEuros, parsearImporte } from '../lib/importes';
+import { categoriasFrecuentes } from '../lib/resumen';
 import {
   type Categoria,
   type Movimiento,
@@ -19,6 +20,8 @@ interface Props {
   categorias: Categoria[];
   subcategorias: Subcategoria[];
   cargando?: boolean;
+  /** Los ya cargados: de ellos salen las categorías más usadas. */
+  movimientos?: Movimiento[];
   /** Fecha de hoy, que cambia si la app sigue abierta de un día para otro. */
   dia?: string;
   inicial?: Movimiento;
@@ -30,6 +33,7 @@ export function FormularioMovimiento({
   categorias,
   subcategorias,
   cargando = false,
+  movimientos = [],
   dia,
   inicial,
   onGuardado,
@@ -73,6 +77,10 @@ export function FormularioMovimiento({
 
   const delTipo = categorias.filter((c) => c.tipo === tipo);
   const subsDeCategoria = subcategorias.filter((s) => s.categoria_id === categoriaId);
+  const frecuentes = inicial
+    ? []
+    : categoriasFrecuentes(movimientos, tipo).flatMap((id) => delTipo.find((c) => c.id === id) ?? []);
+  const hoyEs = dia ?? hoy();
   const totalCentimos = parsearImporte(total);
   const parteCentimos = parsearImporte(miParte);
   const devuelven =
@@ -91,6 +99,12 @@ export function FormularioMovimiento({
       primera?.focus();
       primera?.scrollIntoView({ block: 'center' });
     }
+  }
+
+  function elegirCategoria(c: Categoria) {
+    if (c.id !== categoriaId) setSubcategoriaId('');
+    setCategoriaId(c.id);
+    limpiarAvisos();
   }
 
   /** Con el teclado abierto no se ven las categorías: al tocar un botón se cierra. */
@@ -232,6 +246,23 @@ export function FormularioMovimiento({
         <span aria-hidden="true">€</span>
       </label>
 
+      {frecuentes.length > 0 && (
+        <div className="frecuentes" role="group" aria-label="Categorías frecuentes">
+          {frecuentes.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className="chip-categoria"
+              aria-pressed={categoriaId === c.id}
+              onClick={() => elegirCategoria(c)}
+            >
+              <span aria-hidden="true">{c.icono}</span>
+              {c.nombre}
+            </button>
+          ))}
+        </div>
+      )}
+
       <fieldset className="categorias" ref={refCategorias}>
         <legend className="oculto">Categoría</legend>
         {delTipo.map((c) => (
@@ -240,11 +271,7 @@ export function FormularioMovimiento({
             type="button"
             className="categoria"
             aria-pressed={categoriaId === c.id}
-            onClick={() => {
-              if (c.id !== categoriaId) setSubcategoriaId('');
-              setCategoriaId(c.id);
-              limpiarAvisos();
-            }}
+            onClick={() => elegirCategoria(c)}
           >
             <span className="categoria-icono" aria-hidden="true">
               {c.icono}
@@ -310,10 +337,26 @@ export function FormularioMovimiento({
         </div>
       )}
 
-      <label className="campo">
-        Fecha
-        <input type="date" required value={fecha} onChange={(e) => setFecha(e.target.value)} />
-      </label>
+      <div className="fila-fecha">
+        <label className="campo">
+          Fecha
+          <input type="date" required value={fecha} onChange={(e) => setFecha(e.target.value)} />
+        </label>
+        {[
+          ['Hoy', hoyEs],
+          ['Ayer', diaAnterior(hoyEs)],
+        ].map(([texto, valor]) => (
+          <button
+            key={texto}
+            type="button"
+            className="boton boton-chip"
+            aria-pressed={fecha === valor}
+            onClick={() => setFecha(valor)}
+          >
+            {texto}
+          </button>
+        ))}
+      </div>
 
       <details className="mas-detalles" open={detallesAbiertos}>
         <summary>

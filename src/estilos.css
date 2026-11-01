@@ -1336,3 +1336,52 @@ button.categoria:active {
   background-color: var(--fondo);
   background-image: linear-gradient(var(--peligro-suave), var(--peligro-suave));
 }
+
+.frecuentes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip-categoria {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 14px;
+  background: var(--superficie);
+  border: 1.5px solid var(--borde);
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    transform 0.35s var(--muelle);
+}
+.chip-categoria:active {
+  transform: scale(0.95);
+}
+.chip-categoria[aria-pressed='true'] {
+  border-color: var(--vivo);
+  background: var(--vivo);
+  color: #fff;
+}
+
+.fila-fecha {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+.fila-fecha > .campo {
+  flex: 1;
+}
+.boton-chip {
+  padding-inline: 14px;
+  font-size: 0.875rem;
+}
+.boton-chip[aria-pressed='true'] {
+  border-color: var(--acento);
+  background: var(--acento-suave);
+  color: var(--acento);
+}
