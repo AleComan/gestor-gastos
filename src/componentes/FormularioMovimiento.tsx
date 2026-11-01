@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { type SyntheticEvent, type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from 'react';
 import { borrarMovimiento, guardarMovimiento } from '../lib/api';
 import { hoy } from '../lib/fechas';
 import { centimosATexto, formatearEuros, parsearImporte } from '../lib/importes';
@@ -19,8 +19,6 @@ interface Props {
   categorias: Categoria[];
   subcategorias: Subcategoria[];
   cargando?: boolean;
-  /** Si está en pantalla: el formulario de apuntar sigue montado para no perder lo escrito. */
-  activo?: boolean;
   /** Fecha de hoy, que cambia si la app sigue abierta de un día para otro. */
   dia?: string;
   inicial?: Movimiento;
@@ -32,7 +30,6 @@ export function FormularioMovimiento({
   categorias,
   subcategorias,
   cargando = false,
-  activo = true,
   dia,
   inicial,
   onGuardado,
@@ -61,10 +58,6 @@ export function FormularioMovimiento({
   const refDia = useRef(dia);
   // Se abre solo si ya hay algo escrito; después manda lo que haga el usuario.
   const detallesAbiertos = useRef(Boolean(inicial?.tipo_gasto || inicial?.descripcion)).current;
-
-  useEffect(() => {
-    if (activo && !inicial) refImporte.current?.focus();
-  }, [activo, inicial]);
 
   // Si la fecha seguía en "hoy" y ha cambiado el día, pasa al nuevo; si la elegiste a mano, se respeta.
   useEffect(() => {
@@ -100,6 +93,19 @@ export function FormularioMovimiento({
     }
   }
 
+  /** Con el teclado abierto no se ven las categorías: al tocar un botón se cierra. */
+  function cerrarTeclado(e: MouseEvent<HTMLFormElement>) {
+    const activo = document.activeElement;
+    if ((e.target as HTMLElement).closest('button') && activo instanceof HTMLInputElement) activo.blur();
+  }
+
+  /** Intro en un importe cierra el teclado en vez de enviar un formulario aún incompleto. */
+  function cerrarConEnter(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    e.currentTarget.blur();
+  }
+
   function limpiarAvisos() {
     setError(null);
     setInvalido(null);
@@ -117,12 +123,17 @@ export function FormularioMovimiento({
     }
   }
 
-  async function enviar(e: FormEvent) {
+  async function enviar(e: SyntheticEvent) {
     e.preventDefault();
     setGuardado(null);
 
     if (!totalCentimos) return fallo('Escribe un importe válido, por ejemplo 12,50.', 'importe');
-    if (!categoriaId) return fallo('Elige una categoría.', 'categoria');
+    if (!categoriaId) {
+      return fallo(
+        delTipo.length === 0 ? 'No hay categorías de este tipo. Créalas en Ajustes.' : 'Elige una categoría.',
+        'categoria',
+      );
+    }
 
     let importe = totalCentimos;
     let pagado: number | null = null;
@@ -164,7 +175,6 @@ export function FormularioMovimiento({
         const signo = tipo === 'gasto' ? '−' : '+';
         const nombre = categorias.find((c) => c.id === categoriaId)?.nombre;
         setGuardado(`${signo}${formatearEuros(importe)} en ${nombre}`);
-        refImporte.current?.focus();
       }
       onGuardado();
     } catch (err) {
@@ -194,7 +204,7 @@ export function FormularioMovimiento({
     .join(', ');
 
   return (
-    <form className="formulario" onSubmit={enviar} onChange={limpiarAvisos}>
+    <form className="formulario" onSubmit={enviar} onChange={limpiarAvisos} onClick={cerrarTeclado}>
       {inicial && <h1>Editar movimiento</h1>}
 
       <div className="segmentado" role="group" aria-label="Tipo de movimiento">
@@ -212,6 +222,8 @@ export function FormularioMovimiento({
           ref={refImporte}
           aria-invalid={invalido === 'importe'}
           inputMode="decimal"
+          enterKeyHint="done"
+          onKeyDown={cerrarConEnter}
           placeholder="0,00"
           autoComplete="off"
           value={total}
@@ -283,6 +295,8 @@ export function FormularioMovimiento({
                 ref={refParte}
                 aria-invalid={invalido === 'parte'}
                 inputMode="decimal"
+                enterKeyHint="done"
+                onKeyDown={cerrarConEnter}
                 placeholder="0,00"
                 autoComplete="off"
                 value={miParte}

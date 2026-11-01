@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react';
+import { type SyntheticEvent, useState } from 'react';
 import { supabase } from '../lib/api';
 
 export function Login() {
@@ -7,7 +7,7 @@ export function Login() {
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
-  async function entrar(e: FormEvent) {
+  async function entrar(e: SyntheticEvent) {
     e.preventDefault();
     setEnviando(true);
     setError(null);

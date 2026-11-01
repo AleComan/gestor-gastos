@@ -175,7 +175,6 @@ function Principal({ email }: { email: string }) {
             categorias={categorias}
             subcategorias={subcategorias}
             cargando={cargando}
-            activo={editando === null && pestana === 'apuntar'}
             dia={dia}
             onGuardado={recargar}
           />
@@ -201,12 +200,14 @@ function Principal({ email }: { email: string }) {
                 <Resumen movimientos={movimientos} categorias={categorias} mes={mes} cargando={cargando} />
               )}
             </div>
-            {pestana === 'ajustes' && <Ajustes
+            {pestana === 'ajustes' && (
+              <Ajustes
                 email={email}
                 categorias={categorias}
                 subcategorias={subcategorias}
                 onCambio={recargar}
-              />}
+              />
+            )}
           </>
         )}
       </main>

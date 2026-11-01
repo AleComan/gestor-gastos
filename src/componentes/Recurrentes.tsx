@@ -1,4 +1,4 @@
-import { type FormEvent, useCallback, useEffect, useState } from 'react';
+import { type SyntheticEvent, useCallback, useEffect, useState } from 'react';
 import {
   actualizarRecurrente,
   borrarRecurrente,
@@ -136,7 +136,7 @@ function FormularioRecurrente({ categorias, inicial, onCerrar, onGuardado }: Pro
     }
   }
 
-  function guardar(e: FormEvent) {
+  function guardar(e: SyntheticEvent) {
     e.preventDefault();
     const centimos = parsearImporte(importe);
     if (!centimos) return setError('Escribe un importe válido, por ejemplo 650.');

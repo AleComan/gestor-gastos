@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react';
+import { type SyntheticEvent, useState } from 'react';
 import {
   actualizarCategoria,
   borrarCategoria,
@@ -91,7 +91,7 @@ function FormularioCategoria({
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
-  async function guardar(e: FormEvent) {
+  async function guardar(e: SyntheticEvent) {
     e.preventDefault();
     const limpio = nombre.trim();
     if (!limpio) return setError('Escribe un nombre.');
