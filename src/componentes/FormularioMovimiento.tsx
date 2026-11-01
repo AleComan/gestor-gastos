@@ -3,6 +3,7 @@ import { borrarMovimiento, guardarMovimiento } from '../lib/api';
 import { hoy } from '../lib/fechas';
 import { centimosATexto, formatearEuros, parsearImporte } from '../lib/importes';
 import type { Categoria, Movimiento, Tipo } from '../lib/tipos';
+import { BotonBorrar } from './BotonBorrar';
 
 interface Props {
   categorias: Categoria[];
@@ -103,7 +104,7 @@ export function FormularioMovimiento({ categorias, inicial, onGuardado, onCancel
   }
 
   async function borrar() {
-    if (!inicial || !window.confirm('¿Borrar este movimiento? No se puede deshacer.')) return;
+    if (!inicial) return;
     setEnviando(true);
     try {
       await borrarMovimiento(inicial.id);
@@ -218,9 +219,7 @@ export function FormularioMovimiento({ categorias, inicial, onGuardado, onCancel
           <button type="button" className="boton" onClick={onCancelar}>
             Cancelar
           </button>
-          <button type="button" className="boton boton-peligro" disabled={enviando} onClick={borrar}>
-            Borrar
-          </button>
+          <BotonBorrar className="boton boton-peligro" disabled={enviando} onConfirmar={borrar} />
         </div>
       )}
     </form>

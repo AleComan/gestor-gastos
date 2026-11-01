@@ -9,6 +9,7 @@ import {
 import { hoy } from '../lib/fechas';
 import { formatearEuros, parsearImporte } from '../lib/importes';
 import type { Categoria, Recurrente, Tipo } from '../lib/tipos';
+import { BotonBorrar } from './BotonBorrar';
 
 interface Props {
   categorias: Categoria[];
@@ -86,8 +87,6 @@ export function Recurrentes({ categorias, onCambio }: Props) {
   }
 
   async function quitar(r: Recurrente) {
-    const nombre = r.descripcion || porId.get(r.categoria_id)?.nombre || 'este recurrente';
-    if (!window.confirm(`¿Borrar "${nombre}"? Los movimientos ya creados se quedan.`)) return;
     setError(null);
     try {
       await borrarRecurrente(r.id);
@@ -102,7 +101,8 @@ export function Recurrentes({ categorias, onCambio }: Props) {
     <section className="tarjeta">
       <h2>Recurrentes</h2>
       <p className="ayuda">
-        Se apuntan solos cada mes, el día que elijas. Si el mes es más corto, se usa su último día.
+        Se apuntan solos cada mes, el día que elijas. Si el mes es más corto, se usa su último día. Al borrar
+        una regla, los movimientos ya creados se quedan.
       </p>
       {error && (
         <p className="aviso aviso-error" role="alert">
@@ -125,9 +125,7 @@ export function Recurrentes({ categorias, onCambio }: Props) {
                 <button className="enlace" onClick={() => alternar(r)}>
                   {r.activa ? 'Pausar' : 'Reanudar'}
                 </button>
-                <button className="enlace" onClick={() => quitar(r)}>
-                  Borrar
-                </button>
+                <BotonBorrar className="enlace" onConfirmar={() => quitar(r)} />
               </span>
             </li>
           );

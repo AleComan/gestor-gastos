@@ -3,6 +3,7 @@ import { borrarCategoria, cargarMovimientos, crearCategoria, supabase } from '..
 import { generarCsv } from '../lib/csv';
 import { hoy } from '../lib/fechas';
 import type { Categoria, Tipo } from '../lib/tipos';
+import { BotonBorrar } from './BotonBorrar';
 import { Recurrentes } from './Recurrentes';
 
 interface Props {
@@ -51,7 +52,6 @@ export function Ajustes({ email, categorias, onCambio }: Props) {
   }
 
   async function quitar(c: Categoria) {
-    if (!window.confirm(`¿Borrar la categoría "${c.nombre}"?`)) return;
     setError(null);
     try {
       await borrarCategoria(c.id);
@@ -83,9 +83,13 @@ export function Ajustes({ email, categorias, onCambio }: Props) {
                     <span>
                       <span aria-hidden="true">{c.icono}</span> {c.nombre}
                     </span>
-                    <button className="enlace" aria-label={`Borrar ${c.nombre}`} onClick={() => quitar(c)}>
-                      Borrar
-                    </button>
+                    <span>
+                      <BotonBorrar
+                        className="enlace"
+                        ariaLabel={`Borrar ${c.nombre}`}
+                        onConfirmar={() => quitar(c)}
+                      />
+                    </span>
                   </li>
                 ))}
             </ul>
