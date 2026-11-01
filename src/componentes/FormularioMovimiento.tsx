@@ -219,7 +219,13 @@ export function FormularioMovimiento({ categorias, inicial, onGuardado, onCancel
           <button type="button" className="boton" onClick={onCancelar}>
             Cancelar
           </button>
-          <BotonBorrar className="boton boton-peligro" disabled={enviando} onConfirmar={borrar} />
+          <BotonBorrar
+            className="boton boton-peligro"
+            disabled={enviando}
+            titulo="¿Borrar este movimiento?"
+            detalle="No se puede deshacer."
+            onConfirmar={borrar}
+          />
         </div>
       )}
     </form>

@@ -87,6 +87,7 @@ export function Ajustes({ email, categorias, onCambio }: Props) {
                       <BotonBorrar
                         className="enlace"
                         ariaLabel={`Borrar ${c.nombre}`}
+                        titulo={`¿Borrar la categoría "${c.nombre}"?`}
                         onConfirmar={() => quitar(c)}
                       />
                     </span>

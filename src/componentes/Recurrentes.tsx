@@ -125,7 +125,12 @@ export function Recurrentes({ categorias, onCambio }: Props) {
                 <button className="enlace" onClick={() => alternar(r)}>
                   {r.activa ? 'Pausar' : 'Reanudar'}
                 </button>
-                <BotonBorrar className="enlace" onConfirmar={() => quitar(r)} />
+                <BotonBorrar
+                  className="enlace"
+                  titulo={`¿Borrar "${r.descripcion || categoria?.nombre || 'este recurrente'}"?`}
+                  detalle="Los movimientos ya creados se quedan."
+                  onConfirmar={() => quitar(r)}
+                />
               </span>
             </li>
           );

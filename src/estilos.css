@@ -194,6 +194,29 @@ button:disabled {
   gap: 12px;
 }
 
+.confirmacion {
+  width: min(360px, calc(100vw - 32px));
+  margin: auto;
+  padding: 20px;
+  background: var(--superficie);
+  color: var(--texto);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+}
+.confirmacion::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+.confirmacion h2 {
+  margin: 0 0 4px;
+  font-size: 1.125rem;
+}
+.confirmacion .ayuda {
+  margin: 0;
+}
+.confirmacion .fila-botones {
+  margin-top: 20px;
+}
+
 .ayuda {
   font-size: 0.875rem;
   color: var(--texto-2);
