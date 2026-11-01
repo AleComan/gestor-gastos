@@ -10,6 +10,7 @@ import type {
   Recurrente,
   Subcategoria,
   Tipo,
+  TipoGasto,
 } from './tipos';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
@@ -31,7 +32,7 @@ function comprobar(error: { code?: string; message: string } | null): void {
 }
 
 export async function cargarCategorias(): Promise<Categoria[]> {
-  const { data, error } = await supabase.from('categorias').select('id,nombre,tipo,icono');
+  const { data, error } = await supabase.from('categorias').select('id,nombre,tipo,icono,tipo_gasto_defecto');
   comprobar(error);
   return data as Categoria[];
 }
@@ -151,13 +152,28 @@ export async function generarRecurrentes(): Promise<number> {
   return creados;
 }
 
-export async function crearCategoria(nombre: string, tipo: Tipo, icono: string): Promise<void> {
-  const { error } = await supabase.from('categorias').insert({ nombre, tipo, icono });
+export async function crearCategoria(
+  nombre: string,
+  tipo: Tipo,
+  icono: string,
+  tipoGastoDefecto: TipoGasto | null,
+): Promise<void> {
+  const { error } = await supabase
+    .from('categorias')
+    .insert({ nombre, tipo, icono, tipo_gasto_defecto: tipoGastoDefecto });
   comprobar(error);
 }
 
-export async function actualizarCategoria(id: string, nombre: string, icono: string): Promise<void> {
-  const { error } = await supabase.from('categorias').update({ nombre, icono }).eq('id', id);
+export async function actualizarCategoria(
+  id: string,
+  nombre: string,
+  icono: string,
+  tipoGastoDefecto: TipoGasto | null,
+): Promise<void> {
+  const { error } = await supabase
+    .from('categorias')
+    .update({ nombre, icono, tipo_gasto_defecto: tipoGastoDefecto })
+    .eq('id', id);
   comprobar(error);
 }
 

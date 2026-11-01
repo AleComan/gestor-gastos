@@ -10,6 +10,7 @@ import {
   type Tipo,
   type TipoGasto,
   TIPOS_GASTO,
+  tipoGastoAlElegir,
 } from '../lib/tipos';
 import { BotonBorrar } from './BotonBorrar';
 import { SelectorTipoGasto } from './SelectorTipoGasto';
@@ -102,7 +103,13 @@ export function FormularioMovimiento({
   }
 
   function elegirCategoria(c: Categoria) {
-    if (c.id !== categoriaId) setSubcategoriaId('');
+    if (c.id !== categoriaId) {
+      setSubcategoriaId('');
+      if (!inicial && tipo === 'gasto') {
+        const anterior = categorias.find((x) => x.id === categoriaId)?.tipo_gasto_defecto ?? null;
+        setTipoGasto(tipoGastoAlElegir(tipoGasto, anterior, c.tipo_gasto_defecto));
+      }
+    }
     setCategoriaId(c.id);
     limpiarAvisos();
   }

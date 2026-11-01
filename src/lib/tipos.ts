@@ -13,6 +13,8 @@ export interface Categoria {
   nombre: string;
   tipo: Tipo;
   icono: string;
+  /** Solo en gastos: el tipo que se rellena al elegir la categoría al apuntar. */
+  tipo_gasto_defecto: TipoGasto | null;
 }
 
 export interface Subcategoria {
@@ -55,3 +57,15 @@ export interface Recurrente {
 }
 
 export type DatosRecurrente = Omit<Recurrente, 'id' | 'activa'>;
+
+/**
+ * Tipo de gasto al cambiar de categoría: se pone el de la nueva solo si no habías elegido uno a mano,
+ * es decir, si estaba vacío o era el de la categoría anterior.
+ */
+export function tipoGastoAlElegir(
+  actual: TipoGasto | null,
+  defectoAnterior: TipoGasto | null,
+  defectoNuevo: TipoGasto | null,
+): TipoGasto | null {
+  return actual === null || actual === defectoAnterior ? defectoNuevo : actual;
+}

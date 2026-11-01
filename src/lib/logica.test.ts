@@ -14,11 +14,29 @@ import {
   textoPorcentaje,
   totalesMes,
 } from './resumen';
-import type { Categoria, Movimiento } from './tipos';
+import { type Categoria, type Movimiento, tipoGastoAlElegir } from './tipos';
 
-const comida: Categoria = { id: 'c1', nombre: 'Restaurantes', tipo: 'gasto', icono: '🍽️' };
-const super_: Categoria = { id: 'c2', nombre: 'Supermercado', tipo: 'gasto', icono: '🛒' };
-const nomina: Categoria = { id: 'c3', nombre: 'Nómina', tipo: 'ingreso', icono: '💼' };
+const comida: Categoria = {
+  id: 'c1',
+  nombre: 'Restaurantes',
+  tipo: 'gasto',
+  icono: '🍽️',
+  tipo_gasto_defecto: null,
+};
+const super_: Categoria = {
+  id: 'c2',
+  nombre: 'Supermercado',
+  tipo: 'gasto',
+  icono: '🛒',
+  tipo_gasto_defecto: null,
+};
+const nomina: Categoria = {
+  id: 'c3',
+  nombre: 'Nómina',
+  tipo: 'ingreso',
+  icono: '💼',
+  tipo_gasto_defecto: null,
+};
 
 function mov(p: Partial<Movimiento>): Movimiento {
   return {
@@ -320,5 +338,20 @@ describe('categoriasFrecuentes', () => {
 
   it('devuelve vacío si no hay historial', () => {
     expect(categoriasFrecuentes([], 'gasto')).toEqual([]);
+  });
+});
+
+describe('tipoGastoAlElegir', () => {
+  it('rellena el de la categoría nueva si no habías elegido nada', () => {
+    expect(tipoGastoAlElegir(null, null, 'necesidad')).toBe('necesidad');
+  });
+
+  it('sigue a la categoría si el tipo era el de la anterior', () => {
+    expect(tipoGastoAlElegir('fijo', 'fijo', 'deseo')).toBe('deseo');
+    expect(tipoGastoAlElegir('fijo', 'fijo', null)).toBeNull();
+  });
+
+  it('respeta el que elegiste a mano', () => {
+    expect(tipoGastoAlElegir('deseo', 'fijo', 'necesidad')).toBe('deseo');
   });
 });

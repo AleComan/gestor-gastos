@@ -54,6 +54,42 @@ typography:
     fontWeight: 700
     letterSpacing: "-0.03em"
     fontFeature: "tnum"
+  micro:
+    fontFamily: "Bricolage Grotesque Variable, system-ui, sans-serif"
+    fontSize: "0.6875rem"
+    fontWeight: 500
+  mini:
+    fontFamily: "Bricolage Grotesque Variable, system-ui, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 500
+  ayuda:
+    fontFamily: "Bricolage Grotesque Variable, system-ui, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 500
+  fila:
+    fontFamily: "Bricolage Grotesque Variable, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 600
+  boton-grande:
+    fontFamily: "Bricolage Grotesque Variable, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 700
+  cifra:
+    fontFamily: "Bricolage Grotesque Variable, system-ui, sans-serif"
+    fontSize: "1.3125rem"
+    fontWeight: 700
+  cifra-grande:
+    fontFamily: "Bricolage Grotesque Variable, system-ui, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 700
+  titulo-hoja:
+    fontFamily: "Bricolage Grotesque Variable, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 800
+  balance:
+    fontFamily: "Bricolage Grotesque Variable, system-ui, sans-serif"
+    fontSize: "clamp(2.5rem, 15vw, 4rem)"
+    fontWeight: 800
 rounded:
   campo: "14px"
   boton: "16px"
@@ -63,6 +99,10 @@ rounded:
   hoja: "28px"
   balance: "30px"
   barra: "6px"
+  chip: "12px"
+  fila: "15px"
+  interior: "18px"
+  filo: "2px"
   circulo: "50%"
 spacing:
   xs: "6px"
@@ -163,6 +203,7 @@ Una paleta de azul-violeta saturado sobre fondos fríos casi blancos (o casi neg
 - **Title** (700, 1.1875rem): encabezados de tarjeta; en las hojas inferiores sube a 1.5rem/800.
 - **Body** (400, 1rem, 1.4): campos y texto corrido.
 - **Label** (500, 0.875rem): etiquetas de campo y ayudas, en Pizarra.
+- **Pasos intermedios** (0.6875 a 1.5rem, más el balance fluido de 2.5 a 4rem): etiquetas de pestañas (0.6875), ayudas y filas (0.8125 a 0.9375), botón principal (1.125), cifras de tarjetas (1.3125 a 1.375) y título de hoja (1.5). Son los que ya usa la app; no inventes tamaños fuera de ellos.
 - **Importe** (700, clamp(2.75rem, 15vw, 3.75rem)): la cifra que se teclea, con cifras tabulares.
 
 ### Named Rules

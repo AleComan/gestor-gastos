@@ -6,9 +6,10 @@ import {
   crearCategoria,
   crearSubcategoria,
 } from '../lib/api';
-import type { Categoria, Subcategoria, Tipo } from '../lib/tipos';
+import type { Categoria, Subcategoria, Tipo, TipoGasto } from '../lib/tipos';
 import { BotonBorrar } from './BotonBorrar';
 import { Hoja } from './Hoja';
+import { SelectorTipoGasto } from './SelectorTipoGasto';
 
 interface Props {
   categorias: Categoria[];
@@ -88,6 +89,7 @@ function FormularioCategoria({
 }) {
   const [nombre, setNombre] = useState(inicial?.nombre ?? '');
   const [icono, setIcono] = useState(inicial?.icono ?? '');
+  const [tipoGasto, setTipoGasto] = useState<TipoGasto | null>(inicial?.tipo_gasto_defecto ?? null);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
@@ -96,12 +98,13 @@ function FormularioCategoria({
     const limpio = nombre.trim();
     if (!limpio) return setError('Escribe un nombre.');
     const emoji = icono.trim() || '🏷️';
+    const defecto = tipo === 'gasto' ? tipoGasto : null;
 
     setEnviando(true);
     setError(null);
     try {
-      if (inicial) await actualizarCategoria(inicial.id, limpio, emoji);
-      else await crearCategoria(limpio, tipo, emoji);
+      if (inicial) await actualizarCategoria(inicial.id, limpio, emoji, defecto);
+      else await crearCategoria(limpio, tipo, emoji, defecto);
       onGuardado();
     } catch (err) {
       setError((err as Error).message);
@@ -136,6 +139,13 @@ function FormularioCategoria({
             <input required maxLength={40} value={nombre} onChange={(e) => setNombre(e.target.value)} />
           </label>
         </div>
+        {tipo === 'gasto' && (
+          <SelectorTipoGasto
+            valor={tipoGasto}
+            onCambio={setTipoGasto}
+            etiqueta="Tipo de gasto habitual (se rellena al apuntar)"
+          />
+        )}
         {error && (
           <p className="aviso aviso-error" role="alert">
             {error}
