@@ -37,7 +37,14 @@ export function Historial({ movimientos, categorias, mes, cargando, onEditar }: 
                       {categoria?.icono}
                     </span>
                     <span className="movimiento-texto">
-                      <span className="movimiento-titulo">{m.descripcion || categoria?.nombre}</span>
+                      <span className="movimiento-titulo">
+                        {m.descripcion || categoria?.nombre}
+                        {m.recurrente_id && (
+                          <span role="img" aria-label="Recurrente">
+                            {' 🔁'}
+                          </span>
+                        )}
+                      </span>
                       <span className="movimiento-detalle">
                         {m.descripcion ? categoria?.nombre : null}
                         {m.descripcion && m.pagado_centimos !== null ? ' · ' : null}

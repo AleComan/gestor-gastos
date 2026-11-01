@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { generarCsv } from './csv';
 import { hoy, sumarMeses } from './fechas';
 import { centimosATexto, parsearImporte } from './importes';
+import { fechaEnMes, ocurrenciasPendientes } from './recurrentes';
 import { evolucion, gastosPorCategoria, ordenarCategorias, techoEje, totalesMes } from './resumen';
 import type { Categoria, Movimiento } from './tipos';
 
@@ -18,6 +19,7 @@ function mov(p: Partial<Movimiento>): Movimiento {
     pagado_centimos: null,
     fecha: '2026-11-05',
     descripcion: null,
+    recurrente_id: null,
     ...p,
   };
 }
@@ -136,6 +138,53 @@ describe('ordenarCategorias', () => {
       'Supermercado',
       'Otros gastos',
     ]);
+  });
+});
+
+describe('fechaEnMes', () => {
+  it('usa el último día si el mes es más corto', () => {
+    expect(fechaEnMes('2026-02', 31)).toBe('2026-02-28');
+    expect(fechaEnMes('2028-02', 31)).toBe('2028-02-29');
+    expect(fechaEnMes('2026-04', 31)).toBe('2026-04-30');
+    expect(fechaEnMes('2026-05', 31)).toBe('2026-05-31');
+    expect(fechaEnMes('2026-11', 5)).toBe('2026-11-05');
+  });
+});
+
+describe('ocurrenciasPendientes', () => {
+  it('no crea nada si aún no toca', () => {
+    expect(ocurrenciasPendientes('2026-11-05', 5, '2026-11-04')).toEqual({
+      fechas: [],
+      siguiente: '2026-11-05',
+    });
+  });
+
+  it('crea la de hoy y deja la siguiente', () => {
+    expect(ocurrenciasPendientes('2026-11-05', 5, '2026-11-05')).toEqual({
+      fechas: ['2026-11-05'],
+      siguiente: '2026-12-05',
+    });
+  });
+
+  it('recupera varios meses sin abrir la app y cruza de año', () => {
+    expect(ocurrenciasPendientes('2026-11-01', 1, '2027-02-10')).toEqual({
+      fechas: ['2026-11-01', '2026-12-01', '2027-01-01', '2027-02-01'],
+      siguiente: '2027-03-01',
+    });
+  });
+
+  it('el día 31 vuelve a 31 tras un mes corto', () => {
+    expect(ocurrenciasPendientes('2027-01-31', 31, '2027-03-31').fechas).toEqual([
+      '2027-01-31',
+      '2027-02-28',
+      '2027-03-31',
+    ]);
+  });
+
+  it('limita las ocurrencias por pasada y continúa en la siguiente', () => {
+    const r = ocurrenciasPendientes('2000-01-10', 10, '2026-11-01');
+    expect(r.fechas).toHaveLength(120);
+    expect(r.siguiente).toBe('2010-01-10');
   });
 });
 

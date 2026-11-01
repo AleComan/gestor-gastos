@@ -3,6 +3,7 @@ import { borrarCategoria, cargarMovimientos, crearCategoria, supabase } from '..
 import { generarCsv } from '../lib/csv';
 import { hoy } from '../lib/fechas';
 import type { Categoria, Tipo } from '../lib/tipos';
+import { Recurrentes } from './Recurrentes';
 
 interface Props {
   email: string;
@@ -118,6 +119,8 @@ export function Ajustes({ email, categorias, onCambio }: Props) {
           <button className="boton">Añadir categoría</button>
         </form>
       </section>
+
+      <Recurrentes categorias={categorias} onCambio={onCambio} />
 
       <section className="tarjeta">
         <h2>Tus datos</h2>

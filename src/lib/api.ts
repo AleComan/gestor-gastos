@@ -1,5 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
-import type { Categoria, DatosMovimiento, Movimiento, Tipo } from './tipos';
+import { hoy } from './fechas';
+import { ocurrenciasPendientes } from './recurrentes';
+import type { Categoria, DatosMovimiento, DatosRecurrente, Movimiento, Recurrente, Tipo } from './tipos';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const clave = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -10,7 +12,8 @@ if (!url || !clave) {
 export const supabase = createClient(url, clave);
 
 const TAM_PAGINA = 1000;
-const COLUMNAS_MOV = 'id,tipo,categoria_id,importe_centimos,pagado_centimos,fecha,descripcion';
+const COLUMNAS_MOV = 'id,tipo,categoria_id,importe_centimos,pagado_centimos,fecha,descripcion,recurrente_id';
+const COLUMNAS_REC = 'id,tipo,categoria_id,importe_centimos,descripcion,dia_del_mes,proxima,activa';
 
 function comprobar(error: { code?: string; message: string } | null): void {
   if (!error) return;
@@ -53,6 +56,69 @@ export async function guardarMovimiento(datos: DatosMovimiento, id?: string): Pr
 export async function borrarMovimiento(id: string): Promise<void> {
   const { error } = await supabase.from('movimientos').delete().eq('id', id);
   comprobar(error);
+}
+
+export async function cargarRecurrentes(): Promise<Recurrente[]> {
+  const { data, error } = await supabase
+    .from('recurrentes')
+    .select(COLUMNAS_REC)
+    .order('creada_en', { ascending: false });
+  comprobar(error);
+  return data as Recurrente[];
+}
+
+export async function crearRecurrente(datos: DatosRecurrente): Promise<void> {
+  const { error } = await supabase.from('recurrentes').insert(datos);
+  comprobar(error);
+}
+
+export async function pausarRecurrente(id: string, activa: boolean): Promise<void> {
+  const { error } = await supabase.from('recurrentes').update({ activa }).eq('id', id);
+  comprobar(error);
+}
+
+export async function borrarRecurrente(id: string): Promise<void> {
+  const { error } = await supabase.from('recurrentes').delete().eq('id', id);
+  comprobar(error);
+}
+
+/**
+ * Crea los movimientos de las reglas activas que ya han vencido. Devuelve cuántos ha creado.
+ * Es seguro repetirlo o hacerlo desde dos dispositivos: la base de datos ignora los duplicados.
+ */
+export async function generarRecurrentes(): Promise<number> {
+  const { data, error } = await supabase
+    .from('recurrentes')
+    .select(COLUMNAS_REC)
+    .eq('activa', true)
+    .lte('proxima', hoy());
+  comprobar(error);
+
+  let creados = 0;
+  for (const regla of data as Recurrente[]) {
+    const { fechas, siguiente } = ocurrenciasPendientes(regla.proxima, regla.dia_del_mes, hoy());
+    if (fechas.length === 0) continue;
+    const filas = fechas.map((fecha) => ({
+      tipo: regla.tipo,
+      categoria_id: regla.categoria_id,
+      importe_centimos: regla.importe_centimos,
+      pagado_centimos: null,
+      fecha,
+      descripcion: regla.descripcion,
+      recurrente_id: regla.id,
+    }));
+    const { error: errorMov } = await supabase
+      .from('movimientos')
+      .upsert(filas, { onConflict: 'recurrente_id,fecha', ignoreDuplicates: true });
+    comprobar(errorMov);
+    const { error: errorRegla } = await supabase
+      .from('recurrentes')
+      .update({ proxima: siguiente })
+      .eq('id', regla.id);
+    comprobar(errorRegla);
+    creados += fechas.length;
+  }
+  return creados;
 }
 
 export async function crearCategoria(nombre: string, tipo: Tipo, icono: string): Promise<void> {

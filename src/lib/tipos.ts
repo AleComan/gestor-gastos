@@ -17,6 +17,22 @@ export interface Movimiento {
   pagado_centimos: number | null;
   fecha: string;
   descripcion: string | null;
+  /** Regla recurrente que lo creó, si la hay. */
+  recurrente_id: string | null;
 }
 
-export type DatosMovimiento = Omit<Movimiento, 'id'>;
+export type DatosMovimiento = Omit<Movimiento, 'id' | 'recurrente_id'>;
+
+export interface Recurrente {
+  id: string;
+  tipo: Tipo;
+  categoria_id: string;
+  importe_centimos: number;
+  descripcion: string | null;
+  dia_del_mes: number;
+  /** Fecha de la próxima ocurrencia que aún no se ha creado. */
+  proxima: string;
+  activa: boolean;
+}
+
+export type DatosRecurrente = Omit<Recurrente, 'id' | 'activa'>;

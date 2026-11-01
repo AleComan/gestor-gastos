@@ -6,7 +6,7 @@ import { Historial } from './componentes/Historial';
 import { Login } from './componentes/Login';
 import { Resumen } from './componentes/Resumen';
 import { SelectorMes } from './componentes/SelectorMes';
-import { cargarCategorias, cargarMovimientos, supabase } from './lib/api';
+import { cargarCategorias, cargarMovimientos, generarRecurrentes, supabase } from './lib/api';
 import { hoy, mesDe, sumarMeses } from './lib/fechas';
 import { MESES_EVOLUCION, ordenarCategorias } from './lib/resumen';
 import type { Categoria, Movimiento } from './lib/tipos';
@@ -48,6 +48,15 @@ function Principal({ email }: { email: string }) {
   const [version, setVersion] = useState(0);
 
   const recargar = useCallback(() => setVersion((v) => v + 1), []);
+
+  // Al abrir la app se crean los recurrentes que ya han vencido.
+  useEffect(() => {
+    generarRecurrentes()
+      .then((creados) => {
+        if (creados > 0) recargar();
+      })
+      .catch((e: Error) => setError(`No se pudieron generar los recurrentes: ${e.message}`));
+  }, [recargar]);
 
   useEffect(() => {
     let vigente = true;
