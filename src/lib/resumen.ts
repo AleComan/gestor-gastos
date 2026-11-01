@@ -48,6 +48,12 @@ export function gastosPorCategoria(
     .sort((a, b) => b.total - a.total);
 }
 
+/** Porcentaje entero para mostrar; un gasto pequeño no aparece como "0 %". */
+export function textoPorcentaje(valor: number, total: number): string {
+  const porcentaje = (valor / total) * 100;
+  return porcentaje > 0 && porcentaje < 1 ? '<1 %' : `${Math.round(porcentaje)} %`;
+}
+
 export interface PuntoEvolucion {
   mes: string;
   ingresos: number;

@@ -1,0 +1,70 @@
+import type { ReactNode } from 'react';
+
+function Icono({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      className="icono"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
+
+export function IconoApuntar() {
+  return (
+    <Icono>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8v8M8 12h8" />
+    </Icono>
+  );
+}
+
+export function IconoHistorial() {
+  return (
+    <Icono>
+      <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+    </Icono>
+  );
+}
+
+export function IconoResumen() {
+  return (
+    <Icono>
+      <path d="M12 3a9 9 0 1 0 9 9h-9z" />
+      <path d="M16 3.9A9 9 0 0 1 20.1 8H16z" />
+    </Icono>
+  );
+}
+
+export function IconoAjustes() {
+  return (
+    <Icono>
+      <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+      <circle cx="15" cy="7" r="2" />
+      <circle cx="9" cy="17" r="2" />
+    </Icono>
+  );
+}
+
+export function IconoAnterior() {
+  return (
+    <Icono>
+      <path d="m15 6-6 6 6 6" />
+    </Icono>
+  );
+}
+
+export function IconoSiguiente() {
+  return (
+    <Icono>
+      <path d="m9 6 6 6-6 6" />
+    </Icono>
+  );
+}

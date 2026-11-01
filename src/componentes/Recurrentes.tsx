@@ -1,15 +1,18 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import {
+  actualizarRecurrente,
   borrarRecurrente,
   cargarRecurrentes,
   crearRecurrente,
   generarRecurrentes,
   pausarRecurrente,
 } from '../lib/api';
-import { hoy } from '../lib/fechas';
-import { formatearEuros, parsearImporte } from '../lib/importes';
+import { fechaCorta, hoy } from '../lib/fechas';
+import { centimosATexto, formatearEuros, parsearImporte } from '../lib/importes';
+import { diaTrasEditar } from '../lib/recurrentes';
 import type { Categoria, Recurrente, Tipo } from '../lib/tipos';
 import { BotonBorrar } from './BotonBorrar';
+import { Hoja } from './Hoja';
 
 interface Props {
   categorias: Categoria[];
@@ -18,19 +21,18 @@ interface Props {
 
 export function Recurrentes({ categorias, onCambio }: Props) {
   const [reglas, setReglas] = useState<Recurrente[]>([]);
-  const [tipo, setTipo] = useState<Tipo>('gasto');
-  const [categoriaId, setCategoriaId] = useState('');
-  const [importe, setImporte] = useState('');
-  const [fecha, setFecha] = useState(hoy());
-  const [descripcion, setDescripcion] = useState('');
+  const [cargando, setCargando] = useState(true);
+  const [abierta, setAbierta] = useState<Recurrente | 'nueva' | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [enviando, setEnviando] = useState(false);
 
   const recargar = useCallback(async () => {
     try {
       setReglas(await cargarRecurrentes());
+      setError(null);
     } catch (e) {
       setError(`No se pudieron cargar los recurrentes: ${(e as Error).message}`);
+    } finally {
+      setCargando(false);
     }
   }, []);
 
@@ -39,120 +41,152 @@ export function Recurrentes({ categorias, onCambio }: Props) {
   }, [recargar]);
 
   const porId = new Map(categorias.map((c) => [c.id, c]));
-  const delTipo = categorias.filter((c) => c.tipo === tipo);
-
-  async function anadir(e: FormEvent) {
-    e.preventDefault();
-    const centimos = parsearImporte(importe);
-    if (!centimos) return setError('Escribe un importe válido, por ejemplo 650.');
-    if (!categoriaId) return setError('Elige una categoría.');
-
-    setEnviando(true);
-    setError(null);
-    try {
-      await crearRecurrente({
-        tipo,
-        categoria_id: categoriaId,
-        importe_centimos: centimos,
-        descripcion: descripcion.trim() || null,
-        dia_del_mes: Number(fecha.slice(8, 10)),
-        proxima: fecha,
-      });
-      setImporte('');
-      setDescripcion('');
-      setCategoriaId('');
-      setFecha(hoy());
-      // Si la primera fecha ya ha pasado, se crea ahora.
-      await generarRecurrentes();
-      await recargar();
-      onCambio();
-    } catch (err) {
-      setError(`No se ha guardado: ${(err as Error).message}`);
-    } finally {
-      setEnviando(false);
-    }
-  }
-
-  async function alternar(r: Recurrente) {
-    setError(null);
-    try {
-      await pausarRecurrente(r.id, !r.activa);
-      // Al reanudar, lo vencido durante la pausa se crea ahora.
-      if (!r.activa) await generarRecurrentes();
-      await recargar();
-      onCambio();
-    } catch (err) {
-      setError((err as Error).message);
-    }
-  }
-
-  async function quitar(r: Recurrente) {
-    setError(null);
-    try {
-      await borrarRecurrente(r.id);
-      await recargar();
-      onCambio();
-    } catch (err) {
-      setError((err as Error).message);
-    }
-  }
 
   return (
     <section className="tarjeta">
       <h2>Recurrentes</h2>
-      <p className="ayuda">
-        Se apuntan solos cada mes, el día que elijas. Si el mes es más corto, se usa su último día. Al borrar
-        una regla, los movimientos ya creados se quedan.
-      </p>
+      <p className="ayuda">Se apuntan solos cada mes. Si el mes es más corto, se usa su último día.</p>
       {error && (
         <p className="aviso aviso-error" role="alert">
           {error}
         </p>
       )}
 
-      <ul className="lista">
+      <ul className="lista lista-filas lista-recurrentes">
         {reglas.map((r) => {
           const categoria = porId.get(r.categoria_id);
+          const titulo = r.descripcion || categoria?.nombre;
           return (
-            <li key={r.id} className="fila-categoria">
-              <span>
-                <span aria-hidden="true">{categoria?.icono}</span> {r.descripcion || categoria?.nombre} ·{' '}
-                {r.tipo === 'gasto' ? '−' : '+'}
-                {formatearEuros(r.importe_centimos)} · día {r.dia_del_mes}
-                {r.activa ? '' : ' (en pausa)'}
-              </span>
-              <span>
-                <button className="enlace" onClick={() => alternar(r)}>
-                  {r.activa ? 'Pausar' : 'Reanudar'}
-                </button>
-                <BotonBorrar
-                  className="enlace"
-                  titulo={`¿Borrar "${r.descripcion || categoria?.nombre || 'este recurrente'}"?`}
-                  detalle="Los movimientos ya creados se quedan."
-                  onConfirmar={() => quitar(r)}
-                />
-              </span>
+            <li key={r.id} data-pausa={!r.activa}>
+              <button className="movimiento" onClick={() => setAbierta(r)}>
+                <span className="icono-ficha" aria-hidden="true">
+                  {categoria?.icono}
+                </span>
+                <span className="movimiento-texto">
+                  <span className="movimiento-titulo">{titulo}</span>
+                  <span className="movimiento-detalle">
+                    {r.activa
+                      ? `Día ${r.dia_del_mes} · próximo ${fechaCorta(r.proxima)}`
+                      : `En pausa · día ${r.dia_del_mes}`}
+                  </span>
+                </span>
+                <span className="movimiento-importe" data-tipo={r.tipo}>
+                  {r.tipo === 'gasto' ? '−' : '+'}
+                  {formatearEuros(r.importe_centimos)}
+                </span>
+              </button>
             </li>
           );
         })}
       </ul>
-      {reglas.length === 0 && <p className="vacio">Aún no tienes recurrentes.</p>}
+      {reglas.length === 0 && (
+        <p className="vacio">{cargando ? 'Cargando…' : 'Aún no tienes recurrentes.'}</p>
+      )}
 
-      <form className="formulario" onSubmit={anadir}>
-        <h3>Nuevo recurrente</h3>
-        <label className="campo">
-          Tipo
-          <select
-            value={tipo}
-            onChange={(e) => {
-              setTipo(e.target.value as Tipo);
-              setCategoriaId('');
-            }}
-          >
-            <option value="gasto">Gasto</option>
-            <option value="ingreso">Ingreso</option>
-          </select>
-        </label>
+      <button className="boton boton-anadir" onClick={() => setAbierta('nueva')}>
+        + Nuevo recurrente
+      </button>
+
+      {abierta && (
+        <FormularioRecurrente
+          categorias={categorias}
+          inicial={abierta === 'nueva' ? undefined : abierta}
+          onCerrar={() => setAbierta(null)}
+          onGuardado={async () => {
+            await recargar();
+            setAbierta(null);
+            onCambio();
+          }}
+        />
+      )}
+    </section>
+  );
+}
+
+interface PropsFormulario {
+  categorias: Categoria[];
+  inicial?: Recurrente;
+  onCerrar: () => void;
+  onGuardado: () => Promise<void>;
+}
+
+function FormularioRecurrente({ categorias, inicial, onCerrar, onGuardado }: PropsFormulario) {
+  const [tipo, setTipo] = useState<Tipo>(inicial?.tipo ?? 'gasto');
+  const [categoriaId, setCategoriaId] = useState(inicial?.categoria_id ?? '');
+  const [importe, setImporte] = useState(inicial ? centimosATexto(inicial.importe_centimos) : '');
+  const [fecha, setFecha] = useState(inicial?.proxima ?? hoy());
+  const [descripcion, setDescripcion] = useState(inicial?.descripcion ?? '');
+  const [error, setError] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+
+  const delTipo = categorias.filter((c) => c.tipo === tipo);
+
+  /** Ejecuta una acción sobre la regla; si falla, deja la ventana abierta con el error. */
+  async function ejecutar(accion: () => Promise<void>, prefijo = '') {
+    setEnviando(true);
+    setError(null);
+    try {
+      await accion();
+      await onGuardado();
+    } catch (err) {
+      setError(`${prefijo}${(err as Error).message}`);
+      setEnviando(false);
+    }
+  }
+
+  function guardar(e: FormEvent) {
+    e.preventDefault();
+    const centimos = parsearImporte(importe);
+    if (!centimos) return setError('Escribe un importe válido, por ejemplo 650.');
+    if (!categoriaId) return setError('Elige una categoría.');
+    // Con una fecha pasada se crearía otro movimiento en un mes que ya tiene el suyo.
+    if (inicial && fecha !== inicial.proxima && fecha < hoy()) {
+      return setError('La próxima fecha no puede ser anterior a hoy.');
+    }
+
+    const datos = {
+      tipo,
+      categoria_id: categoriaId,
+      importe_centimos: centimos,
+      descripcion: descripcion.trim() || null,
+      dia_del_mes: inicial ? diaTrasEditar(inicial, fecha) : Number(fecha.slice(8, 10)),
+      proxima: fecha,
+    };
+    ejecutar(async () => {
+      if (inicial) await actualizarRecurrente(inicial.id, datos);
+      else await crearRecurrente(datos);
+      // Si la fecha ya ha llegado, se crea ahora.
+      await generarRecurrentes();
+    }, 'No se ha guardado: ');
+  }
+
+  function alternar() {
+    if (!inicial) return;
+    ejecutar(async () => {
+      await pausarRecurrente(inicial.id, !inicial.activa);
+      // Al reanudar, lo vencido durante la pausa se crea ahora.
+      if (!inicial.activa) await generarRecurrentes();
+    });
+  }
+
+  return (
+    <Hoja titulo={inicial ? 'Editar recurrente' : 'Nuevo recurrente'} onCerrar={onCerrar}>
+      <form className="formulario" onSubmit={guardar}>
+        <div className="segmentado" role="group" aria-label="Tipo de movimiento">
+          {(['gasto', 'ingreso'] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={tipo === t}
+              onClick={() => {
+                if (t !== tipo) setCategoriaId('');
+                setTipo(t);
+              }}
+            >
+              {t === 'gasto' ? 'Gasto' : 'Ingreso'}
+            </button>
+          ))}
+        </div>
         <label className="campo">
           Categoría
           <select required value={categoriaId} onChange={(e) => setCategoriaId(e.target.value)}>
@@ -178,7 +212,7 @@ export function Recurrentes({ categorias, onCambio }: Props) {
             />
           </label>
           <label className="campo">
-            Primera fecha
+            {inicial ? 'Próxima fecha' : 'Primera fecha'}
             <input type="date" required value={fecha} onChange={(e) => setFecha(e.target.value)} />
           </label>
         </div>
@@ -186,10 +220,41 @@ export function Recurrentes({ categorias, onCambio }: Props) {
           Nota (opcional)
           <input value={descripcion} maxLength={200} onChange={(e) => setDescripcion(e.target.value)} />
         </label>
-        <button className="boton" disabled={enviando}>
-          {enviando ? 'Guardando…' : 'Añadir recurrente'}
-        </button>
+        {inicial && (
+          <p className="ayuda">
+            {inicial.activa
+              ? 'Los cambios valen para los próximos meses; lo ya apuntado no cambia.'
+              : 'Al reanudar se apuntan también los meses que hayan vencido durante la pausa.'}
+          </p>
+        )}
+        {error && (
+          <p className="aviso aviso-error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="fila-botones">
+          <button type="button" className="boton" onClick={onCerrar}>
+            Cancelar
+          </button>
+          <button className="boton boton-principal" disabled={enviando}>
+            {enviando ? 'Guardando…' : 'Guardar'}
+          </button>
+        </div>
+        {inicial && (
+          <div className="fila-botones">
+            <button type="button" className="boton" disabled={enviando} onClick={alternar}>
+              {inicial.activa ? 'Pausar' : 'Reanudar'}
+            </button>
+            <BotonBorrar
+              className="boton boton-peligro"
+              disabled={enviando}
+              titulo={`¿Borrar "${inicial.descripcion || 'este recurrente'}"?`}
+              detalle="Los movimientos ya creados se quedan."
+              onConfirmar={() => ejecutar(() => borrarRecurrente(inicial.id))}
+            />
+          </div>
+        )}
       </form>
-    </section>
+    </Hoja>
   );
 }

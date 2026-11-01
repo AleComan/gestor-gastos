@@ -5,14 +5,29 @@ import { centimosATexto, formatearEuros, parsearImporte } from '../lib/importes'
 import type { Categoria, Movimiento, Tipo } from '../lib/tipos';
 import { BotonBorrar } from './BotonBorrar';
 
+const DURACION_AVISO_MS = 3000;
+
 interface Props {
   categorias: Categoria[];
+  cargando?: boolean;
+  /** Si está en pantalla: el formulario de apuntar sigue montado para no perder lo escrito. */
+  activo?: boolean;
+  /** Fecha de hoy, que cambia si la app sigue abierta de un día para otro. */
+  dia?: string;
   inicial?: Movimiento;
   onGuardado: () => void;
   onCancelar?: () => void;
 }
 
-export function FormularioMovimiento({ categorias, inicial, onGuardado, onCancelar }: Props) {
+export function FormularioMovimiento({
+  categorias,
+  cargando = false,
+  activo = true,
+  dia,
+  inicial,
+  onGuardado,
+  onCancelar,
+}: Props) {
   const [tipo, setTipo] = useState<Tipo>(inicial?.tipo ?? 'gasto');
   const [total, setTotal] = useState(() =>
     inicial ? centimosATexto(inicial.pagado_centimos ?? inicial.importe_centimos) : '',
@@ -25,13 +40,26 @@ export function FormularioMovimiento({ categorias, inicial, onGuardado, onCancel
   const [fecha, setFecha] = useState(inicial?.fecha ?? hoy());
   const [descripcion, setDescripcion] = useState(inicial?.descripcion ?? '');
   const [error, setError] = useState<string | null>(null);
-  const [guardado, setGuardado] = useState(false);
+  const [guardado, setGuardado] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const refImporte = useRef<HTMLInputElement>(null);
+  const refDia = useRef(dia);
 
   useEffect(() => {
-    if (!inicial) refImporte.current?.focus();
-  }, [inicial]);
+    if (activo && !inicial) refImporte.current?.focus();
+  }, [activo, inicial]);
+
+  // Si la fecha seguía en "hoy" y ha cambiado el día, pasa al nuevo; si la elegiste a mano, se respeta.
+  useEffect(() => {
+    if (!inicial && dia) setFecha((actual) => (actual === refDia.current ? dia : actual));
+    refDia.current = dia;
+  }, [dia, inicial]);
+
+  useEffect(() => {
+    if (!guardado) return;
+    const temporizador = setTimeout(() => setGuardado(null), DURACION_AVISO_MS);
+    return () => clearTimeout(temporizador);
+  }, [guardado]);
 
   const delTipo = categorias.filter((c) => c.tipo === tipo);
   const totalCentimos = parsearImporte(total);
@@ -43,7 +71,7 @@ export function FormularioMovimiento({ categorias, inicial, onGuardado, onCancel
 
   function limpiarAvisos() {
     setError(null);
-    setGuardado(false);
+    setGuardado(null);
   }
 
   function cambiarTipo(nuevo: Tipo) {
@@ -55,7 +83,7 @@ export function FormularioMovimiento({ categorias, inicial, onGuardado, onCancel
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
-    setGuardado(false);
+    setGuardado(null);
 
     if (!totalCentimos) return setError('Escribe un importe válido, por ejemplo 12,50.');
     if (!categoriaId) return setError('Elige una categoría.');
@@ -92,7 +120,9 @@ export function FormularioMovimiento({ categorias, inicial, onGuardado, onCancel
         setCategoriaId('');
         setDescripcion('');
         setFecha(hoy());
-        setGuardado(true);
+        const signo = tipo === 'gasto' ? '−' : '+';
+        const nombre = categorias.find((c) => c.id === categoriaId)?.nombre;
+        setGuardado(`${signo}${formatearEuros(importe)} en ${nombre}`);
         refImporte.current?.focus();
       }
       onGuardado();
@@ -159,9 +189,14 @@ export function FormularioMovimiento({ categorias, inicial, onGuardado, onCancel
             {c.nombre}
           </button>
         ))}
-        {delTipo.length === 0 && (
-          <p className="vacio">No hay categorías de este tipo. Puedes crearlas en Ajustes.</p>
+        {delTipo.length === 0 && !cargando && (
+          <p className="vacio categorias-vacio">
+            No hay categorías de este tipo. Puedes crearlas en Ajustes.
+          </p>
         )}
+        {categorias.length === 0 &&
+          cargando &&
+          Array.from({ length: 9 }, (_, i) => <span key={i} className="categoria categoria-cargando" />)}
       </fieldset>
 
       {tipo === 'gasto' && (
@@ -205,8 +240,8 @@ export function FormularioMovimiento({ categorias, inicial, onGuardado, onCancel
         </p>
       )}
       {guardado && (
-        <p className="aviso aviso-ok" role="status">
-          ✓ Guardado
+        <p className="aviso aviso-ok aviso-flotante" role="status">
+          ✓ Guardado: {guardado}
         </p>
       )}
 

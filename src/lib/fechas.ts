@@ -35,9 +35,24 @@ export function mesCorto(mes: string): string {
   return capitalizar(aDate(mes).toLocaleDateString('es-ES', { month: 'short' }).replace('.', ''));
 }
 
-export function nombreDia(fecha: string): string {
+function diaADate(fecha: string): Date {
   const [a, m, d] = fecha.split('-').map(Number);
-  return capitalizar(
-    new Date(a, m - 1, d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }),
-  );
+  return new Date(a, m - 1, d);
+}
+
+/** "Hoy, 1 de noviembre", "Ayer, 31 de octubre" o "Viernes, 30 de octubre". */
+export function nombreDia(fecha: string, referencia = hoy()): string {
+  const dia = diaADate(fecha);
+  const ayer = diaADate(referencia);
+  ayer.setDate(ayer.getDate() - 1);
+  if (fecha === referencia || fecha === hoy(ayer)) {
+    const relativo = fecha === referencia ? 'Hoy' : 'Ayer';
+    return `${relativo}, ${dia.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}`;
+  }
+  return capitalizar(dia.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }));
+}
+
+/** Fecha como "1 dic". */
+export function fechaCorta(fecha: string): string {
+  return diaADate(fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).replace('.', '');
 }

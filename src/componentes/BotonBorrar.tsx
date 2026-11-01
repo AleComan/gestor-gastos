@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { Hoja } from './Hoja';
 
 interface Props {
   /** Clases del botón que abre la confirmación, para que encaje donde se use. */
@@ -13,11 +14,6 @@ interface Props {
 /** Tarjeta de confirmación dentro de la app: no depende del `confirm` del navegador, que se puede bloquear. */
 export function BotonBorrar({ className, ariaLabel, disabled, titulo, detalle, onConfirmar }: Props) {
   const [abierto, setAbierto] = useState(false);
-  const refTarjeta = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    if (abierto) refTarjeta.current?.showModal();
-  }, [abierto]);
 
   return (
     <>
@@ -31,25 +27,24 @@ export function BotonBorrar({ className, ariaLabel, disabled, titulo, detalle, o
         Borrar
       </button>
       {abierto && (
-        <dialog ref={refTarjeta} className="confirmacion" onClose={() => setAbierto(false)}>
-          <h2>{titulo}</h2>
+        <Hoja titulo={titulo} clase="confirmacion" onCerrar={() => setAbierto(false)}>
           {detalle && <p className="ayuda">{detalle}</p>}
           <div className="fila-botones">
-            <button type="button" className="boton" autoFocus onClick={() => refTarjeta.current?.close()}>
+            <button type="button" className="boton" onClick={() => setAbierto(false)}>
               Cancelar
             </button>
             <button
               type="button"
               className="boton boton-peligro"
               onClick={() => {
-                refTarjeta.current?.close();
+                setAbierto(false);
                 onConfirmar();
               }}
             >
               Borrar
             </button>
           </div>
-        </dialog>
+        </Hoja>
       )}
     </>
   );

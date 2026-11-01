@@ -1,8 +1,10 @@
 import type { Session } from '@supabase/supabase-js';
-import { useCallback, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Ajustes } from './componentes/Ajustes';
 import { FormularioMovimiento } from './componentes/FormularioMovimiento';
 import { Historial } from './componentes/Historial';
+import { IconoAjustes, IconoApuntar, IconoHistorial, IconoResumen } from './componentes/Iconos';
 import { Login } from './componentes/Login';
 import { Resumen } from './componentes/Resumen';
 import { SelectorMes } from './componentes/SelectorMes';
@@ -13,11 +15,11 @@ import type { Categoria, Movimiento } from './lib/tipos';
 
 type Pestana = 'apuntar' | 'historial' | 'resumen' | 'ajustes';
 
-const PESTANAS: { id: Pestana; texto: string; icono: string }[] = [
-  { id: 'apuntar', texto: 'Apuntar', icono: '＋' },
-  { id: 'historial', texto: 'Historial', icono: '☰' },
-  { id: 'resumen', texto: 'Resumen', icono: '◔' },
-  { id: 'ajustes', texto: 'Ajustes', icono: '⚙' },
+const PESTANAS: { id: Pestana; texto: string; icono: ReactNode }[] = [
+  { id: 'apuntar', texto: 'Apuntar', icono: <IconoApuntar /> },
+  { id: 'historial', texto: 'Historial', icono: <IconoHistorial /> },
+  { id: 'resumen', texto: 'Resumen', icono: <IconoResumen /> },
+  { id: 'ajustes', texto: 'Ajustes', icono: <IconoAjustes /> },
 ];
 
 export default function App() {
@@ -39,6 +41,7 @@ export default function App() {
 
 function Principal({ email }: { email: string }) {
   const [pestana, setPestana] = useState<Pestana>('apuntar');
+  const [dia, setDia] = useState(hoy);
   const [mes, setMes] = useState(() => mesDe(hoy()));
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [movimientos, setMovimientos] = useState<Movimiento[]>([]);
@@ -47,16 +50,47 @@ function Principal({ email }: { email: string }) {
   const [editando, setEditando] = useState<Movimiento | null>(null);
   const [version, setVersion] = useState(0);
 
+  const refDia = useRef(dia);
+  const refScroll = useRef(0);
+
   const recargar = useCallback(() => setVersion((v) => v + 1), []);
 
-  // Al abrir la app se crean los recurrentes que ya han vencido.
+  // En el móvil la app puede seguir abierta de un día para otro: al volver a ella se pone al día.
+  useEffect(() => {
+    function alVolver() {
+      if (document.visibilityState === 'visible') setDia(hoy());
+    }
+    document.addEventListener('visibilitychange', alVolver);
+    return () => document.removeEventListener('visibilitychange', alVolver);
+  }, []);
+
+  // Si estabas viendo el mes en curso y empieza otro, pasa al nuevo.
+  useEffect(() => {
+    const anterior = mesDe(refDia.current);
+    refDia.current = dia;
+    setMes((actual) => (actual === anterior ? mesDe(dia) : actual));
+  }, [dia]);
+
+  // Al abrir la app, y cada día nuevo, se crean los recurrentes que ya han vencido.
   useEffect(() => {
     generarRecurrentes()
       .then((creados) => {
         if (creados > 0) recargar();
       })
       .catch((e: Error) => setError(`No se pudieron generar los recurrentes: ${e.message}`));
-  }, [recargar]);
+  }, [dia, recargar]);
+
+  // La tecla atrás del móvil cierra la edición en vez de salir de la app.
+  useEffect(() => {
+    const alRetroceder = () => setEditando(null);
+    window.addEventListener('popstate', alRetroceder);
+    return () => window.removeEventListener('popstate', alRetroceder);
+  }, []);
+
+  // Editar abre arriba del todo y, al terminar, vuelves al punto de la lista en el que estabas.
+  useLayoutEffect(() => {
+    window.scrollTo(0, editando ? 0 : refScroll.current);
+  }, [editando]);
 
   useEffect(() => {
     let vigente = true;
@@ -82,9 +116,26 @@ function Principal({ email }: { email: string }) {
     };
   }, [mes, version]);
 
+  function abrirEdicion(m: Movimiento) {
+    refScroll.current = window.scrollY;
+    window.history.pushState({ editando: true }, '');
+    setEditando(m);
+  }
+
   function cerrarEdicion() {
-    setEditando(null);
+    // Retroceder dispara `popstate`, que quita la edición, y no deja una entrada de más en el historial.
+    window.history.back();
+  }
+
+  function terminarEdicion() {
+    cerrarEdicion();
     recargar();
+  }
+
+  function cambiarPestana(nueva: Pestana) {
+    setPestana(nueva);
+    refScroll.current = 0;
+    window.scrollTo(0, 0);
   }
 
   return (
@@ -99,17 +150,28 @@ function Principal({ email }: { email: string }) {
           </p>
         )}
 
-        {editando ? (
+        {editando && (
           <FormularioMovimiento
             key={editando.id}
             categorias={categorias}
             inicial={editando}
-            onGuardado={cerrarEdicion}
-            onCancelar={() => setEditando(null)}
+            onGuardado={terminarEdicion}
+            onCancelar={cerrarEdicion}
           />
-        ) : (
+        )}
+
+        <div hidden={editando !== null || pestana !== 'apuntar'}>
+          <FormularioMovimiento
+            categorias={categorias}
+            cargando={cargando}
+            activo={editando === null && pestana === 'apuntar'}
+            dia={dia}
+            onGuardado={recargar}
+          />
+        </div>
+
+        {!editando && (
           <>
-            {pestana === 'apuntar' && <FormularioMovimiento categorias={categorias} onGuardado={recargar} />}
             {(pestana === 'historial' || pestana === 'resumen') && (
               <SelectorMes mes={mes} onCambio={setMes} />
             )}
@@ -120,7 +182,7 @@ function Principal({ email }: { email: string }) {
                   categorias={categorias}
                   mes={mes}
                   cargando={cargando}
-                  onEditar={setEditando}
+                  onEditar={abrirEdicion}
                 />
               )}
               {pestana === 'resumen' && (
@@ -139,7 +201,7 @@ function Principal({ email }: { email: string }) {
               key={p.id}
               className="pestana"
               aria-current={pestana === p.id ? 'page' : undefined}
-              onClick={() => setPestana(p.id)}
+              onClick={() => cambiarPestana(p.id)}
             >
               <span className="pestana-icono" aria-hidden="true">
                 {p.icono}

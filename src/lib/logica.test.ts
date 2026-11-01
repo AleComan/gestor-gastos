@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { generarCsv } from './csv';
-import { hoy, sumarMeses } from './fechas';
-import { centimosATexto, parsearImporte } from './importes';
-import { fechaEnMes, ocurrenciasPendientes } from './recurrentes';
-import { evolucion, gastosPorCategoria, ordenarCategorias, techoEje, totalesMes } from './resumen';
+import { mensajeError } from './errores';
+import { fechaCorta, hoy, nombreDia, sumarMeses } from './fechas';
+import { centimosATexto, formatearEuros, parsearImporte } from './importes';
+import { diaTrasEditar, fechaEnMes, ocurrenciasPendientes } from './recurrentes';
+import {
+  evolucion,
+  gastosPorCategoria,
+  ordenarCategorias,
+  techoEje,
+  textoPorcentaje,
+  totalesMes,
+} from './resumen';
 import type { Categoria, Movimiento } from './tipos';
 
 const comida: Categoria = { id: 'c1', nombre: 'Restaurantes', tipo: 'gasto', icono: '🍽️' };
@@ -58,6 +66,62 @@ describe('centimosATexto', () => {
     expect(centimosATexto(1205)).toBe('12,05');
     expect(centimosATexto(0)).toBe('0,00');
     expect(centimosATexto(-250)).toBe('-2,50');
+  });
+});
+
+describe('formatearEuros', () => {
+  it('separa los miles también con cuatro cifras', () => {
+    expect(formatearEuros(185000).replace(/\s/g, ' ')).toBe('1.850,00 €');
+    expect(formatearEuros(99999).replace(/\s/g, ' ')).toBe('999,99 €');
+  });
+});
+
+describe('mensajeError', () => {
+  it('traduce los códigos conocidos y los fallos de red', () => {
+    expect(mensajeError({ code: '23505', message: 'duplicate' })).toContain('Ya existe');
+    expect(mensajeError({ code: '23503', message: 'foreign key' })).toContain('no se puede borrar');
+    expect(mensajeError({ message: 'TypeError: Failed to fetch' })).toContain('Sin conexión');
+    expect(mensajeError({ message: 'TypeError: Load failed' })).toContain('Sin conexión');
+  });
+
+  it('deja el resto como está', () => {
+    expect(mensajeError({ message: 'Otro error' })).toBe('Otro error');
+  });
+});
+
+describe('nombreDia', () => {
+  it('nombra hoy y ayer, también al cruzar de mes', () => {
+    expect(nombreDia('2026-11-01', '2026-11-01')).toBe('Hoy, 1 de noviembre');
+    expect(nombreDia('2026-10-31', '2026-11-01')).toBe('Ayer, 31 de octubre');
+  });
+
+  it('usa el día de la semana en el resto', () => {
+    expect(nombreDia('2026-10-30', '2026-11-01')).toBe('Viernes, 30 de octubre');
+    expect(nombreDia('2026-11-02', '2026-11-01')).toBe('Lunes, 2 de noviembre');
+  });
+});
+
+describe('fechaCorta', () => {
+  it('quita el punto de la abreviatura', () => {
+    expect(fechaCorta('2026-12-01')).toBe('1 dic');
+  });
+});
+
+describe('textoPorcentaje', () => {
+  it('redondea y no muestra 0 % para gastos pequeños', () => {
+    expect(textoPorcentaje(1, 3)).toBe('33 %');
+    expect(textoPorcentaje(1, 1000)).toBe('<1 %');
+    expect(textoPorcentaje(5, 5)).toBe('100 %');
+  });
+});
+
+describe('diaTrasEditar', () => {
+  it('conserva el día 31 si no se toca la fecha', () => {
+    expect(diaTrasEditar({ proxima: '2027-02-28', dia_del_mes: 31 }, '2027-02-28')).toBe(31);
+  });
+
+  it('usa el día de la fecha nueva si se cambia', () => {
+    expect(diaTrasEditar({ proxima: '2027-02-28', dia_del_mes: 31 }, '2027-03-15')).toBe(15);
   });
 });
 

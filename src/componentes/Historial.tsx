@@ -27,31 +27,28 @@ export function Historial({ movimientos, categorias, mes, cargando, onEditar }: 
       {[...dias].map(([dia, lista]) => (
         <section key={dia}>
           <h2 className="historial-dia">{nombreDia(dia)}</h2>
-          <ul className="tarjeta lista">
+          <ul className="tarjeta lista lista-filas">
             {lista.map((m) => {
               const categoria = porId.get(m.categoria_id);
+              const titulo = m.descripcion || categoria?.nombre;
+              const detalle = [
+                titulo !== categoria?.nombre ? categoria?.nombre : null,
+                m.pagado_centimos !== null ? `Pagaste ${formatearEuros(m.pagado_centimos)}` : null,
+                m.recurrente_id ? 'Recurrente' : null,
+              ]
+                .filter(Boolean)
+                .join(' · ');
               return (
                 <li key={m.id}>
                   <button className="movimiento" onClick={() => onEditar(m)}>
-                    <span className="movimiento-icono" aria-hidden="true">
+                    <span className="icono-ficha" aria-hidden="true">
                       {categoria?.icono}
                     </span>
                     <span className="movimiento-texto">
-                      <span className="movimiento-titulo">
-                        {m.descripcion || categoria?.nombre}
-                        {m.recurrente_id && (
-                          <span role="img" aria-label="Recurrente">
-                            {' 🔁'}
-                          </span>
-                        )}
-                      </span>
-                      <span className="movimiento-detalle">
-                        {m.descripcion ? categoria?.nombre : null}
-                        {m.descripcion && m.pagado_centimos !== null ? ' · ' : null}
-                        {m.pagado_centimos !== null ? `Pagaste ${formatearEuros(m.pagado_centimos)}` : null}
-                      </span>
+                      <span className="movimiento-titulo">{titulo}</span>
+                      <span className="movimiento-detalle">{detalle}</span>
                     </span>
-                    <span className="movimiento-importe">
+                    <span className="movimiento-importe" data-tipo={m.tipo}>
                       {m.tipo === 'gasto' ? '−' : '+'}
                       {formatearEuros(m.importe_centimos)}
                     </span>

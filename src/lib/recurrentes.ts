@@ -14,6 +14,14 @@ export function fechaEnMes(mes: string, dia: number): string {
 }
 
 /**
+ * Día del mes de una regla tras editarla. Solo cambia si se ha tocado la fecha:
+ * una regla del día 31 puede tener guardado un 28 como próxima fecha y debe seguir siendo del 31.
+ */
+export function diaTrasEditar(regla: { proxima: string; dia_del_mes: number }, fecha: string): number {
+  return fecha === regla.proxima ? regla.dia_del_mes : Number(fecha.slice(8, 10));
+}
+
+/**
  * Fechas vencidas de una regla, desde `proxima` hasta `hasta` (ambas incluidas),
  * y la fecha de la siguiente ocurrencia que queda por crear.
  */

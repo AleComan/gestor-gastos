@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { mensajeError } from './errores';
 import { hoy } from './fechas';
 import { ocurrenciasPendientes } from './recurrentes';
 import type { Categoria, DatosMovimiento, DatosRecurrente, Movimiento, Recurrente, Tipo } from './tipos';
@@ -16,10 +17,7 @@ const COLUMNAS_MOV = 'id,tipo,categoria_id,importe_centimos,pagado_centimos,fech
 const COLUMNAS_REC = 'id,tipo,categoria_id,importe_centimos,descripcion,dia_del_mes,proxima,activa';
 
 function comprobar(error: { code?: string; message: string } | null): void {
-  if (!error) return;
-  if (error.code === '23503') throw new Error('Esa categoría tiene movimientos y no se puede borrar.');
-  if (error.code === '23505') throw new Error('Ya existe una categoría con ese nombre.');
-  throw new Error(error.message);
+  if (error) throw new Error(mensajeError(error));
 }
 
 export async function cargarCategorias(): Promise<Categoria[]> {
@@ -69,6 +67,11 @@ export async function cargarRecurrentes(): Promise<Recurrente[]> {
 
 export async function crearRecurrente(datos: DatosRecurrente): Promise<void> {
   const { error } = await supabase.from('recurrentes').insert(datos);
+  comprobar(error);
+}
+
+export async function actualizarRecurrente(id: string, datos: DatosRecurrente): Promise<void> {
+  const { error } = await supabase.from('recurrentes').update(datos).eq('id', id);
   comprobar(error);
 }
 
@@ -123,6 +126,11 @@ export async function generarRecurrentes(): Promise<number> {
 
 export async function crearCategoria(nombre: string, tipo: Tipo, icono: string): Promise<void> {
   const { error } = await supabase.from('categorias').insert({ nombre, tipo, icono });
+  comprobar(error);
+}
+
+export async function actualizarCategoria(id: string, nombre: string, icono: string): Promise<void> {
+  const { error } = await supabase.from('categorias').update({ nombre, icono }).eq('id', id);
   comprobar(error);
 }
 

@@ -8,6 +8,7 @@ import {
   MESES_EVOLUCION,
   type PuntoEvolucion,
   techoEje,
+  textoPorcentaje,
   totalesMes,
 } from '../lib/resumen';
 import type { Categoria, Movimiento } from '../lib/tipos';
@@ -23,20 +24,29 @@ export function Resumen({ movimientos, categorias, mes, cargando }: Props) {
   const totales = totalesMes(movimientos, mes);
   const porCategoria = gastosPorCategoria(movimientos, categorias, mes);
   const puntos = evolucion(movimientos, mes, MESES_EVOLUCION);
+  // Mientras llega la primera carga no hay que enseñar un balance de 0 € que no es real.
+  const sinDatos = cargando && movimientos.length === 0;
+  const cifra = (centimos: number) => (sinDatos ? '—' : formatearEuros(centimos));
 
   return (
     <div className="resumen">
       <section className="tarjeta">
         <p className="etiqueta">Balance del mes</p>
-        <p className="cifra-principal">{formatearEuros(totales.balance)}</p>
+        <p className="cifra-principal" data-negativo={totales.balance < 0}>
+          {cifra(totales.balance)}
+        </p>
         <div className="cifras">
           <div>
-            <p className="etiqueta">Ingresos</p>
-            <p className="cifra">{formatearEuros(totales.ingresos)}</p>
+            <p className="etiqueta">
+              <i className="muestra muestra-ingresos" /> Ingresos
+            </p>
+            <p className="cifra">{cifra(totales.ingresos)}</p>
           </div>
           <div>
-            <p className="etiqueta">Gastos</p>
-            <p className="cifra">{formatearEuros(totales.gastos)}</p>
+            <p className="etiqueta">
+              <i className="muestra muestra-gastos" /> Gastos
+            </p>
+            <p className="cifra">{cifra(totales.gastos)}</p>
           </div>
         </div>
         {totales.adelantado > 0 && (
@@ -76,7 +86,7 @@ function BarrasCategoria({ filas, total }: { filas: GastoCategoria[]; total: num
             </span>
             <span className="barra-valor">
               {formatearEuros(valor)}{' '}
-              <span className="barra-porcentaje">{Math.round((valor / total) * 100)} %</span>
+              <span className="barra-porcentaje">{textoPorcentaje(valor, total)}</span>
             </span>
           </div>
           <div className="barra-pista">
@@ -110,24 +120,15 @@ function GraficoEvolucion({ puntos }: { puntos: PuntoEvolucion[] }) {
   const seleccionado = puntos[activo];
   return (
     <>
-      <div className="leyenda">
-        <span>
-          <i className="muestra muestra-ingresos" /> Ingresos
-        </span>
-        <span>
-          <i className="muestra muestra-gastos" /> Gastos
-        </span>
-      </div>
-
       <div className="lectura" aria-live="polite">
         <span className="lectura-mes">{nombreMes(seleccionado.mes)}</span>
         <span>
-          <i className="clave clave-ingresos" />
-          <strong>{formatearEuros(seleccionado.ingresos)}</strong> ingresos
+          <i className="muestra muestra-ingresos" /> <strong>{formatearEuros(seleccionado.ingresos)}</strong>{' '}
+          ingresos
         </span>
         <span>
-          <i className="clave clave-gastos" />
-          <strong>{formatearEuros(seleccionado.gastos)}</strong> gastos
+          <i className="muestra muestra-gastos" /> <strong>{formatearEuros(seleccionado.gastos)}</strong>{' '}
+          gastos
         </span>
       </div>
 

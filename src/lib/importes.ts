@@ -29,7 +29,8 @@ export function centimosATexto(centimos: number): string {
   return `${signo}${Math.floor(abs / 100)},${String(abs % 100).padStart(2, '0')}`;
 }
 
-const formato = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+// Por defecto, en es-ES no se separan los miles hasta las cinco cifras: "1850,00 €" pero "12.500,00 €".
+const formato = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always' });
 
 export function formatearEuros(centimos: number): string {
   return formato.format(centimos / 100);

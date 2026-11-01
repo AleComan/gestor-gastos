@@ -29,7 +29,10 @@ export function Login() {
 
   return (
     <main className="pagina pagina-login">
-      <h1>Gestor de gastos</h1>
+      <header className="login-cabecera">
+        <img src="/icon.svg" alt="" width="64" height="64" />
+        <h1>Gestor de gastos</h1>
+      </header>
       <form className="formulario" onSubmit={entrar}>
         <label className="campo">
           Email
