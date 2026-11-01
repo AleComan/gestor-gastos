@@ -477,6 +477,29 @@ body:has(.pagina-login) {
   transition: color 0.2s;
 }
 
+.segmentado-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.segmentado-3::before {
+  width: calc((100% - 8px) / 3);
+}
+/* Sin opción elegida no hay fondo; con ella, se desliza a su columna. */
+.segmentado.segmentado-3::before {
+  opacity: 0;
+}
+.segmentado.segmentado-3:has(button[aria-pressed='true'])::before {
+  opacity: 1;
+}
+.segmentado.segmentado-3:has(button:nth-child(1)[aria-pressed='true'])::before {
+  transform: none;
+}
+.segmentado.segmentado-3:has(button:nth-child(2)[aria-pressed='true'])::before {
+  transform: translateX(100%);
+}
+.segmentado.segmentado-3:has(button:nth-child(3)[aria-pressed='true'])::before {
+  transform: translateX(200%);
+}
+
 .segmentado button[aria-pressed='true'] {
   color: var(--sobre-acento);
 }
@@ -545,13 +568,14 @@ body:has(.pagina-login) {
   align-content: center;
   gap: 2px;
   min-height: 76px;
-  padding: 10px 4px;
+  padding: 10px 2px;
   background: var(--superficie);
   border: 1.5px solid var(--borde);
   border-radius: 20px;
-  font-size: 0.8125rem;
+  font-size: 0.78rem;
   font-weight: 500;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
   animation: rebote 0.45s var(--muelle) backwards;
   transition:
     background-color 0.2s,

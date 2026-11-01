@@ -10,7 +10,7 @@ export function SelectorTipoGasto({ valor, onCambio }: Props) {
   return (
     <div className="campo">
       Tipo de gasto (opcional)
-      <div className="segmentado" role="group" aria-label="Tipo de gasto">
+      <div className="segmentado segmentado-3" role="group" aria-label="Tipo de gasto">
         {TIPOS_GASTO.map((t) => (
           <button
             key={t.valor}
