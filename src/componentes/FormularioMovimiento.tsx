@@ -2,13 +2,15 @@ import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { borrarMovimiento, guardarMovimiento } from '../lib/api';
 import { hoy } from '../lib/fechas';
 import { centimosATexto, formatearEuros, parsearImporte } from '../lib/importes';
-import type { Categoria, Movimiento, Tipo } from '../lib/tipos';
+import type { Categoria, Movimiento, Subcategoria, Tipo, TipoGasto } from '../lib/tipos';
 import { BotonBorrar } from './BotonBorrar';
+import { SelectorTipoGasto } from './SelectorTipoGasto';
 
 const DURACION_AVISO_MS = 3000;
 
 interface Props {
   categorias: Categoria[];
+  subcategorias: Subcategoria[];
   cargando?: boolean;
   /** Si está en pantalla: el formulario de apuntar sigue montado para no perder lo escrito. */
   activo?: boolean;
@@ -21,6 +23,7 @@ interface Props {
 
 export function FormularioMovimiento({
   categorias,
+  subcategorias,
   cargando = false,
   activo = true,
   dia,
@@ -37,6 +40,8 @@ export function FormularioMovimiento({
     inicial?.pagado_centimos != null ? centimosATexto(inicial.importe_centimos) : '',
   );
   const [categoriaId, setCategoriaId] = useState(inicial?.categoria_id ?? '');
+  const [subcategoriaId, setSubcategoriaId] = useState(inicial?.subcategoria_id ?? '');
+  const [tipoGasto, setTipoGasto] = useState<TipoGasto | null>(inicial?.tipo_gasto ?? null);
   const [fecha, setFecha] = useState(inicial?.fecha ?? hoy());
   const [descripcion, setDescripcion] = useState(inicial?.descripcion ?? '');
   const [error, setError] = useState<string | null>(null);
@@ -62,6 +67,7 @@ export function FormularioMovimiento({
   }, [guardado]);
 
   const delTipo = categorias.filter((c) => c.tipo === tipo);
+  const subsDeCategoria = subcategorias.filter((s) => s.categoria_id === categoriaId);
   const totalCentimos = parsearImporte(total);
   const parteCentimos = parsearImporte(miParte);
   const devuelven =
@@ -77,8 +83,12 @@ export function FormularioMovimiento({
   function cambiarTipo(nuevo: Tipo) {
     setTipo(nuevo);
     setCategoriaId('');
+    setSubcategoriaId('');
     limpiarAvisos();
-    if (nuevo === 'ingreso') setDividido(false);
+    if (nuevo === 'ingreso') {
+      setDividido(false);
+      setTipoGasto(null);
+    }
   }
 
   async function enviar(e: FormEvent) {
@@ -110,6 +120,8 @@ export function FormularioMovimiento({
           pagado_centimos: pagado,
           fecha,
           descripcion: descripcion.trim() || null,
+          tipo_gasto: tipo === 'gasto' ? tipoGasto : null,
+          subcategoria_id: subcategoriaId || null,
         },
         inicial?.id,
       );
@@ -118,7 +130,9 @@ export function FormularioMovimiento({
         setMiParte('');
         setDividido(false);
         setCategoriaId('');
+        setSubcategoriaId('');
         setDescripcion('');
+        setTipoGasto(null);
         setFecha(hoy());
         const signo = tipo === 'gasto' ? '−' : '+';
         const nombre = categorias.find((c) => c.id === categoriaId)?.nombre;
@@ -179,6 +193,7 @@ export function FormularioMovimiento({
             className="categoria"
             aria-pressed={categoriaId === c.id}
             onClick={() => {
+              if (c.id !== categoriaId) setSubcategoriaId('');
               setCategoriaId(c.id);
               limpiarAvisos();
             }}
@@ -198,6 +213,28 @@ export function FormularioMovimiento({
           cargando &&
           Array.from({ length: 9 }, (_, i) => <span key={i} className="categoria categoria-cargando" />)}
       </fieldset>
+
+      {subsDeCategoria.length > 0 && (
+        <fieldset className="categorias subcategorias">
+          <legend className="oculto">Subcategoría (opcional)</legend>
+          {subsDeCategoria.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              className="categoria"
+              aria-pressed={subcategoriaId === s.id}
+              onClick={() => {
+                setSubcategoriaId(subcategoriaId === s.id ? '' : s.id);
+                limpiarAvisos();
+              }}
+            >
+              {s.nombre}
+            </button>
+          ))}
+        </fieldset>
+      )}
+
+      {tipo === 'gasto' && <SelectorTipoGasto valor={tipoGasto} onCambio={setTipoGasto} />}
 
       {tipo === 'gasto' && (
         <div className="bloque-parte">

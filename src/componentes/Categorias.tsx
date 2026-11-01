@@ -1,17 +1,24 @@
 import { type FormEvent, useState } from 'react';
-import { actualizarCategoria, borrarCategoria, crearCategoria } from '../lib/api';
-import type { Categoria, Tipo } from '../lib/tipos';
+import {
+  actualizarCategoria,
+  borrarCategoria,
+  borrarSubcategoria,
+  crearCategoria,
+  crearSubcategoria,
+} from '../lib/api';
+import type { Categoria, Subcategoria, Tipo } from '../lib/tipos';
 import { BotonBorrar } from './BotonBorrar';
 import { Hoja } from './Hoja';
 
 interface Props {
   categorias: Categoria[];
+  subcategorias: Subcategoria[];
   onCambio: () => void;
 }
 
 type Abierta = { tipo: Tipo; inicial?: Categoria };
 
-export function Categorias({ categorias, onCambio }: Props) {
+export function Categorias({ categorias, subcategorias, onCambio }: Props) {
   const [abierta, setAbierta] = useState<Abierta | null>(null);
 
   return (
@@ -53,6 +60,8 @@ export function Categorias({ categorias, onCambio }: Props) {
       {abierta && (
         <FormularioCategoria
           {...abierta}
+          subcategorias={subcategorias.filter((s) => s.categoria_id === abierta.inicial?.id)}
+          onCambio={onCambio}
           onCerrar={() => setAbierta(null)}
           onGuardado={() => {
             setAbierta(null);
@@ -67,9 +76,16 @@ export function Categorias({ categorias, onCambio }: Props) {
 function FormularioCategoria({
   tipo,
   inicial,
+  subcategorias,
+  onCambio,
   onCerrar,
   onGuardado,
-}: Abierta & { onCerrar: () => void; onGuardado: () => void }) {
+}: Abierta & {
+  subcategorias: Subcategoria[];
+  onCambio: () => void;
+  onCerrar: () => void;
+  onGuardado: () => void;
+}) {
   const [nombre, setNombre] = useState(inicial?.nombre ?? '');
   const [icono, setIcono] = useState(inicial?.icono ?? '');
   const [error, setError] = useState<string | null>(null);
@@ -125,6 +141,9 @@ function FormularioCategoria({
             {error}
           </p>
         )}
+        {inicial && tipo === 'gasto' && (
+          <Subcategorias categoriaId={inicial.id} lista={subcategorias} onCambio={onCambio} />
+        )}
         <div className="fila-botones">
           <button type="button" className="boton" onClick={onCerrar}>
             Cancelar
@@ -144,5 +163,82 @@ function FormularioCategoria({
         )}
       </form>
     </Hoja>
+  );
+}
+
+interface PropsSubcategorias {
+  categoriaId: string;
+  lista: Subcategoria[];
+  onCambio: () => void;
+}
+
+/** Cambia al momento, sin esperar a "Guardar": cada alta o baja es una operación suelta. */
+function Subcategorias({ categoriaId, lista, onCambio }: PropsSubcategorias) {
+  const [nombre, setNombre] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+
+  async function ejecutar(accion: () => Promise<void>) {
+    setOcupado(true);
+    setError(null);
+    try {
+      await accion();
+      onCambio();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  async function anadir() {
+    const limpio = nombre.trim();
+    if (!limpio) return;
+    await ejecutar(() => crearSubcategoria(categoriaId, limpio));
+    setNombre('');
+  }
+
+  return (
+    <div className="campo">
+      Subcategorías
+      <ul className="lista lista-filas">
+        {lista.map((s) => (
+          <li key={s.id} className="fila-subcategoria">
+            <span>{s.nombre}</span>
+            <BotonBorrar
+              className="boton boton-peligro"
+              disabled={ocupado}
+              titulo={`¿Borrar la subcategoría "${s.nombre}"?`}
+              detalle="Los movimientos se quedan en la categoría, sin subcategoría."
+              onConfirmar={() => ejecutar(() => borrarSubcategoria(s.id))}
+            />
+          </li>
+        ))}
+      </ul>
+      {lista.length === 0 && <p className="ayuda">Aún no tiene subcategorías.</p>}
+      <div className="fila-campos">
+        <input
+          aria-label="Nueva subcategoría"
+          placeholder="Nueva subcategoría"
+          maxLength={40}
+          value={nombre}
+          onChange={(e) => setNombre(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              anadir();
+            }
+          }}
+        />
+        <button type="button" className="boton" disabled={ocupado || !nombre.trim()} onClick={anadir}>
+          Añadir
+        </button>
+      </div>
+      {error && (
+        <p className="aviso aviso-error" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }

@@ -2,17 +2,18 @@ import { useState } from 'react';
 import { cargarMovimientos, supabase } from '../lib/api';
 import { generarCsv } from '../lib/csv';
 import { hoy } from '../lib/fechas';
-import type { Categoria } from '../lib/tipos';
+import type { Categoria, Subcategoria } from '../lib/tipos';
 import { Categorias } from './Categorias';
 import { Recurrentes } from './Recurrentes';
 
 interface Props {
   email: string;
   categorias: Categoria[];
+  subcategorias: Subcategoria[];
   onCambio: () => void;
 }
 
-export function Ajustes({ email, categorias, onCambio }: Props) {
+export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [exportando, setExportando] = useState(false);
 
@@ -20,7 +21,7 @@ export function Ajustes({ email, categorias, onCambio }: Props) {
     setExportando(true);
     setError(null);
     try {
-      const csv = generarCsv(await cargarMovimientos(), categorias);
+      const csv = generarCsv(await cargarMovimientos(), categorias, subcategorias);
       // El BOM hace que Excel lea bien los acentos.
       const url = URL.createObjectURL(new Blob(['﻿', csv], { type: 'text/csv;charset=utf-8' }));
       const enlace = document.createElement('a');
@@ -40,7 +41,7 @@ export function Ajustes({ email, categorias, onCambio }: Props) {
     <div className="resumen">
       <h1>Ajustes</h1>
 
-      <Categorias categorias={categorias} onCambio={onCambio} />
+      <Categorias categorias={categorias} subcategorias={subcategorias} onCambio={onCambio} />
 
       <Recurrentes categorias={categorias} onCambio={onCambio} />
 

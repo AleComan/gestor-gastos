@@ -10,9 +10,10 @@ import {
 import { fechaCorta, hoy } from '../lib/fechas';
 import { centimosATexto, formatearEuros, parsearImporte } from '../lib/importes';
 import { diaTrasEditar } from '../lib/recurrentes';
-import type { Categoria, Recurrente, Tipo } from '../lib/tipos';
+import type { Categoria, Recurrente, Tipo, TipoGasto } from '../lib/tipos';
 import { BotonBorrar } from './BotonBorrar';
 import { Hoja } from './Hoja';
+import { SelectorTipoGasto } from './SelectorTipoGasto';
 
 interface Props {
   categorias: Categoria[];
@@ -116,6 +117,7 @@ function FormularioRecurrente({ categorias, inicial, onCerrar, onGuardado }: Pro
   const [importe, setImporte] = useState(inicial ? centimosATexto(inicial.importe_centimos) : '');
   const [fecha, setFecha] = useState(inicial?.proxima ?? hoy());
   const [descripcion, setDescripcion] = useState(inicial?.descripcion ?? '');
+  const [tipoGasto, setTipoGasto] = useState<TipoGasto | null>(inicial?.tipo_gasto ?? null);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
@@ -149,6 +151,7 @@ function FormularioRecurrente({ categorias, inicial, onCerrar, onGuardado }: Pro
       categoria_id: categoriaId,
       importe_centimos: centimos,
       descripcion: descripcion.trim() || null,
+      tipo_gasto: tipo === 'gasto' ? tipoGasto : null,
       dia_del_mes: inicial ? diaTrasEditar(inicial, fecha) : Number(fecha.slice(8, 10)),
       proxima: fecha,
     };
@@ -187,6 +190,7 @@ function FormularioRecurrente({ categorias, inicial, onCerrar, onGuardado }: Pro
             </button>
           ))}
         </div>
+        {tipo === 'gasto' && <SelectorTipoGasto valor={tipoGasto} onCambio={setTipoGasto} />}
         <label className="campo">
           Categoría
           <select required value={categoriaId} onChange={(e) => setCategoriaId(e.target.value)}>

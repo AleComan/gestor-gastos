@@ -48,6 +48,33 @@ export function gastosPorCategoria(
     .sort((a, b) => b.total - a.total);
 }
 
+/** Objetivo de la regla 50/30/20 sobre los ingresos: necesidades, deseos y ahorro. */
+export const OBJETIVO_503020 = { necesidades: 50, deseos: 30, ahorro: 20 } as const;
+
+export interface Reparto503020 {
+  ingresos: number;
+  /** Fijos y necesidades. */
+  necesidades: number;
+  deseos: number;
+  /** Gastos sin tipo: no cuentan en necesidades ni en deseos. */
+  sinClasificar: number;
+  /** Lo que sobra de los ingresos; negativo si gastas más de lo que ingresas. */
+  ahorro: number;
+}
+
+export function reparto503020(movimientos: Movimiento[], mes: string): Reparto503020 {
+  const r = { ingresos: 0, necesidades: 0, deseos: 0, sinClasificar: 0, ahorro: 0 };
+  for (const m of movimientos) {
+    if (mesDe(m.fecha) !== mes) continue;
+    if (m.tipo === 'ingreso') r.ingresos += m.importe_centimos;
+    else if (m.tipo_gasto === 'deseo') r.deseos += m.importe_centimos;
+    else if (m.tipo_gasto) r.necesidades += m.importe_centimos;
+    else r.sinClasificar += m.importe_centimos;
+  }
+  r.ahorro = r.ingresos - r.necesidades - r.deseos - r.sinClasificar;
+  return r;
+}
+
 /** Porcentaje entero para mostrar; un gasto pequeño no aparece como "0 %". */
 export function textoPorcentaje(valor: number, total: number): string {
   const porcentaje = (valor / total) * 100;

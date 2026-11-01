@@ -8,10 +8,16 @@ import { IconoAjustes, IconoApuntar, IconoHistorial, IconoResumen } from './comp
 import { Login } from './componentes/Login';
 import { Resumen } from './componentes/Resumen';
 import { SelectorMes } from './componentes/SelectorMes';
-import { cargarCategorias, cargarMovimientos, generarRecurrentes, supabase } from './lib/api';
+import {
+  cargarCategorias,
+  cargarMovimientos,
+  cargarSubcategorias,
+  generarRecurrentes,
+  supabase,
+} from './lib/api';
 import { hoy, mesDe, sumarMeses } from './lib/fechas';
 import { MESES_EVOLUCION, ordenarCategorias } from './lib/resumen';
-import type { Categoria, Movimiento } from './lib/tipos';
+import type { Categoria, Movimiento, Subcategoria } from './lib/tipos';
 
 type Pestana = 'apuntar' | 'historial' | 'resumen' | 'ajustes';
 
@@ -44,6 +50,7 @@ function Principal({ email }: { email: string }) {
   const [dia, setDia] = useState(hoy);
   const [mes, setMes] = useState(() => mesDe(hoy()));
   const [categorias, setCategorias] = useState<Categoria[]>([]);
+  const [subcategorias, setSubcategorias] = useState<Subcategoria[]>([]);
   const [movimientos, setMovimientos] = useState<Movimiento[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -97,11 +104,13 @@ function Principal({ email }: { email: string }) {
     setCargando(true);
     Promise.all([
       cargarCategorias(),
+      cargarSubcategorias(),
       cargarMovimientos(`${sumarMeses(mes, 1 - MESES_EVOLUCION)}-01`, `${sumarMeses(mes, 1)}-01`),
     ])
-      .then(([cats, movs]) => {
+      .then(([cats, subs, movs]) => {
         if (!vigente) return;
         setCategorias(ordenarCategorias(cats));
+        setSubcategorias(subs);
         setMovimientos(movs);
         setError(null);
       })
@@ -154,6 +163,7 @@ function Principal({ email }: { email: string }) {
           <FormularioMovimiento
             key={editando.id}
             categorias={categorias}
+            subcategorias={subcategorias}
             inicial={editando}
             onGuardado={terminarEdicion}
             onCancelar={cerrarEdicion}
@@ -163,6 +173,7 @@ function Principal({ email }: { email: string }) {
         <div hidden={editando !== null || pestana !== 'apuntar'}>
           <FormularioMovimiento
             categorias={categorias}
+            subcategorias={subcategorias}
             cargando={cargando}
             activo={editando === null && pestana === 'apuntar'}
             dia={dia}
@@ -180,6 +191,7 @@ function Principal({ email }: { email: string }) {
                 <Historial
                   movimientos={movimientos}
                   categorias={categorias}
+                  subcategorias={subcategorias}
                   mes={mes}
                   cargando={cargando}
                   onEditar={abrirEdicion}
@@ -189,7 +201,12 @@ function Principal({ email }: { email: string }) {
                 <Resumen movimientos={movimientos} categorias={categorias} mes={mes} cargando={cargando} />
               )}
             </div>
-            {pestana === 'ajustes' && <Ajustes email={email} categorias={categorias} onCambio={recargar} />}
+            {pestana === 'ajustes' && <Ajustes
+                email={email}
+                categorias={categorias}
+                subcategorias={subcategorias}
+                onCambio={recargar}
+              />}
           </>
         )}
       </main>

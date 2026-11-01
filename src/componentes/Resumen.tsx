@@ -6,7 +6,10 @@ import {
   gastosPorCategoria,
   type GastoCategoria,
   MESES_EVOLUCION,
+  OBJETIVO_503020,
   type PuntoEvolucion,
+  reparto503020,
+  type Reparto503020,
   techoEje,
   textoPorcentaje,
   totalesMes,
@@ -56,6 +59,7 @@ export function Resumen({ movimientos, categorias, mes, cargando }: Props) {
   const ingresos = useCifraAnimada(totales.ingresos);
   const gastos = useCifraAnimada(totales.gastos);
   const porCategoria = gastosPorCategoria(movimientos, categorias, mes);
+  const reparto = reparto503020(movimientos, mes);
   const puntos = evolucion(movimientos, mes, MESES_EVOLUCION);
   // Mientras llega la primera carga no hay que enseñar un balance de 0 € que no es real.
   const sinDatos = cargando && movimientos.length === 0;
@@ -96,6 +100,10 @@ export function Resumen({ movimientos, categorias, mes, cargando }: Props) {
           <p className="vacio">{cargando ? 'Cargando…' : 'Sin gastos este mes.'}</p>
         )}
       </section>
+
+      {reparto.ingresos > 0 && reparto.necesidades + reparto.deseos > 0 && (
+        <Regla503020 reparto={reparto} />
+      )}
 
       <section className="tarjeta">
         <h2>Ingresos y gastos</h2>
@@ -216,5 +224,47 @@ function GraficoEvolucion({ puntos }: { puntos: PuntoEvolucion[] }) {
         </table>
       </details>
     </>
+  );
+}
+
+function Regla503020({ reparto }: { reparto: Reparto503020 }) {
+  const filas = [
+    { nombre: 'Necesidades', valor: reparto.necesidades, objetivo: OBJETIVO_503020.necesidades, limite: true },
+    { nombre: 'Deseos', valor: reparto.deseos, objetivo: OBJETIVO_503020.deseos, limite: true },
+    { nombre: 'Ahorro', valor: reparto.ahorro, objetivo: OBJETIVO_503020.ahorro, limite: false },
+  ];
+  return (
+    <section className="tarjeta">
+      <h2>Regla 50/30/20</h2>
+      <p className="ayuda">Sobre tus ingresos del mes: gasta como mucho el 50 % en necesidades y el 30 % en deseos, y ahorra al menos el 20 %.</p>
+      <ul className="barras">
+        {filas.map((f) => {
+          const porcentaje = (f.valor / reparto.ingresos) * 100;
+          const bien = f.limite ? porcentaje <= f.objetivo : porcentaje >= f.objetivo;
+          return (
+            <li key={f.nombre} className="barra-fila">
+              <div className="barra-cabecera">
+                <span>{f.nombre}</span>
+                <span className="barra-valor">
+                  {formatearEuros(f.valor)}{' '}
+                  <span className="barra-porcentaje">
+                    {Math.round(porcentaje)} % de {f.objetivo} % {bien ? '✓' : '⚠'}
+                  </span>
+                </span>
+              </div>
+              <div className="barra-pista">
+                <div className="barra" style={{ width: `${Math.min(Math.max(porcentaje, 1), 100)}%` }} />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {reparto.sinClasificar > 0 && (
+        <p className="ayuda">
+          Hay {formatearEuros(reparto.sinClasificar)} en gastos sin tipo; no cuentan en necesidades ni en
+          deseos, pero sí restan del ahorro.
+        </p>
+      )}
+    </section>
   );
 }

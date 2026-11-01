@@ -1263,3 +1263,11 @@ button.categoria:active {
     transition: none !important;
   }
 }
+
+.fila-subcategoria {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+}

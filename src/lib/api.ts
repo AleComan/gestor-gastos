@@ -2,7 +2,15 @@ import { createClient } from '@supabase/supabase-js';
 import { mensajeError } from './errores';
 import { hoy } from './fechas';
 import { ocurrenciasPendientes } from './recurrentes';
-import type { Categoria, DatosMovimiento, DatosRecurrente, Movimiento, Recurrente, Tipo } from './tipos';
+import type {
+  Categoria,
+  DatosMovimiento,
+  DatosRecurrente,
+  Movimiento,
+  Recurrente,
+  Subcategoria,
+  Tipo,
+} from './tipos';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const clave = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -13,8 +21,10 @@ if (!url || !clave) {
 export const supabase = createClient(url, clave);
 
 const TAM_PAGINA = 1000;
-const COLUMNAS_MOV = 'id,tipo,categoria_id,importe_centimos,pagado_centimos,fecha,descripcion,recurrente_id';
-const COLUMNAS_REC = 'id,tipo,categoria_id,importe_centimos,descripcion,dia_del_mes,proxima,activa';
+const COLUMNAS_MOV =
+  'id,tipo,categoria_id,importe_centimos,pagado_centimos,fecha,descripcion,tipo_gasto,subcategoria_id,recurrente_id';
+const COLUMNAS_REC =
+  'id,tipo,categoria_id,importe_centimos,descripcion,tipo_gasto,dia_del_mes,proxima,activa';
 
 function comprobar(error: { code?: string; message: string } | null): void {
   if (error) throw new Error(mensajeError(error));
@@ -24,6 +34,22 @@ export async function cargarCategorias(): Promise<Categoria[]> {
   const { data, error } = await supabase.from('categorias').select('id,nombre,tipo,icono');
   comprobar(error);
   return data as Categoria[];
+}
+
+export async function cargarSubcategorias(): Promise<Subcategoria[]> {
+  const { data, error } = await supabase.from('subcategorias').select('id,categoria_id,nombre');
+  comprobar(error);
+  return data as Subcategoria[];
+}
+
+export async function crearSubcategoria(categoriaId: string, nombre: string): Promise<void> {
+  const { error } = await supabase.from('subcategorias').insert({ categoria_id: categoriaId, nombre });
+  comprobar(error);
+}
+
+export async function borrarSubcategoria(id: string): Promise<void> {
+  const { error } = await supabase.from('subcategorias').delete().eq('id', id);
+  comprobar(error);
 }
 
 /** Sin límites devuelve todo. `hasta` es exclusivo. Pagina porque la API corta en 1000 filas. */
@@ -108,6 +134,7 @@ export async function generarRecurrentes(): Promise<number> {
       pagado_centimos: null,
       fecha,
       descripcion: regla.descripcion,
+      tipo_gasto: regla.tipo_gasto,
       recurrente_id: regla.id,
     }));
     const { error: errorMov } = await supabase

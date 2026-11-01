@@ -8,6 +8,7 @@ import {
   evolucion,
   gastosPorCategoria,
   ordenarCategorias,
+  reparto503020,
   techoEje,
   textoPorcentaje,
   totalesMes,
@@ -27,6 +28,8 @@ function mov(p: Partial<Movimiento>): Movimiento {
     pagado_centimos: null,
     fecha: '2026-11-05',
     descripcion: null,
+    tipo_gasto: null,
+    subcategoria_id: null,
     recurrente_id: null,
     ...p,
   };
@@ -170,6 +173,29 @@ describe('gastosPorCategoria', () => {
   });
 });
 
+describe('reparto503020', () => {
+  it('suma fijos y necesidades, separa deseos y sin clasificar, y deja el resto como ahorro', () => {
+    const r = reparto503020(
+      [
+        mov({ tipo: 'ingreso', categoria_id: 'c3', importe_centimos: 100000 }),
+        mov({ tipo_gasto: 'fijo', importe_centimos: 40000 }),
+        mov({ tipo_gasto: 'necesidad', importe_centimos: 10000 }),
+        mov({ tipo_gasto: 'deseo', importe_centimos: 20000 }),
+        mov({ importe_centimos: 5000 }),
+        mov({ tipo_gasto: 'deseo', importe_centimos: 999, fecha: '2026-10-31' }),
+      ],
+      '2026-11',
+    );
+    expect(r).toEqual({
+      ingresos: 100000,
+      necesidades: 50000,
+      deseos: 20000,
+      sinClasificar: 5000,
+      ahorro: 25000,
+    });
+  });
+});
+
 describe('evolucion', () => {
   it('incluye meses vacíos en orden cronológico', () => {
     const r = evolucion([mov({ fecha: '2026-10-02', importe_centimos: 700 })], '2026-11', 3);
@@ -257,14 +283,14 @@ describe('generarCsv', () => {
     const csv = generarCsv(
       [
         mov({ importe_centimos: 1500, pagado_centimos: 6000, descripcion: 'Cena; "amigos"' }),
-        mov({ importe_centimos: 250, descripcion: '=SUMA(A1)' }),
+        mov({ importe_centimos: 250, descripcion: '=SUMA(A1)', tipo_gasto: 'deseo' }),
       ],
       [comida],
     );
     expect(csv.split('\r\n')).toEqual([
-      'fecha;tipo;categoria;importe;pagado;descripcion',
-      '2026-11-05;gasto;Restaurantes;15,00;60,00;"Cena; ""amigos"""',
-      "2026-11-05;gasto;Restaurantes;2,50;;'=SUMA(A1)",
+      'fecha;tipo;categoria;importe;pagado;descripcion;tipo_gasto;subcategoria',
+      '2026-11-05;gasto;Restaurantes;15,00;60,00;"Cena; ""amigos""";;',
+      "2026-11-05;gasto;Restaurantes;2,50;;'=SUMA(A1);deseo;",
     ]);
   });
 });

@@ -1,17 +1,19 @@
 import { mesDe, nombreDia } from '../lib/fechas';
 import { formatearEuros } from '../lib/importes';
-import type { Categoria, Movimiento } from '../lib/tipos';
+import type { Categoria, Movimiento, Subcategoria } from '../lib/tipos';
 
 interface Props {
   movimientos: Movimiento[];
   categorias: Categoria[];
+  subcategorias: Subcategoria[];
   mes: string;
   cargando: boolean;
   onEditar: (m: Movimiento) => void;
 }
 
-export function Historial({ movimientos, categorias, mes, cargando, onEditar }: Props) {
+export function Historial({ movimientos, categorias, subcategorias, mes, cargando, onEditar }: Props) {
   const porId = new Map(categorias.map((c) => [c.id, c]));
+  const nombresSub = new Map(subcategorias.map((s) => [s.id, s.nombre]));
   const dias = new Map<string, Movimiento[]>();
   for (const m of movimientos) {
     if (mesDe(m.fecha) !== mes) continue;
@@ -33,6 +35,7 @@ export function Historial({ movimientos, categorias, mes, cargando, onEditar }: 
               const titulo = m.descripcion || categoria?.nombre;
               const detalle = [
                 titulo !== categoria?.nombre ? categoria?.nombre : null,
+                nombresSub.get(m.subcategoria_id ?? ''),
                 m.pagado_centimos !== null ? `Pagaste ${formatearEuros(m.pagado_centimos)}` : null,
                 m.recurrente_id ? 'Recurrente' : null,
               ]
