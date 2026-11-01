@@ -157,7 +157,7 @@ export function FormularioMovimiento({
         ))}
       </div>
 
-      <label className="campo-importe">
+      <label className="campo-importe" data-tipo={tipo}>
         <span className="oculto">{dividido ? 'Lo que pagaste' : 'Importe'} en euros</span>
         <input
           ref={refImporte}

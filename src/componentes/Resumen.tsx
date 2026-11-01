@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { mesCorto, nombreMes } from '../lib/fechas';
 import { formatearEuros } from '../lib/importes';
 import {
@@ -20,8 +20,41 @@ interface Props {
   cargando: boolean;
 }
 
+const DURACION_CIFRA_MS = 800;
+
+/** Hace correr una cifra hasta su valor. Solo es la vista: siempre termina en el valor exacto. */
+function useCifraAnimada(objetivo: number): number {
+  const [valor, setValor] = useState(() =>
+    matchMedia('(prefers-reduced-motion: reduce)').matches ? objetivo : 0,
+  );
+  const refValor = useRef(valor);
+
+  useEffect(() => {
+    const desde = refValor.current;
+    if (desde === objetivo) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      refValor.current = objetivo;
+      setValor(objetivo);
+      return;
+    }
+    const inicio = performance.now();
+    let id = requestAnimationFrame(function paso(ahora) {
+      const avance = Math.min((ahora - inicio) / DURACION_CIFRA_MS, 1);
+      refValor.current = Math.round(desde + (objetivo - desde) * (1 - (1 - avance) ** 3));
+      setValor(refValor.current);
+      if (avance < 1) id = requestAnimationFrame(paso);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [objetivo]);
+
+  return valor;
+}
+
 export function Resumen({ movimientos, categorias, mes, cargando }: Props) {
   const totales = totalesMes(movimientos, mes);
+  const balance = useCifraAnimada(totales.balance);
+  const ingresos = useCifraAnimada(totales.ingresos);
+  const gastos = useCifraAnimada(totales.gastos);
   const porCategoria = gastosPorCategoria(movimientos, categorias, mes);
   const puntos = evolucion(movimientos, mes, MESES_EVOLUCION);
   // Mientras llega la primera carga no hay que enseñar un balance de 0 € que no es real.
@@ -30,23 +63,21 @@ export function Resumen({ movimientos, categorias, mes, cargando }: Props) {
 
   return (
     <div className="resumen">
-      <section className="tarjeta">
+      <section className="tarjeta tarjeta-balance" data-negativo={totales.balance < 0}>
         <p className="etiqueta">Balance del mes</p>
-        <p className="cifra-principal" data-negativo={totales.balance < 0}>
-          {cifra(totales.balance)}
-        </p>
+        <p className="cifra-principal">{cifra(balance)}</p>
         <div className="cifras">
           <div>
             <p className="etiqueta">
               <i className="muestra muestra-ingresos" /> Ingresos
             </p>
-            <p className="cifra">{cifra(totales.ingresos)}</p>
+            <p className="cifra">{cifra(ingresos)}</p>
           </div>
           <div>
             <p className="etiqueta">
               <i className="muestra muestra-gastos" /> Gastos
             </p>
-            <p className="cifra">{cifra(totales.gastos)}</p>
+            <p className="cifra">{cifra(gastos)}</p>
           </div>
         </div>
         {totales.adelantado > 0 && (

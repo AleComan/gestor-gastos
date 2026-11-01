@@ -196,6 +196,10 @@ function Principal({ email }: { email: string }) {
 
       {!editando && (
         <nav className="pestanas" aria-label="Secciones">
+          <span
+            className="pestana-indicador"
+            style={{ transform: `translateX(${PESTANAS.findIndex((p) => p.id === pestana) * 100}%)` }}
+          />
           {PESTANAS.map((p) => (
             <button
               key={p.id}
