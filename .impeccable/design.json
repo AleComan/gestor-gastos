@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-02T00:00:00Z",
+  "title": "Design System: Gestor de gastos",
+  "extensions": {
+    "colorMeta": {
+      "vivo": { "role": "primary", "displayName": "Violeta vivo", "canonical": "#5b45ff", "tonalRamp": ["#1a1352", "#2c1f94", "#3d2ed1", "#5b45ff", "#8070ff", "#a9a0ff", "#d0cbff", "#efedff"] },
+      "acento": { "role": "primary", "displayName": "Violeta de acción", "canonical": "#4f3df5", "tonalRamp": ["#17104a", "#271a8a", "#3a2bd0", "#4f3df5", "#7466f8", "#a49bfb", "#cdc8fd", "#edebff"] },
+      "rosa": { "role": "secondary", "displayName": "Rosa gasto", "canonical": "#ff5c9a", "tonalRamp": ["#4a0e26", "#7d1540", "#b3125f", "#e6337a", "#ff5c9a", "#ff8fba", "#ffc2d8", "#ffe8f0"] },
+      "panel": { "role": "neutral", "displayName": "Tinta noche", "canonical": "#12122b", "tonalRamp": ["#0b0b1a", "#12122b", "#1f1f3d", "#3c3c66", "#6a6d8e", "#b6b8d3", "#e3e4f2", "#f3f4fb"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Título del login." },
+      "importe": { "displayName": "Importe", "purpose": "Cifra que se teclea en el campo de importe." }
+    },
+    "shadows": [
+      { "name": "sombra", "value": "0 12px 32px rgba(18, 18, 43, 0.18)", "purpose": "Única sombra: barra de pestañas, hojas y botón principal al pasar el ratón." }
+    ],
+    "motion": [
+      { "name": "muelle", "value": "linear(0, 0.06 2.2%, 0.25 5%, 0.66 11%, 0.9 15.5%, 1.03 20%, 1.08 24%, 1.09 28%, 1.06 34%, 1.02 42%, 0.995 52%, 0.99 62%, 1)", "purpose": "Rebote corto para lo que se toca." },
+      { "name": "salida", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Salida suave para lo que entra en pantalla." }
+    ],
+    "breakpoints": [
+      { "name": "hoja-centrada", "value": "600px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "boton-principal",
+      "description": "Acción principal de una pantalla, como Guardar.",
+      "html": "<button class=\"ds-boton-principal\">Guardar</button>",
+      "css": ".ds-boton-principal{min-height:58px;padding:8px 24px;background:var(--acento,#4f3df5);color:#fff;border:1.5px solid var(--acento,#4f3df5);border-radius:20px;font-weight:700;font-size:1.125rem;cursor:pointer;transition:transform .35s cubic-bezier(.22,1,.36,1)}.ds-boton-principal:active{transform:scale(.95)}.ds-boton-principal:focus-visible{outline:2px solid var(--foco,#4f3df5);outline-offset:2px}"
+    },
+    {
+      "name": "Botón secundario",
+      "kind": "button",
+      "refersTo": "boton",
+      "description": "Acción secundaria sobre superficie.",
+      "html": "<button class=\"ds-boton\">Cancelar</button>",
+      "css": ".ds-boton{min-height:48px;padding:8px 18px;background:var(--superficie,#fff);color:var(--texto,#12122b);border:1.5px solid var(--borde,rgba(18,18,43,.12));border-radius:16px;font-weight:600;cursor:pointer}.ds-boton:hover{border-color:var(--texto,#12122b)}.ds-boton:active{transform:scale(.95)}.ds-boton:focus-visible{outline:2px solid var(--foco,#4f3df5);outline-offset:2px}"
+    },
+    {
+      "name": "Campo",
+      "kind": "input",
+      "refersTo": "campo",
+      "description": "Campo de texto o selección con etiqueta.",
+      "html": "<label class=\"ds-campo\">Concepto<input value=\"Café\"></label>",
+      "css": ".ds-campo{display:grid;gap:6px;font-size:.875rem;font-weight:500;color:var(--texto-2,#55587a)}.ds-campo input{min-height:48px;padding:8px 14px;background:var(--superficie,#fff);border:1.5px solid var(--borde,rgba(18,18,43,.12));border-radius:14px;font-weight:400;font-size:1rem;color:var(--texto,#12122b)}.ds-campo input:focus{outline:0;border-color:var(--acento,#4f3df5);box-shadow:0 0 0 4px var(--acento-suave,rgba(79,61,245,.16))}"
+    },
+    {
+      "name": "Tarjeta",
+      "kind": "card",
+      "refersTo": "tarjeta",
+      "description": "Contenedor de un bloque de contenido.",
+      "html": "<div class=\"ds-tarjeta\"><h2>Este mes</h2><p>Resumen de gastos</p></div>",
+      "css": ".ds-tarjeta{background:var(--superficie,#fff);border:1px solid var(--borde,rgba(18,18,43,.12));border-radius:24px;padding:18px;color:var(--texto,#12122b)}.ds-tarjeta h2{margin:0 0 14px;font-size:1.1875rem;font-weight:700;letter-spacing:-.02em}"
+    },
+    {
+      "name": "Campo de importe",
+      "kind": "custom",
+      "refersTo": "campo-importe",
+      "description": "Cifra grande en rosa sobre el panel oscuro, donde se teclea el importe.",
+      "html": "<div class=\"ds-importe\"><span>€</span><b>12,50</b></div>",
+      "css": ".ds-importe{display:flex;align-items:baseline;gap:8px;padding:18px 20px;background:var(--panel,#12122b);border-radius:26px;color:var(--rosa,#ff5c9a);font-size:3.25rem;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Tarjeta de balance",
+      "kind": "custom",
+      "refersTo": "tarjeta",
+      "description": "Resumen del mes en degradado azul-violeta; rosa si se gasta más de lo que entra.",
+      "html": "<div class=\"ds-balance\"><small>Balance</small><strong>+240,00 €</strong></div>",
+      "css": ".ds-balance{display:grid;gap:4px;padding:22px;background:linear-gradient(135deg,#2f5bff,#7b3dff);border-radius:30px;color:#fff}.ds-balance strong{font-size:2rem;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}"
+    }
+  ],
+  "narrative": {
+    "northStar": "La libreta con chispa",
+    "overview": "Una libreta que se abre con una mano, en el móvil, y se apunta en pocos toques. El carácter es vibrante pero claro: el color y el movimiento dan energía a los bordes, y donde se lee o se escribe dinero el fondo es sereno y el contraste alto.",
+    "keyCharacteristics": ["Columna única de 560px máximo, pensada para el pulgar.", "Azul y violeta como identidad; rosa solo para el gasto.", "Esquinas entre 14px y 30px, nada cuadrado.", "Rebote de resorte en lo que se toca; entrada suave en lo que aparece.", "Tema claro y oscuro con las mismas variables."],
+    "rules": [
+      { "name": "The Rosa Es Gasto Rule", "body": "El rosa significa dinero que sale. No se usa como decoración ni para marca; el violeta es la marca.", "section": "colors" },
+      { "name": "The Variables Rule", "body": "Ningún color va suelto en un componente: salen de las variables de src/estilos.css.", "section": "colors" },
+      { "name": "The Cifras Tabulares Rule", "body": "Todo importe usa font-variant-numeric: tabular-nums.", "section": "typography" },
+      { "name": "The Una Sombra Rule", "body": "Existe una sola sombra. Lo que no flota no lleva sombra.", "section": "elevation" }
+    ],
+    "dos": ["Sacar todos los colores de las variables de src/estilos.css y comprobar ambos temas.", "Mantener cada control táctil en 44px como mínimo.", "Usar el resorte para lo que se toca y la salida suave para lo que aparece.", "Mostrar los importes con cifras tabulares y en euros con formato español."],
+    "donts": ["Usar el rosa para decorar.", "Añadir sombras nuevas.", "Meter librerías de gráficos.", "Mostrar saldos ni nada que sugiera conciliación bancaria.", "Dejar un transform puesto tras una animación de entrada."]
+  }
+}

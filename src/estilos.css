@@ -572,7 +572,7 @@ body:has(.pagina-login) {
   background: var(--superficie);
   border: 1.5px solid var(--borde);
   border-radius: 20px;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   overflow-wrap: break-word;
   hyphens: auto;
@@ -716,6 +716,14 @@ button.categoria:active {
   color: var(--sobre-acento);
   font-size: 1.125rem;
   font-weight: 700;
+}
+
+/* Al apuntar, Guardar se queda al alcance del pulgar, justo sobre la barra de pestañas (68px + 12px de margen). */
+.boton-fijo {
+  position: sticky;
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  z-index: 1;
+  box-shadow: var(--sombra);
 }
 
 .boton-peligro {
@@ -1294,4 +1302,37 @@ button.categoria:active {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.5rem 0;
+}
+
+.mas-detalles {
+  display: grid;
+  gap: 16px;
+}
+.mas-detalles summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.mas-detalles[open] summary {
+  margin-bottom: -4px;
+}
+
+.etiqueta-importe {
+  margin: 0 0 -8px 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--texto-2);
+}
+
+/* Sobre Guardar (92px + 58px de botón + 10px), con fondo opaco para leerse sobre lo que pasa por debajo. */
+.formulario > .aviso-fijo {
+  position: sticky;
+  bottom: calc(160px + env(safe-area-inset-bottom));
+  z-index: 1;
+  background-color: var(--fondo);
+  background-image: linear-gradient(var(--peligro-suave), var(--peligro-suave));
 }

@@ -2,7 +2,14 @@ import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { borrarMovimiento, guardarMovimiento } from '../lib/api';
 import { hoy } from '../lib/fechas';
 import { centimosATexto, formatearEuros, parsearImporte } from '../lib/importes';
-import type { Categoria, Movimiento, Subcategoria, Tipo, TipoGasto } from '../lib/tipos';
+import {
+  type Categoria,
+  type Movimiento,
+  type Subcategoria,
+  type Tipo,
+  type TipoGasto,
+  TIPOS_GASTO,
+} from '../lib/tipos';
 import { BotonBorrar } from './BotonBorrar';
 import { SelectorTipoGasto } from './SelectorTipoGasto';
 
@@ -45,10 +52,15 @@ export function FormularioMovimiento({
   const [fecha, setFecha] = useState(inicial?.fecha ?? hoy());
   const [descripcion, setDescripcion] = useState(inicial?.descripcion ?? '');
   const [error, setError] = useState<string | null>(null);
+  const [invalido, setInvalido] = useState<'importe' | 'categoria' | 'parte' | null>(null);
   const [guardado, setGuardado] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const refImporte = useRef<HTMLInputElement>(null);
+  const refParte = useRef<HTMLInputElement>(null);
+  const refCategorias = useRef<HTMLFieldSetElement>(null);
   const refDia = useRef(dia);
+  // Se abre solo si ya hay algo escrito; después manda lo que haga el usuario.
+  const detallesAbiertos = useRef(Boolean(inicial?.tipo_gasto || inicial?.descripcion)).current;
 
   useEffect(() => {
     if (activo && !inicial) refImporte.current?.focus();
@@ -75,8 +87,22 @@ export function FormularioMovimiento({
       ? totalCentimos - parteCentimos
       : null;
 
+  /** El aviso y el foco van al campo que falla: con el teclado abierto, un mensaje al final no se ve. */
+  function fallo(mensaje: string, campo: 'importe' | 'categoria' | 'parte') {
+    setError(mensaje);
+    setInvalido(campo);
+    if (campo === 'importe') refImporte.current?.focus();
+    else if (campo === 'parte') refParte.current?.focus();
+    else {
+      const primera = refCategorias.current?.querySelector('button');
+      primera?.focus();
+      primera?.scrollIntoView({ block: 'center' });
+    }
+  }
+
   function limpiarAvisos() {
     setError(null);
+    setInvalido(null);
     setGuardado(null);
   }
 
@@ -95,14 +121,15 @@ export function FormularioMovimiento({
     e.preventDefault();
     setGuardado(null);
 
-    if (!totalCentimos) return setError('Escribe un importe válido, por ejemplo 12,50.');
-    if (!categoriaId) return setError('Elige una categoría.');
+    if (!totalCentimos) return fallo('Escribe un importe válido, por ejemplo 12,50.', 'importe');
+    if (!categoriaId) return fallo('Elige una categoría.', 'categoria');
 
     let importe = totalCentimos;
     let pagado: number | null = null;
     if (dividido) {
-      if (parteCentimos === null) return setError('Escribe cuánto es tu parte, por ejemplo 15.');
-      if (parteCentimos > totalCentimos) return setError('Tu parte no puede ser mayor que lo que pagaste.');
+      if (parteCentimos === null) return fallo('Escribe cuánto es tu parte, por ejemplo 15.', 'parte');
+      if (parteCentimos > totalCentimos)
+        return fallo('Tu parte no puede ser mayor que lo que pagaste.', 'parte');
       if (parteCentimos < totalCentimos) {
         importe = parteCentimos;
         pagado = totalCentimos;
@@ -159,6 +186,13 @@ export function FormularioMovimiento({
     }
   }
 
+  const resumenDetalles = [
+    tipo === 'gasto' && TIPOS_GASTO.find((t) => t.valor === tipoGasto)?.etiqueta,
+    descripcion.trim() && 'nota',
+  ]
+    .filter(Boolean)
+    .join(', ');
+
   return (
     <form className="formulario" onSubmit={enviar} onChange={limpiarAvisos}>
       {inicial && <h1>Editar movimiento</h1>}
@@ -171,10 +205,12 @@ export function FormularioMovimiento({
         ))}
       </div>
 
+      {dividido && <p className="etiqueta-importe">Lo que pagaste</p>}
       <label className="campo-importe" data-tipo={tipo}>
         <span className="oculto">{dividido ? 'Lo que pagaste' : 'Importe'} en euros</span>
         <input
           ref={refImporte}
+          aria-invalid={invalido === 'importe'}
           inputMode="decimal"
           placeholder="0,00"
           autoComplete="off"
@@ -184,7 +220,7 @@ export function FormularioMovimiento({
         <span aria-hidden="true">€</span>
       </label>
 
-      <fieldset className="categorias">
+      <fieldset className="categorias" ref={refCategorias}>
         <legend className="oculto">Categoría</legend>
         {delTipo.map((c) => (
           <button
@@ -234,8 +270,6 @@ export function FormularioMovimiento({
         </fieldset>
       )}
 
-      {tipo === 'gasto' && <SelectorTipoGasto valor={tipoGasto} onCambio={setTipoGasto} />}
-
       {tipo === 'gasto' && (
         <div className="bloque-parte">
           <label className="casilla">
@@ -246,6 +280,8 @@ export function FormularioMovimiento({
             <label className="campo">
               Mi parte en euros
               <input
+                ref={refParte}
+                aria-invalid={invalido === 'parte'}
                 inputMode="decimal"
                 placeholder="0,00"
                 autoComplete="off"
@@ -260,19 +296,25 @@ export function FormularioMovimiento({
         </div>
       )}
 
-      <div className="fila-campos">
-        <label className="campo">
-          Fecha
-          <input type="date" required value={fecha} onChange={(e) => setFecha(e.target.value)} />
-        </label>
+      <label className="campo">
+        Fecha
+        <input type="date" required value={fecha} onChange={(e) => setFecha(e.target.value)} />
+      </label>
+
+      <details className="mas-detalles" open={detallesAbiertos}>
+        <summary>
+          Más detalles
+          {resumenDetalles && <span className="ayuda"> · {resumenDetalles}</span>}
+        </summary>
+        {tipo === 'gasto' && <SelectorTipoGasto valor={tipoGasto} onCambio={setTipoGasto} />}
         <label className="campo">
           Nota (opcional)
           <input value={descripcion} maxLength={200} onChange={(e) => setDescripcion(e.target.value)} />
         </label>
-      </div>
+      </details>
 
       {error && (
-        <p className="aviso aviso-error" role="alert">
+        <p className={inicial ? 'aviso aviso-error' : 'aviso aviso-error aviso-fijo'} role="alert">
           {error}
         </p>
       )}
@@ -282,7 +324,10 @@ export function FormularioMovimiento({
         </p>
       )}
 
-      <button className="boton boton-principal" disabled={enviando}>
+      <button
+        className={inicial ? 'boton boton-principal' : 'boton boton-principal boton-fijo'}
+        disabled={enviando}
+      >
         {enviando ? 'Guardando…' : inicial ? 'Guardar cambios' : 'Guardar'}
       </button>
 

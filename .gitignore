@@ -10,3 +10,7 @@ dev-dist
 .dev.vars*
 !.dev.vars.example
 !.env.example
+
+# Impeccable: solo se guarda design.json
+.impeccable/critique/
+.impeccable/hook.cache.json
