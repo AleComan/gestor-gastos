@@ -340,6 +340,120 @@ body:has(.pagina-login) {
     box-shadow 0.2s;
 }
 
+/* La flecha son dos triángulos de `currentColor`, para que siga al tema. */
+.campo select {
+  appearance: none;
+  padding-right: 40px;
+  text-overflow: ellipsis;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    right 20px center,
+    right 14px center;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background-color 0.2s;
+}
+.campo select:has(option[value='']:checked) {
+  color: var(--texto-3);
+}
+.campo select:disabled {
+  background-color: var(--suave);
+  border-color: transparent;
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+.campo select[aria-invalid='true'] {
+  border-color: var(--peligro);
+}
+
+/* El selector que depende de otro avisa al rellenarse con un rebote y un halo. */
+.selector-dependiente:enabled {
+  animation: rellenar 0.6s var(--muelle);
+}
+.selector-dependiente:disabled {
+  animation: aparecer 0.3s ease-out;
+}
+@keyframes rellenar {
+  from {
+    transform: scale(0.96);
+    border-color: var(--acento);
+    box-shadow: 0 0 0 6px var(--acento-suave);
+  }
+}
+
+/* Donde el navegador deja dar estilo al desplegable; en el resto se abre el selector nativo del móvil. */
+@supports (appearance: base-select) {
+  .campo select,
+  .campo select::picker(select) {
+    appearance: base-select;
+  }
+  .campo select {
+    align-items: center;
+    background-image: none;
+  }
+  .campo select::picker-icon {
+    color: var(--texto-2);
+    transition: rotate 0.4s var(--muelle);
+  }
+  .campo select:open::picker-icon {
+    rotate: 180deg;
+  }
+  .campo select::picker(select) {
+    margin-block: 6px;
+    padding: 6px;
+    background: var(--superficie);
+    border: 1.5px solid var(--borde);
+    border-radius: 18px;
+    box-shadow: var(--sombra);
+    color: var(--texto);
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+    transition:
+      opacity 0.2s,
+      transform 0.4s var(--muelle),
+      display 0.2s allow-discrete,
+      overlay 0.2s allow-discrete;
+  }
+  .campo select:open::picker(select) {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    .campo select:open::picker(select) {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.97);
+    }
+  }
+  .campo select option {
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    transition: background-color 0.15s;
+  }
+  .campo select option:hover {
+    background: var(--suave);
+  }
+  .campo select option:checked {
+    background: var(--vivo);
+    color: #fff;
+    font-weight: 700;
+  }
+  .campo select option::checkmark {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .campo select::picker(select),
+    .campo select::picker-icon {
+      transition: none;
+    }
+  }
+}
+
 /* En iOS, un input de fecha ignora su ancho y se sale de la fila si conserva su apariencia nativa. */
 .campo input[type='date'] {
   -webkit-appearance: none;
@@ -616,36 +730,6 @@ button.categoria:active {
   background: none;
   border: 1.5px dashed var(--eje);
   color: var(--texto-2);
-}
-
-.categoria-cargando {
-  border-color: transparent;
-  background: linear-gradient(100deg, var(--suave) 30%, var(--borde) 50%, var(--suave) 70%) 0 0 / 300% 100%;
-  animation: brillo 1.4s linear infinite;
-}
-@keyframes brillo {
-  to {
-    background-position: -150% 0;
-  }
-}
-
-.categorias-vacio {
-  grid-column: 1 / -1;
-}
-
-.categoria[aria-pressed='true'] {
-  border-color: var(--vivo);
-  background: var(--vivo);
-  color: #fff;
-  font-weight: 700;
-}
-.categoria[aria-pressed='true'] .categoria-icono {
-  animation: elegir 0.5s var(--muelle);
-}
-@keyframes elegir {
-  from {
-    transform: scale(0.5) rotate(-18deg);
-  }
 }
 
 .categoria-icono {

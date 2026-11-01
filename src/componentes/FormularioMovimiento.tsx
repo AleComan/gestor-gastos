@@ -59,7 +59,7 @@ export function FormularioMovimiento({
   const [enviando, setEnviando] = useState(false);
   const refImporte = useRef<HTMLInputElement>(null);
   const refParte = useRef<HTMLInputElement>(null);
-  const refCategorias = useRef<HTMLFieldSetElement>(null);
+  const refCategoria = useRef<HTMLSelectElement>(null);
   const refDia = useRef(dia);
   // Se abre solo si ya hay algo escrito; después manda lo que haga el usuario.
   const detallesAbiertos = useRef(Boolean(inicial?.tipo_gasto || inicial?.descripcion)).current;
@@ -96,25 +96,24 @@ export function FormularioMovimiento({
     if (campo === 'importe') refImporte.current?.focus();
     else if (campo === 'parte') refParte.current?.focus();
     else {
-      const primera = refCategorias.current?.querySelector('button');
-      primera?.focus();
-      primera?.scrollIntoView({ block: 'center' });
+      refCategoria.current?.focus();
+      refCategoria.current?.scrollIntoView({ block: 'center' });
     }
   }
 
-  function elegirCategoria(c: Categoria) {
-    if (c.id !== categoriaId) {
+  function elegirCategoria(id: string) {
+    if (id !== categoriaId) {
       setSubcategoriaId('');
       if (!inicial && tipo === 'gasto') {
-        const anterior = categorias.find((x) => x.id === categoriaId)?.tipo_gasto_defecto ?? null;
-        setTipoGasto(tipoGastoAlElegir(tipoGasto, anterior, c.tipo_gasto_defecto));
+        const defecto = (x: string) => categorias.find((c) => c.id === x)?.tipo_gasto_defecto ?? null;
+        setTipoGasto(tipoGastoAlElegir(tipoGasto, defecto(categoriaId), defecto(id)));
       }
     }
-    setCategoriaId(c.id);
+    setCategoriaId(id);
     limpiarAvisos();
   }
 
-  /** Con el teclado abierto no se ven las categorías: al tocar un botón se cierra. */
+  /** Con el teclado abierto no se ven los campos de abajo: al tocar un botón se cierra. */
   function cerrarTeclado(e: MouseEvent<HTMLFormElement>) {
     const activo = document.activeElement;
     if ((e.target as HTMLElement).closest('button') && activo instanceof HTMLInputElement) activo.blur();
@@ -261,7 +260,7 @@ export function FormularioMovimiento({
               type="button"
               className="chip-categoria"
               aria-pressed={categoriaId === c.id}
-              onClick={() => elegirCategoria(c)}
+              onClick={() => elegirCategoria(c.id)}
             >
               <span aria-hidden="true">{c.icono}</span>
               {c.nombre}
@@ -270,50 +269,55 @@ export function FormularioMovimiento({
         </div>
       )}
 
-      <fieldset className="categorias" ref={refCategorias}>
-        <legend className="oculto">Categoría</legend>
-        {delTipo.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            className="categoria"
-            aria-pressed={categoriaId === c.id}
-            onClick={() => elegirCategoria(c)}
-          >
-            <span className="categoria-icono" aria-hidden="true">
-              {c.icono}
-            </span>
-            {c.nombre}
-          </button>
-        ))}
-        {delTipo.length === 0 && !cargando && (
-          <p className="vacio categorias-vacio">
-            No hay categorías de este tipo. Puedes crearlas en Ajustes.
-          </p>
-        )}
-        {categorias.length === 0 &&
-          cargando &&
-          Array.from({ length: 9 }, (_, i) => <span key={i} className="categoria categoria-cargando" />)}
-      </fieldset>
-
-      {subsDeCategoria.length > 0 && (
-        <fieldset className="categorias subcategorias">
-          <legend className="oculto">Subcategoría (opcional)</legend>
-          {subsDeCategoria.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className="categoria"
-              aria-pressed={subcategoriaId === s.id}
-              onClick={() => {
-                setSubcategoriaId(subcategoriaId === s.id ? '' : s.id);
-                limpiarAvisos();
-              }}
-            >
-              {s.nombre}
-            </button>
+      <label className="campo">
+        Categoría
+        <select
+          ref={refCategoria}
+          aria-invalid={invalido === 'categoria'}
+          disabled={delTipo.length === 0}
+          value={categoriaId}
+          onChange={(e) => elegirCategoria(e.target.value)}
+        >
+          <option value="" disabled hidden>
+            {delTipo.length > 0
+              ? 'Elige una categoría'
+              : cargando
+                ? 'Cargando…'
+                : 'No hay categorías: créalas en Ajustes'}
+          </option>
+          {delTipo.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.icono} {c.nombre}
+            </option>
           ))}
-        </fieldset>
+        </select>
+      </label>
+
+      {tipo === 'gasto' && (
+        <label className="campo">
+          Subcategoría (opcional)
+          <select
+            // Al cambiar de lista se monta de nuevo para que la animación de rellenarse vuelva a sonar.
+            key={subsDeCategoria.length > 0 ? categoriaId : 'sin-lista'}
+            className="selector-dependiente"
+            disabled={subsDeCategoria.length === 0}
+            value={subcategoriaId}
+            onChange={(e) => setSubcategoriaId(e.target.value)}
+          >
+            <option value="">
+              {subsDeCategoria.length > 0
+                ? 'Sin subcategoría'
+                : categoriaId
+                  ? 'Esta categoría no tiene'
+                  : 'Elige antes una categoría'}
+            </option>
+            {subsDeCategoria.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.nombre}
+              </option>
+            ))}
+          </select>
+        </label>
       )}
 
       {tipo === 'gasto' && (
