@@ -1,0 +1,157 @@
+import { describe, expect, it } from 'vitest';
+import { generarCsv } from './csv';
+import { hoy, sumarMeses } from './fechas';
+import { centimosATexto, parsearImporte } from './importes';
+import { evolucion, gastosPorCategoria, ordenarCategorias, techoEje, totalesMes } from './resumen';
+import type { Categoria, Movimiento } from './tipos';
+
+const comida: Categoria = { id: 'c1', nombre: 'Restaurantes', tipo: 'gasto', icono: '🍽️' };
+const super_: Categoria = { id: 'c2', nombre: 'Supermercado', tipo: 'gasto', icono: '🛒' };
+const nomina: Categoria = { id: 'c3', nombre: 'Nómina', tipo: 'ingreso', icono: '💼' };
+
+function mov(p: Partial<Movimiento>): Movimiento {
+  return {
+    id: 'm',
+    tipo: 'gasto',
+    categoria_id: 'c1',
+    importe_centimos: 100,
+    pagado_centimos: null,
+    fecha: '2026-11-05',
+    descripcion: null,
+    ...p,
+  };
+}
+
+describe('parsearImporte', () => {
+  it.each([
+    ['2,50', 250],
+    ['2.50', 250],
+    ['12', 1200],
+    ['12,5', 1250],
+    ['0,07', 7],
+    ['1.234', 123400],
+    ['1.234.567', 123456700],
+    ['12,', 1200],
+    ['1.234,56', 123456],
+    ['1,234.56', 123456],
+    [' 3,20 € ', 320],
+    ['19,99', 1999],
+    ['0', 0],
+  ])('%s -> %i', (texto, esperado) => {
+    expect(parsearImporte(texto)).toBe(esperado);
+  });
+
+  it.each(['', 'abc', '-5', '1,234,5', '1.2.3', '99999999999', ',5'])('rechaza %j', (texto) => {
+    expect(parsearImporte(texto)).toBeNull();
+  });
+
+  it('no arrastra errores de coma flotante', () => {
+    expect(parsearImporte('1,10')).toBe(110);
+    expect(parsearImporte('4,35')).toBe(435);
+  });
+});
+
+describe('centimosATexto', () => {
+  it('rellena los decimales', () => {
+    expect(centimosATexto(1205)).toBe('12,05');
+    expect(centimosATexto(0)).toBe('0,00');
+    expect(centimosATexto(-250)).toBe('-2,50');
+  });
+});
+
+describe('fechas', () => {
+  it('cruza años al sumar meses', () => {
+    expect(sumarMeses('2026-01', -1)).toBe('2025-12');
+    expect(sumarMeses('2026-12', 1)).toBe('2027-01');
+    expect(sumarMeses('2026-11', -5)).toBe('2026-06');
+  });
+
+  it('usa la fecha local', () => {
+    expect(hoy(new Date(2026, 0, 1, 0, 30))).toBe('2026-01-01');
+  });
+});
+
+describe('totalesMes', () => {
+  it('cuenta solo tu parte y separa lo adelantado', () => {
+    const t = totalesMes(
+      [
+        mov({ importe_centimos: 1500, pagado_centimos: 6000 }),
+        mov({ importe_centimos: 500 }),
+        mov({ tipo: 'ingreso', categoria_id: 'c3', importe_centimos: 200000 }),
+        mov({ importe_centimos: 9999, fecha: '2026-10-31' }),
+      ],
+      '2026-11',
+    );
+    expect(t).toEqual({ ingresos: 200000, gastos: 2000, balance: 198000, adelantado: 4500 });
+  });
+});
+
+describe('gastosPorCategoria', () => {
+  it('ordena de mayor a menor e ignora ingresos y categorías sin gasto', () => {
+    const r = gastosPorCategoria(
+      [
+        mov({ categoria_id: 'c1', importe_centimos: 100 }),
+        mov({ categoria_id: 'c2', importe_centimos: 300 }),
+        mov({ tipo: 'ingreso', categoria_id: 'c3', importe_centimos: 900 }),
+      ],
+      [comida, super_, nomina],
+      '2026-11',
+    );
+    expect(r.map((x) => [x.categoria.id, x.total])).toEqual([
+      ['c2', 300],
+      ['c1', 100],
+    ]);
+  });
+});
+
+describe('evolucion', () => {
+  it('incluye meses vacíos en orden cronológico', () => {
+    const r = evolucion([mov({ fecha: '2026-10-02', importe_centimos: 700 })], '2026-11', 3);
+    expect(r).toEqual([
+      { mes: '2026-09', ingresos: 0, gastos: 0 },
+      { mes: '2026-10', ingresos: 0, gastos: 700 },
+      { mes: '2026-11', ingresos: 0, gastos: 0 },
+    ]);
+  });
+});
+
+describe('techoEje', () => {
+  it.each([
+    [0, 0],
+    [1, 1],
+    [130000, 200000],
+    [230000, 250000],
+    [410000, 500000],
+    [999, 1000],
+  ])('%i -> %i', (valor, esperado) => {
+    expect(techoEje(valor)).toBe(esperado);
+  });
+});
+
+describe('ordenarCategorias', () => {
+  it('deja Otros al final', () => {
+    const otros: Categoria = { ...comida, id: 'x', nombre: 'Otros gastos' };
+    expect(ordenarCategorias([otros, super_, comida]).map((c) => c.nombre)).toEqual([
+      'Restaurantes',
+      'Supermercado',
+      'Otros gastos',
+    ]);
+  });
+});
+
+describe('generarCsv', () => {
+  it('escapa separadores y neutraliza fórmulas', () => {
+    const csv = generarCsv(
+      [
+        mov({ importe_centimos: 1500, pagado_centimos: 6000, descripcion: 'Cena; "amigos"' }),
+        mov({ importe_centimos: 250, descripcion: '=SUMA(A1)' }),
+      ],
+      [comida],
+    );
+    expect(csv.split('\r\n')).toEqual([
+      'fecha;tipo;categoria;importe;pagado;descripcion',
+      '2026-11-05;gasto;Restaurantes;15,00;60,00;"Cena; ""amigos"""',
+      "2026-11-05;gasto;Restaurantes;2,50;;'=SUMA(A1)",
+    ]);
+  });
+});

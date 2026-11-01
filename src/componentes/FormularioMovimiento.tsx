@@ -1,0 +1,228 @@
+import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { borrarMovimiento, guardarMovimiento } from '../lib/api';
+import { hoy } from '../lib/fechas';
+import { centimosATexto, formatearEuros, parsearImporte } from '../lib/importes';
+import type { Categoria, Movimiento, Tipo } from '../lib/tipos';
+
+interface Props {
+  categorias: Categoria[];
+  inicial?: Movimiento;
+  onGuardado: () => void;
+  onCancelar?: () => void;
+}
+
+export function FormularioMovimiento({ categorias, inicial, onGuardado, onCancelar }: Props) {
+  const [tipo, setTipo] = useState<Tipo>(inicial?.tipo ?? 'gasto');
+  const [total, setTotal] = useState(() =>
+    inicial ? centimosATexto(inicial.pagado_centimos ?? inicial.importe_centimos) : '',
+  );
+  const [dividido, setDividido] = useState(inicial?.pagado_centimos != null);
+  const [miParte, setMiParte] = useState(() =>
+    inicial?.pagado_centimos != null ? centimosATexto(inicial.importe_centimos) : '',
+  );
+  const [categoriaId, setCategoriaId] = useState(inicial?.categoria_id ?? '');
+  const [fecha, setFecha] = useState(inicial?.fecha ?? hoy());
+  const [descripcion, setDescripcion] = useState(inicial?.descripcion ?? '');
+  const [error, setError] = useState<string | null>(null);
+  const [guardado, setGuardado] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const refImporte = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!inicial) refImporte.current?.focus();
+  }, [inicial]);
+
+  const delTipo = categorias.filter((c) => c.tipo === tipo);
+  const totalCentimos = parsearImporte(total);
+  const parteCentimos = parsearImporte(miParte);
+  const devuelven =
+    totalCentimos !== null && parteCentimos !== null && parteCentimos <= totalCentimos
+      ? totalCentimos - parteCentimos
+      : null;
+
+  function limpiarAvisos() {
+    setError(null);
+    setGuardado(false);
+  }
+
+  function cambiarTipo(nuevo: Tipo) {
+    setTipo(nuevo);
+    setCategoriaId('');
+    limpiarAvisos();
+    if (nuevo === 'ingreso') setDividido(false);
+  }
+
+  async function enviar(e: FormEvent) {
+    e.preventDefault();
+    setGuardado(false);
+
+    if (!totalCentimos) return setError('Escribe un importe válido, por ejemplo 12,50.');
+    if (!categoriaId) return setError('Elige una categoría.');
+
+    let importe = totalCentimos;
+    let pagado: number | null = null;
+    if (dividido) {
+      if (parteCentimos === null) return setError('Escribe cuánto es tu parte, por ejemplo 15.');
+      if (parteCentimos > totalCentimos) return setError('Tu parte no puede ser mayor que lo que pagaste.');
+      if (parteCentimos < totalCentimos) {
+        importe = parteCentimos;
+        pagado = totalCentimos;
+      }
+    }
+
+    setEnviando(true);
+    setError(null);
+    try {
+      await guardarMovimiento(
+        {
+          tipo,
+          categoria_id: categoriaId,
+          importe_centimos: importe,
+          pagado_centimos: pagado,
+          fecha,
+          descripcion: descripcion.trim() || null,
+        },
+        inicial?.id,
+      );
+      if (!inicial) {
+        setTotal('');
+        setMiParte('');
+        setDividido(false);
+        setCategoriaId('');
+        setDescripcion('');
+        setFecha(hoy());
+        setGuardado(true);
+        refImporte.current?.focus();
+      }
+      onGuardado();
+    } catch (err) {
+      setError(`No se ha guardado: ${(err as Error).message}`);
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  async function borrar() {
+    if (!inicial || !window.confirm('¿Borrar este movimiento? No se puede deshacer.')) return;
+    setEnviando(true);
+    try {
+      await borrarMovimiento(inicial.id);
+      onGuardado();
+    } catch (err) {
+      setError(`No se ha borrado: ${(err as Error).message}`);
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <form className="formulario" onSubmit={enviar} onChange={limpiarAvisos}>
+      {inicial && <h1>Editar movimiento</h1>}
+
+      <div className="segmentado" role="group" aria-label="Tipo de movimiento">
+        {(['gasto', 'ingreso'] as const).map((t) => (
+          <button key={t} type="button" aria-pressed={tipo === t} onClick={() => cambiarTipo(t)}>
+            {t === 'gasto' ? 'Gasto' : 'Ingreso'}
+          </button>
+        ))}
+      </div>
+
+      <label className="campo-importe">
+        <span className="oculto">{dividido ? 'Lo que pagaste' : 'Importe'} en euros</span>
+        <input
+          ref={refImporte}
+          inputMode="decimal"
+          placeholder="0,00"
+          autoComplete="off"
+          value={total}
+          onChange={(e) => setTotal(e.target.value)}
+        />
+        <span aria-hidden="true">€</span>
+      </label>
+
+      <fieldset className="categorias">
+        <legend className="oculto">Categoría</legend>
+        {delTipo.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            className="categoria"
+            aria-pressed={categoriaId === c.id}
+            onClick={() => {
+              setCategoriaId(c.id);
+              limpiarAvisos();
+            }}
+          >
+            <span className="categoria-icono" aria-hidden="true">
+              {c.icono}
+            </span>
+            {c.nombre}
+          </button>
+        ))}
+        {delTipo.length === 0 && (
+          <p className="vacio">No hay categorías de este tipo. Puedes crearlas en Ajustes.</p>
+        )}
+      </fieldset>
+
+      {tipo === 'gasto' && (
+        <div className="bloque-parte">
+          <label className="casilla">
+            <input type="checkbox" checked={dividido} onChange={(e) => setDividido(e.target.checked)} />
+            Pagué de más y me devuelven parte
+          </label>
+          {dividido && (
+            <label className="campo">
+              Mi parte en euros
+              <input
+                inputMode="decimal"
+                placeholder="0,00"
+                autoComplete="off"
+                value={miParte}
+                onChange={(e) => setMiParte(e.target.value)}
+              />
+              {devuelven !== null && miParte.trim() !== '' && (
+                <span className="ayuda">Te devuelven {formatearEuros(devuelven)}. Solo cuenta tu parte.</span>
+              )}
+            </label>
+          )}
+        </div>
+      )}
+
+      <div className="fila-campos">
+        <label className="campo">
+          Fecha
+          <input type="date" required value={fecha} onChange={(e) => setFecha(e.target.value)} />
+        </label>
+        <label className="campo">
+          Nota (opcional)
+          <input value={descripcion} maxLength={200} onChange={(e) => setDescripcion(e.target.value)} />
+        </label>
+      </div>
+
+      {error && (
+        <p className="aviso aviso-error" role="alert">
+          {error}
+        </p>
+      )}
+      {guardado && (
+        <p className="aviso aviso-ok" role="status">
+          ✓ Guardado
+        </p>
+      )}
+
+      <button className="boton boton-principal" disabled={enviando}>
+        {enviando ? 'Guardando…' : inicial ? 'Guardar cambios' : 'Guardar'}
+      </button>
+
+      {inicial && (
+        <div className="fila-botones">
+          <button type="button" className="boton" onClick={onCancelar}>
+            Cancelar
+          </button>
+          <button type="button" className="boton boton-peligro" disabled={enviando} onClick={borrar}>
+            Borrar
+          </button>
+        </div>
+      )}
+    </form>
+  );
+}
