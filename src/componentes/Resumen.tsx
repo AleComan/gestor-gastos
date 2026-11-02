@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { mesCorto, nombreMes } from '../lib/fechas';
 import { formatearEuros } from '../lib/importes';
 import {
@@ -23,41 +23,8 @@ interface Props {
   cargando: boolean;
 }
 
-const DURACION_CIFRA_MS = 800;
-
-/** Hace correr una cifra hasta su valor. Solo es la vista: siempre termina en el valor exacto. */
-function useCifraAnimada(objetivo: number): number {
-  const [valor, setValor] = useState(() =>
-    matchMedia('(prefers-reduced-motion: reduce)').matches ? objetivo : 0,
-  );
-  const refValor = useRef(valor);
-
-  useEffect(() => {
-    const desde = refValor.current;
-    if (desde === objetivo) return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      refValor.current = objetivo;
-      setValor(objetivo);
-      return;
-    }
-    const inicio = performance.now();
-    let id = requestAnimationFrame(function paso(ahora) {
-      const avance = Math.min((ahora - inicio) / DURACION_CIFRA_MS, 1);
-      refValor.current = Math.round(desde + (objetivo - desde) * (1 - (1 - avance) ** 3));
-      setValor(refValor.current);
-      if (avance < 1) id = requestAnimationFrame(paso);
-    });
-    return () => cancelAnimationFrame(id);
-  }, [objetivo]);
-
-  return valor;
-}
-
 export function Resumen({ movimientos, categorias, mes, cargando }: Props) {
   const totales = totalesMes(movimientos, mes);
-  const balance = useCifraAnimada(totales.balance);
-  const ingresos = useCifraAnimada(totales.ingresos);
-  const gastos = useCifraAnimada(totales.gastos);
   const porCategoria = gastosPorCategoria(movimientos, categorias, mes);
   const reparto = reparto503020(movimientos, mes);
   const puntos = evolucion(movimientos, mes, MESES_EVOLUCION);
@@ -69,19 +36,15 @@ export function Resumen({ movimientos, categorias, mes, cargando }: Props) {
     <div className="resumen">
       <section className="tarjeta tarjeta-balance" data-negativo={totales.balance < 0}>
         <p className="etiqueta">Balance del mes</p>
-        <p className="cifra-principal">{cifra(balance)}</p>
+        <p className="cifra-principal">{cifra(totales.balance)}</p>
         <div className="cifras">
           <div>
-            <p className="etiqueta">
-              <i className="muestra muestra-ingresos" /> Ingresos
-            </p>
-            <p className="cifra">{cifra(ingresos)}</p>
+            <p className="etiqueta">Ingresos</p>
+            <p className="cifra">{cifra(totales.ingresos)}</p>
           </div>
           <div>
-            <p className="etiqueta">
-              <i className="muestra muestra-gastos" /> Gastos
-            </p>
-            <p className="cifra">{cifra(gastos)}</p>
+            <p className="etiqueta">Gastos</p>
+            <p className="cifra">{cifra(totales.gastos)}</p>
           </div>
         </div>
         {totales.adelantado > 0 && (
@@ -101,9 +64,7 @@ export function Resumen({ movimientos, categorias, mes, cargando }: Props) {
         )}
       </section>
 
-      {reparto.ingresos > 0 && reparto.necesidades + reparto.deseos > 0 && (
-        <Regla503020 reparto={reparto} />
-      )}
+      {reparto.ingresos > 0 && reparto.necesidades + reparto.deseos > 0 && <Regla503020 reparto={reparto} />}
 
       <section className="tarjeta">
         <h2>Ingresos y gastos</h2>
@@ -229,20 +190,28 @@ function GraficoEvolucion({ puntos }: { puntos: PuntoEvolucion[] }) {
 
 function Regla503020({ reparto }: { reparto: Reparto503020 }) {
   const filas = [
-    { nombre: 'Necesidades', valor: reparto.necesidades, objetivo: OBJETIVO_503020.necesidades, limite: true },
+    {
+      nombre: 'Necesidades',
+      valor: reparto.necesidades,
+      objetivo: OBJETIVO_503020.necesidades,
+      limite: true,
+    },
     { nombre: 'Deseos', valor: reparto.deseos, objetivo: OBJETIVO_503020.deseos, limite: true },
     { nombre: 'Ahorro', valor: reparto.ahorro, objetivo: OBJETIVO_503020.ahorro, limite: false },
   ];
   return (
     <section className="tarjeta">
       <h2>Regla 50/30/20</h2>
-      <p className="ayuda">Sobre tus ingresos del mes: gasta como mucho el 50 % en necesidades y el 30 % en deseos, y ahorra al menos el 20 %.</p>
+      <p className="ayuda">
+        Sobre tus ingresos del mes: gasta como mucho el 50 % en necesidades y el 30 % en deseos, y ahorra al
+        menos el 20 %.
+      </p>
       <ul className="barras">
         {filas.map((f) => {
           const porcentaje = (f.valor / reparto.ingresos) * 100;
           const bien = f.limite ? porcentaje <= f.objetivo : porcentaje >= f.objetivo;
           return (
-            <li key={f.nombre} className="barra-fila">
+            <li key={f.nombre} className="barra-fila" data-ahorro={!f.limite}>
               <div className="barra-cabecera">
                 <span>{f.nombre}</span>
                 <span className="barra-valor">
