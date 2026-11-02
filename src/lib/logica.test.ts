@@ -3,7 +3,7 @@ import { generarCsv } from './csv';
 import { mensajeError } from './errores';
 import { diaAnterior, fechaCorta, hoy, nombreDia, sumarMeses } from './fechas';
 import { claveIcono } from './iconos';
-import { centimosATexto, formatearEuros, parsearImporte } from './importes';
+import { centimosATexto, formatearEuros, importeParaVer, parsearImporte, teclearImporte } from './importes';
 import { diaTrasEditar, fechaEnMes, ocurrenciasPendientes } from './recurrentes';
 import {
   categoriasFrecuentes,
@@ -81,6 +81,46 @@ describe('parsearImporte', () => {
   it('no arrastra errores de coma flotante', () => {
     expect(parsearImporte('1,10')).toBe(110);
     expect(parsearImporte('4,35')).toBe(435);
+  });
+});
+
+describe('teclearImporte', () => {
+  const teclear = (teclas: string[], inicio = '') => teclas.reduce(teclearImporte, inicio);
+
+  it('escribe cifras y decimales', () => {
+    expect(teclear(['1', '2', ',', '5'])).toBe('12,5');
+    expect(parsearImporte(teclear(['1', '2', ',', '5']))).toBe(1250);
+  });
+
+  it('no admite más de dos decimales ni una segunda coma', () => {
+    expect(teclear(['1', ',', '2', '3', '4'])).toBe('1,23');
+    expect(teclear(['1', ',', ','])).toBe('1,');
+  });
+
+  it('pone el cero delante de una coma inicial y no acumula ceros', () => {
+    expect(teclear([','])).toBe('0,');
+    expect(teclear(['0', '0', '7'])).toBe('7');
+    expect(parsearImporte(teclear([',', '5']))).toBe(50);
+  });
+
+  it('limita las cifras enteras y siempre da un importe válido', () => {
+    const largo = teclear(['9', '9', '9', '9', '9', '9', '9', '9', '9']);
+    expect(largo).toBe('9999999');
+    expect(parsearImporte(teclear([',', '9', '9'], largo))).toBe(999999999);
+  });
+
+  it('borra de una en una', () => {
+    expect(teclear(['borrar'], '12,5')).toBe('12,');
+    expect(teclear(['borrar'], '')).toBe('');
+  });
+});
+
+describe('importeParaVer', () => {
+  it('separa los miles sin tocar los decimales', () => {
+    expect(importeParaVer('1250,5')).toBe('1.250,5');
+    expect(importeParaVer('1234567')).toBe('1.234.567');
+    expect(importeParaVer('999,')).toBe('999,');
+    expect(parsearImporte(importeParaVer('1250,5'))).toBe(125050);
   });
 });
 

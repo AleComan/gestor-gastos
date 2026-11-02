@@ -108,7 +108,7 @@ La app es una libreta que se saca del bolsillo y se usa de pie, con una mano: ap
 
 El color trabaja. El papel es el fondo, la tapa verde es la carcasa de la app y los dos bolígrafos dicen si el dinero sale o entra. En oscuro la libreta se vuelve pizarra y tiza, con los mismos papeles para cada color.
 
-Este documento describe el sistema tras la fase 2 del rediseño: tokens, tipografía, movimiento y componentes ya están aplicados en toda la app. Los chips y selectores de Apuntar y el bloque de balance son de transición y no forman parte del sistema; desaparecen en las fases 3 y 5.
+Este documento describe el sistema tras la fase 3 del rediseño: tokens, tipografía, movimiento, componentes y Apuntar ya están aplicados. El bloque de balance de Resumen es de transición y no forma parte del sistema; desaparece en la fase 5.
 
 **Key Characteristics:**
 - Papel y tapa verde en claro, pizarra y tiza en oscuro.
@@ -151,7 +151,7 @@ Neutros cálidos y verdosos con tres colores de significado, sin marca decorativ
 **Character:** Recursive con el eje informal al máximo (`CASL` 1): tiene algo de letra a mano y sigue siendo precisa. Las cifras son tabulares en toda la app.
 
 ### Hierarchy
-- **Cifra** (600, clamp(2.75rem, 15vw, 3.5rem)): solo el importe que se está escribiendo.
+- **Cifra** (600, clamp(2.75rem, 15vw, 3.5rem)): solo el importe que se está escribiendo; baja a Grande si es muy largo y a peso 300 mientras está vacío.
 - **Grande** (700, 1.75rem): la cifra principal de una pantalla y el título del login.
 - **Título** (700, 1.25rem): título de pantalla, de hoja y cifras destacadas.
 - **Cuerpo** (400, 1rem, 1.4): campos, botones y encabezados de sección en 700. Los campos nunca bajan de este tamaño, para que iOS no acerque la pantalla.
@@ -205,7 +205,12 @@ Precisos y sobrios: el carácter viene de la letra y del color, no de los efecto
 Opciones excluyentes dentro de una línea de tinta de 1 px y 44 px de alto. Un único fondo de acción se desliza a la opción elegida en 0,3 s.
 
 ### Rejilla de categorías
-Cuatro columnas de celdas separadas por renglones, con icono encima y nombre debajo en hasta dos líneas. Una línea de tinta abre la rejilla. El selector de iconos sigue la misma idea, con celdas de 44 px y la elegida rellena de acción.
+Tres columnas de celdas, porque los nombres reales son largos, separadas por renglones, con icono encima y nombre debajo en hasta dos líneas. Una línea de tinta abre la rejilla. El selector de iconos sigue la misma idea, con celdas de 44 px y la elegida rellena de acción.
+
+### Apuntar
+Ocupa justo la pantalla, sin desplazar la página: tipo y fecha arriba, la página del día en el espacio que sobre, el importe, seis celdas de categoría, teclado numérico propio y un botón que dice qué va a apuntar o qué falta. Editar usa la misma pantalla, con cerrar y borrar arriba. En pantallas de menos de 640 px de alto desaparece la página del día, para que apuntar quepa entero.
+
+**El gesto propio de la app:** al guardar no sale un aviso, sino que el renglón se escribe de izquierda a derecha en 0,5 s en la página del día, con Deshacer al lado durante 8 s.
 
 ### Filas de movimiento
 Una línea de 48 px con icono de 20 px en lápiz, título, detalle pequeño a continuación e importe alineado a la derecha, separadas por un renglón. El importe de un ingreso va en azul.
@@ -226,7 +231,7 @@ Suben desde abajo en 0,3 s sobre un fondo oscurecido, sin desenfoque, con esquin
 
 ### Do:
 - **Do** sacar colores, radios, tamaños y tiempos de las variables de `src/estilos.css` y comprobar los dos temas.
-- **Do** usar `--salida` en 0,3 s para lo que se desplaza y 0,15 s para lo que cambia de color o aparece.
+- **Do** usar `--salida` en 0,3 s para lo que se desplaza y 0,15 s para lo que cambia de color o aparece. La única excepción es el renglón que se escribe, en 0,5 s.
 - **Do** mantener cada control táctil en 44 px como mínimo.
 - **Do** mostrar los importes con cifras tabulares y en euros con formato español.
 

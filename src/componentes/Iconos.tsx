@@ -17,6 +17,30 @@ export function IconoMas() {
   );
 }
 
+export function IconoCalendario() {
+  return (
+    <Icono>
+      <path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4" />
+    </Icono>
+  );
+}
+
+export function IconoTodas() {
+  return (
+    <Icono>
+      <path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z" />
+    </Icono>
+  );
+}
+
+export function IconoBorrarTecla() {
+  return (
+    <Icono>
+      <path d="M9 5h11v14H9l-6-7zM12 9.5l5 5M17 9.5l-5 5" />
+    </Icono>
+  );
+}
+
 export function IconoCerrar() {
   return (
     <Icono>

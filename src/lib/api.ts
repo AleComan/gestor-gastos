@@ -71,11 +71,13 @@ export async function cargarMovimientos(desde?: string, hasta?: string): Promise
   }
 }
 
-export async function guardarMovimiento(datos: DatosMovimiento, id?: string): Promise<void> {
-  const { error } = id
-    ? await supabase.from('movimientos').update(datos).eq('id', id)
-    : await supabase.from('movimientos').insert(datos);
+/** Devuelve el id del movimiento, que hace falta para poder deshacer lo recién apuntado. */
+export async function guardarMovimiento(datos: DatosMovimiento, id?: string): Promise<string> {
+  const { data, error } = id
+    ? await supabase.from('movimientos').update(datos).eq('id', id).select('id').single()
+    : await supabase.from('movimientos').insert(datos).select('id').single();
   comprobar(error);
+  return data!.id;
 }
 
 export async function borrarMovimiento(id: string): Promise<void> {

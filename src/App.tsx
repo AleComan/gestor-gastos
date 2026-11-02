@@ -52,6 +52,7 @@ function Principal({ email }: { email: string }) {
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [subcategorias, setSubcategorias] = useState<Subcategoria[]>([]);
   const [movimientos, setMovimientos] = useState<Movimiento[]>([]);
+  const [recientes, setRecientes] = useState<Movimiento[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editando, setEditando] = useState<Movimiento | null>(null);
@@ -98,6 +99,20 @@ function Principal({ email }: { email: string }) {
   useLayoutEffect(() => {
     window.scrollTo(0, editando ? 0 : refScroll.current);
   }, [editando]);
+
+  // Apuntar necesita lo último aunque en Historial o Resumen se esté viendo un mes antiguo.
+  useEffect(() => {
+    let vigente = true;
+    cargarMovimientos(`${sumarMeses(mesDe(dia), -2)}-01`)
+      .then((movs) => {
+        if (vigente) setRecientes(movs);
+      })
+      // Sin ellos se puede apuntar igual; el fallo de conexión ya lo cuenta la carga principal.
+      .catch(() => {});
+    return () => {
+      vigente = false;
+    };
+  }, [dia, version]);
 
   useEffect(() => {
     let vigente = true;
@@ -151,7 +166,7 @@ function Principal({ email }: { email: string }) {
     <>
       <main className="pagina">
         {error && (
-          <p className="aviso aviso-error" role="alert">
+          <p className="aviso aviso-error aviso-arriba" role="alert">
             {error}{' '}
             <button className="enlace" onClick={recargar}>
               Reintentar
@@ -164,6 +179,8 @@ function Principal({ email }: { email: string }) {
             key={editando.id}
             categorias={categorias}
             subcategorias={subcategorias}
+            movimientos={recientes}
+            dia={dia}
             inicial={editando}
             onGuardado={terminarEdicion}
             onCancelar={cerrarEdicion}
@@ -175,9 +192,11 @@ function Principal({ email }: { email: string }) {
             categorias={categorias}
             subcategorias={subcategorias}
             cargando={cargando}
-            movimientos={movimientos}
+            fallo={error !== null}
+            movimientos={recientes}
             dia={dia}
             onGuardado={recargar}
+            onEditar={abrirEdicion}
           />
         </div>
 

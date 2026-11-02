@@ -29,6 +29,24 @@ export function centimosATexto(centimos: number): string {
   return `${signo}${Math.floor(abs / 100)},${String(abs % 100).padStart(2, '0')}`;
 }
 
+const MAX_CIFRAS_ENTERAS = 7;
+
+/** Aplica una tecla del teclado numérico ("0"-"9", "," o "borrar") al importe escrito. */
+export function teclearImporte(texto: string, tecla: string): string {
+  if (tecla === 'borrar') return texto.slice(0, -1);
+  const [entera, decimales] = texto.split(',');
+  if (tecla === ',') return decimales === undefined ? `${entera || '0'},` : texto;
+  if (decimales !== undefined) return decimales.length < 2 ? texto + tecla : texto;
+  if (entera === '0') return tecla;
+  return entera.length < MAX_CIFRAS_ENTERAS ? texto + tecla : texto;
+}
+
+/** El importe escrito tal como se lee, con los miles separados: "1250,5" -> "1.250,5". */
+export function importeParaVer(texto: string): string {
+  const [entera, ...resto] = texto.split(',');
+  return [entera.replace(/\B(?=(\d{3})+$)/g, '.'), ...resto].join(',');
+}
+
 // Por defecto, en es-ES no se separan los miles hasta las cinco cifras: "1850,00 €" pero "12.500,00 €".
 const formato = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always' });
 

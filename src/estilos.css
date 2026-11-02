@@ -146,7 +146,6 @@ button:disabled {
 }
 
 .icono-ficha .icono,
-.chip-categoria .icono,
 .barra-nombre .icono {
   width: 20px;
   height: 20px;
@@ -567,51 +566,9 @@ body:has(.pagina-login) {
   color: var(--sobre-accion);
 }
 
-.campo-importe {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 8px 0;
-  border-bottom: 1.5px solid var(--tinta);
-  color: var(--gasto);
-  font-size: var(--t-cifra);
-  font-weight: 600;
-  transition: color var(--normal);
-}
-.campo-importe[data-tipo='ingreso'] {
-  color: var(--ingreso);
-}
-
-.campo-importe:focus-within {
-  border-bottom-color: currentColor;
-  box-shadow: 0 1.5px 0 currentColor;
-}
-
-.campo-importe input {
-  width: 100%;
-  min-width: 0;
-  flex: 1;
-  padding: 0;
-  background: none;
-  border: 0;
-  outline: 0;
-  text-align: right;
-  font-weight: 600;
-  caret-color: currentColor;
-}
-
-.campo-importe input::placeholder {
-  color: inherit;
-  opacity: 0.4;
-}
-
-.campo-importe span[aria-hidden] {
-  font-size: 0.5em;
-}
-
 .categorias {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   border-top: 1.5px solid var(--tinta);
   border-left: 1px solid var(--renglon);
 }
@@ -646,8 +603,7 @@ body:has(.pagina-login) {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-height: 1.2;
-  overflow-wrap: anywhere;
-  hyphens: auto;
+  overflow-wrap: break-word;
 }
 
 .selector-icono {
@@ -728,14 +684,6 @@ body:has(.pagina-login) {
   min-height: 48px;
 }
 
-/* Al apuntar, Guardar se queda al alcance del pulgar, justo sobre las pestañas (64px + 8px de aire). */
-.boton-fijo {
-  position: sticky;
-  bottom: calc(72px + env(safe-area-inset-bottom));
-  z-index: 1;
-  box-shadow: var(--sombra);
-}
-
 .boton-peligro {
   color: var(--peligro);
 }
@@ -781,32 +729,6 @@ body:has(.pagina-login) {
 }
 .formulario .aviso-error {
   margin-bottom: 0;
-}
-.aviso-ok {
-  color: var(--accion);
-  background: var(--accion-suave);
-}
-/* Arriba, para que no lo tape el teclado. */
-.formulario > .aviso-flotante {
-  position: fixed;
-  z-index: 1;
-  top: calc(12px + env(safe-area-inset-top));
-  left: 50%;
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  padding-inline: 18px;
-  transform: translateX(-50%);
-  background: var(--accion);
-  color: var(--sobre-accion);
-  border-radius: var(--r-control);
-  box-shadow: var(--sombra);
-  font-weight: 700;
-  animation: caer var(--normal) var(--salida);
-}
-@keyframes caer {
-  from {
-    transform: translate(-50%, -80px);
-  }
 }
 
 .vacio {
@@ -1224,85 +1146,333 @@ body:has(.pagina-login) {
   color: var(--tinta);
 }
 
-.mas-detalles {
-  display: grid;
-  gap: 16px;
-}
-.mas-detalles summary {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--lapiz);
-  font-size: var(--t-fila);
-  font-weight: 500;
-  cursor: pointer;
-}
-.mas-detalles[open] summary {
-  margin-bottom: -4px;
-}
-
-.etiqueta-importe {
-  margin: 0 0 -8px 4px;
-  font-size: var(--t-fila);
-  font-weight: 500;
-  color: var(--lapiz);
-}
-
-/* Sobre Guardar (72px + 58px de botón + 10px), con fondo opaco para leerse sobre lo que pasa por debajo. */
-.formulario > .aviso-fijo {
-  position: sticky;
-  bottom: calc(140px + env(safe-area-inset-bottom));
-  z-index: 1;
-  background-color: var(--papel);
-  background-image: linear-gradient(var(--peligro-suave), var(--peligro-suave));
-}
-
-.frecuentes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.chip-categoria {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 6px 14px;
-  background: var(--hoja);
-  border: 1.5px solid var(--renglon);
-  border-radius: var(--r-control);
-  font-size: var(--t-fila);
-  font-weight: 600;
-  transition:
-    background-color var(--rapido),
-    border-color var(--rapido),
-    color var(--rapido);
-}
-.chip-categoria[aria-pressed='true'] {
-  border-color: var(--accion);
-  background: var(--accion);
-  color: var(--sobre-accion);
-}
-
-.fila-fecha {
-  display: flex;
-  gap: 8px;
-  align-items: flex-end;
-}
-.fila-fecha > .campo {
-  flex: 1;
-}
-.boton-chip {
-  padding-inline: 14px;
-  font-size: var(--t-fila);
-}
-.boton-chip[aria-pressed='true'] {
-  border-color: var(--accion);
-  background: var(--accion-suave);
-  color: var(--accion);
-}
-
 /* El ahorro no es dinero que sale: no lleva el rojo del gasto. */
 .barra-fila[data-ahorro='true'] .barra {
   background: var(--ingreso);
+}
+
+/* Avisos de error por encima de todo: en Apuntar no hay página que se desplace. */
+.aviso-arriba {
+  position: fixed;
+  z-index: 2;
+  inset: calc(8px + env(safe-area-inset-top)) 16px auto;
+  max-width: 528px;
+  margin: 0 auto;
+  background-color: var(--papel);
+  background-image: linear-gradient(var(--peligro-suave), var(--peligro-suave));
+  box-shadow: var(--sombra);
+}
+.ayuda-error {
+  color: var(--peligro);
+}
+.categoria[aria-pressed='true'] {
+  background: var(--accion);
+  color: var(--sobre-accion);
+  font-weight: 600;
+}
+
+/* Apuntar: ocupa justo la pantalla entre el borde de arriba y las pestañas, sin desplazar la página. */
+.apuntar {
+  --alto-pestanas: calc(64px + env(safe-area-inset-bottom));
+  position: fixed;
+  inset: env(safe-area-inset-top) 0 var(--alto-pestanas);
+  max-width: 560px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: var(--papel);
+}
+.apuntar[data-editando='true'] {
+  --alto-pestanas: env(safe-area-inset-bottom);
+}
+.apuntar > * {
+  flex: none;
+}
+.apuntar-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 4px;
+}
+.apuntar-cabecera {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 16px;
+}
+.tipos,
+.fechas {
+  display: flex;
+}
+.tipos {
+  gap: 16px;
+}
+.tipos button,
+.fechas button,
+.fecha-otra {
+  min-width: 44px;
+  min-height: 48px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--lapiz);
+}
+.tipos button[aria-pressed='true'],
+.fechas button[aria-pressed='true'],
+.fecha-otra[data-elegida='true'] {
+  color: var(--tinta);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.tipos button[data-tipo='gasto'][aria-pressed='true'] {
+  color: var(--gasto);
+}
+.tipos button[data-tipo='ingreso'][aria-pressed='true'] {
+  color: var(--ingreso);
+}
+.fechas button,
+.fecha-otra {
+  font-size: var(--t-fila);
+}
+.fecha-otra {
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+/* El control de fecha nativo, invisible y encima de todo: tocar abre el selector del sistema. */
+.fecha-otra input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.fecha-otra input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.fecha-otra:focus-within {
+  outline: 2px solid var(--foco);
+}
+
+/* La página del día: lo último, abajo y pegado al importe. */
+.apuntar > .renglones {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-inline: 16px;
+}
+.renglones ul {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+.renglones-titulo {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: auto;
+  padding: 4px 0;
+  font-size: var(--t-micro);
+  color: var(--lapiz);
+}
+.renglones-titulo h2 {
+  margin: 0;
+  font-size: var(--t-fila);
+  color: var(--tinta);
+}
+.lista-filas .renglones-titulo {
+  border-bottom-color: var(--tinta);
+}
+.renglon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.renglon .movimiento {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+}
+.renglon .enlace {
+  flex: none;
+  padding-inline: 8px 0;
+  font-weight: 600;
+  color: var(--tinta);
+}
+.renglon .movimiento-importe[data-tipo='gasto'] {
+  color: var(--gasto);
+}
+/* El gesto propio de la app: el renglón se escribe de izquierda a derecha. */
+.renglon[data-nuevo='true'] .movimiento {
+  animation: escribir 0.5s var(--salida);
+}
+@keyframes escribir {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.importe {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 2px 16px 4px;
+  color: var(--gasto);
+  font-weight: 600;
+  line-height: 1.1;
+}
+.importe[data-tipo='ingreso'] {
+  color: var(--ingreso);
+}
+.importe[data-vacio='true'] {
+  color: var(--lapiz);
+  font-weight: 300;
+}
+.importe output {
+  font-size: var(--t-cifra);
+}
+.importe[data-largo='true'] output {
+  font-size: var(--t-grande);
+}
+.importe-moneda {
+  font-size: var(--t-grande);
+}
+.importe-etiqueta {
+  margin-right: auto;
+  font-size: var(--t-micro);
+  font-weight: 500;
+  color: var(--lapiz);
+}
+
+.apuntar .categorias {
+  min-height: 118px;
+  margin-inline: 16px;
+}
+.apuntar .categoria {
+  min-height: 58px;
+}
+.categorias-vacio {
+  grid-column: 1 / -1;
+  padding: 12px 8px;
+}
+.apuntar-extra {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding-inline: 16px;
+}
+.subcategorias {
+  display: flex;
+  gap: 14px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.subcategorias button {
+  flex: none;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--lapiz);
+  font-size: var(--t-fila);
+}
+.subcategorias button[aria-pressed='true'] {
+  color: var(--tinta);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.abrir-detalles {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--lapiz);
+  font-size: var(--t-fila);
+}
+.abrir-detalles .icono {
+  width: 16px;
+  height: 16px;
+}
+
+.teclado {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--renglon);
+}
+.teclado button {
+  display: grid;
+  place-items: center;
+  height: 50px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--renglon);
+  color: var(--tinta);
+  font-size: var(--t-titulo);
+  font-weight: 500;
+}
+.apuntar-accion {
+  padding: 8px 16px;
+}
+.apuntar-accion .boton-principal {
+  width: 100%;
+  min-height: 52px;
+}
+.apuntar-accion .boton-principal:disabled {
+  background: var(--pista);
+  border-color: var(--pista);
+  color: var(--lapiz);
+  opacity: 1;
+}
+
+/* En pantallas bajas se sacrifica la página del día: apuntar tiene que caber entero. */
+@media (max-height: 640px) {
+  .apuntar > .renglones {
+    display: none;
+  }
+  .apuntar .categorias {
+    min-height: 0;
+  }
+  .apuntar .categoria {
+    min-height: 50px;
+  }
+  .apuntar .categoria .icono {
+    width: 18px;
+    height: 18px;
+  }
+  .teclado button {
+    height: 44px;
+  }
+  .importe {
+    margin-top: auto;
+  }
 }

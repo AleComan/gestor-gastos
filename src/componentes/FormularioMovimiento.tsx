@@ -1,7 +1,13 @@
-import { type SyntheticEvent, type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from 'react';
+import { type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { borrarMovimiento, guardarMovimiento } from '../lib/api';
-import { diaAnterior, hoy } from '../lib/fechas';
-import { centimosATexto, formatearEuros, parsearImporte } from '../lib/importes';
+import { diaAnterior, fechaCorta, hoy } from '../lib/fechas';
+import {
+  centimosATexto,
+  formatearEuros,
+  importeParaVer,
+  parsearImporte,
+  teclearImporte,
+} from '../lib/importes';
 import { categoriasFrecuentes } from '../lib/resumen';
 import {
   type Categoria,
@@ -13,33 +19,51 @@ import {
   tipoGastoAlElegir,
 } from '../lib/tipos';
 import { BotonBorrar } from './BotonBorrar';
-import { IconoCategoria } from './Iconos';
+import { FilaMovimiento } from './FilaMovimiento';
+import { Hoja } from './Hoja';
+import {
+  IconoBorrarTecla,
+  IconoCalendario,
+  IconoCategoria,
+  IconoCerrar,
+  IconoPapelera,
+  IconoSiguiente,
+  IconoTodas,
+} from './Iconos';
 import { SelectorTipoGasto } from './SelectorTipoGasto';
 
-const DURACION_AVISO_MS = 3000;
+const DURACION_DESHACER_MS = 8000;
+const CELDAS_CATEGORIA = 6;
+const TECLAS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', 'borrar'];
+const LARGO_CIFRA_NORMAL = 8;
 
 interface Props {
   categorias: Categoria[];
   subcategorias: Subcategoria[];
   cargando?: boolean;
-  /** Los ya cargados: de ellos salen las categorías más usadas. */
+  /** Si no se pudo cargar, no se dice que no hay categorías: el aviso de error ya lo cuenta. */
+  fallo?: boolean;
+  /** Los últimos movimientos: de ellos salen la página del día y las categorías más usadas. */
   movimientos?: Movimiento[];
   /** Fecha de hoy, que cambia si la app sigue abierta de un día para otro. */
   dia?: string;
   inicial?: Movimiento;
   onGuardado: () => void;
   onCancelar?: () => void;
+  onEditar?: (m: Movimiento) => void;
 }
 
 export function FormularioMovimiento({
   categorias,
   subcategorias,
   cargando = false,
+  fallo = false,
   movimientos = [],
   dia,
   inicial,
   onGuardado,
   onCancelar,
+  onEditar,
 }: Props) {
   const [tipo, setTipo] = useState<Tipo>(inicial?.tipo ?? 'gasto');
   const [total, setTotal] = useState(() =>
@@ -52,139 +76,145 @@ export function FormularioMovimiento({
   const [categoriaId, setCategoriaId] = useState(inicial?.categoria_id ?? '');
   const [subcategoriaId, setSubcategoriaId] = useState(inicial?.subcategoria_id ?? '');
   const [tipoGasto, setTipoGasto] = useState<TipoGasto | null>(inicial?.tipo_gasto ?? null);
-  const [fecha, setFecha] = useState(inicial?.fecha ?? hoy());
+  const [fecha, setFecha] = useState(inicial?.fecha ?? dia ?? hoy());
   const [descripcion, setDescripcion] = useState(inicial?.descripcion ?? '');
+  const [hoja, setHoja] = useState<'categorias' | 'detalles' | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [invalido, setInvalido] = useState<'importe' | 'categoria' | 'parte' | null>(null);
-  const [guardado, setGuardado] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
-  const refImporte = useRef<HTMLInputElement>(null);
-  const refParte = useRef<HTMLInputElement>(null);
-  const refCategoria = useRef<HTMLSelectElement>(null);
+  // Se ven al momento, sin esperar a que vuelvan cargados de la base de datos.
+  const [apuntados, setApuntados] = useState<Movimiento[]>([]);
+  const [ultimo, setUltimo] = useState<string | null>(null);
+  const [anuncio, setAnuncio] = useState('');
+  const refRenglones = useRef<HTMLUListElement>(null);
   const refDia = useRef(dia);
-  // Se abre solo si ya hay algo escrito; después manda lo que haga el usuario.
-  const detallesAbiertos = useRef(Boolean(inicial?.tipo_gasto || inicial?.descripcion)).current;
 
-  // Si la fecha seguía en "hoy" y ha cambiado el día, pasa al nuevo; si la elegiste a mano, se respeta.
+  // Al empezar otro día la página vuelve a hoy, aunque se hubiera elegido otra fecha.
   useEffect(() => {
-    if (!inicial && dia) setFecha((actual) => (actual === refDia.current ? dia : actual));
+    if (!inicial && dia && dia !== refDia.current) setFecha(dia);
     refDia.current = dia;
   }, [dia, inicial]);
 
   useEffect(() => {
-    if (!guardado) return;
-    const temporizador = setTimeout(() => setGuardado(null), DURACION_AVISO_MS);
+    if (!ultimo) return;
+    const temporizador = setTimeout(() => setUltimo(null), DURACION_DESHACER_MS);
     return () => clearTimeout(temporizador);
-  }, [guardado]);
+  }, [ultimo]);
+
+  const hoyEs = dia ?? hoy();
+  const ayer = diaAnterior(hoyEs);
+  const porId = new Map(categorias.map((c) => [c.id, c]));
+  const nombreDelDia = fecha === hoyEs ? 'Hoy' : fecha === ayer ? 'Ayer' : fechaCorta(fecha);
+
+  const yaCargados = new Set(movimientos.map((m) => m.id));
+  const renglones = inicial
+    ? []
+    : [...movimientos, ...apuntados.filter((m) => !yaCargados.has(m.id))]
+        .filter((m) => m.fecha === fecha)
+        .sort((a, b) => Number(b.id === ultimo) - Number(a.id === ultimo))
+        .reverse();
+  const gastadoDia = renglones.reduce((s, m) => s + (m.tipo === 'gasto' ? m.importe_centimos : 0), 0);
+
+  // Lo último queda abajo, justo encima del importe que se va a escribir.
+  useLayoutEffect(() => {
+    const lista = refRenglones.current;
+    if (lista) lista.scrollTop = lista.scrollHeight;
+  }, [renglones.length, fecha]);
 
   const delTipo = categorias.filter((c) => c.tipo === tipo);
   const subsDeCategoria = subcategorias.filter((s) => s.categoria_id === categoriaId);
-  const frecuentes = inicial
-    ? []
-    : categoriasFrecuentes(movimientos, tipo).flatMap((id) => delTipo.find((c) => c.id === id) ?? []);
-  const hoyEs = dia ?? hoy();
-  const totalCentimos = parsearImporte(total);
-  const parteCentimos = parsearImporte(miParte);
-  const devuelven =
-    totalCentimos !== null && parteCentimos !== null && parteCentimos <= totalCentimos
-      ? totalCentimos - parteCentimos
-      : null;
-
-  /** El aviso y el foco van al campo que falla: con el teclado abierto, un mensaje al final no se ve. */
-  function fallo(mensaje: string, campo: 'importe' | 'categoria' | 'parte') {
-    setError(mensaje);
-    setInvalido(campo);
-    if (campo === 'importe') refImporte.current?.focus();
-    else if (campo === 'parte') refParte.current?.focus();
-    else {
-      refCategoria.current?.focus();
-      refCategoria.current?.scrollIntoView({ block: 'center' });
+  const cabenTodas = delTipo.length <= CELDAS_CATEGORIA;
+  // En su orden de siempre, no por uso: cada una se queda en su sitio y se encuentra sin mirar.
+  const enRejilla = (() => {
+    if (cabenTodas) return delTipo;
+    const huecos = CELDAS_CATEGORIA - 1;
+    const elegidas = categoriasFrecuentes(movimientos, tipo, huecos);
+    for (const c of delTipo) {
+      if (elegidas.length >= huecos) break;
+      if (!elegidas.includes(c.id)) elegidas.push(c.id);
     }
-  }
+    if (categoriaId && !elegidas.includes(categoriaId) && porId.get(categoriaId)?.tipo === tipo) {
+      elegidas[huecos - 1] = categoriaId;
+    }
+    return delTipo.filter((c) => elegidas.includes(c.id));
+  })();
+
+  const totalCentimos = parsearImporte(total) ?? 0;
+  const parteCentimos = parsearImporte(miParte);
+  const parteMayor = dividido && parteCentimos !== null && parteCentimos > totalCentimos;
+  const parteCuenta = dividido && parteCentimos !== null && parteCentimos < totalCentimos;
+  const importe = parteCuenta ? parteCentimos : totalCentimos;
+  const nombreCategoria = porId.get(categoriaId)?.nombre;
+
+  const falta = !totalCentimos
+    ? 'Escribe el importe'
+    : !categoriaId
+      ? 'Elige la categoría'
+      : dividido && parteCentimos === null
+        ? 'Escribe tu parte en Detalles'
+        : parteMayor
+          ? 'Tu parte supera lo que pagaste'
+          : null;
+
+  const textoBoton = enviando
+    ? 'Guardando…'
+    : (falta ??
+      (inicial
+        ? 'Guardar cambios'
+        : `Apuntar ${formatearEuros(importe)} en ${nombreCategoria}${fecha === hoyEs ? '' : `, ${nombreDelDia.toLowerCase()}`}`));
+
+  const resumenDetalles = [
+    tipo === 'gasto' && TIPOS_GASTO.find((t) => t.valor === tipoGasto)?.etiqueta,
+    descripcion.trim() && 'nota',
+    dividido && 'tu parte',
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   function elegirCategoria(id: string) {
     if (id !== categoriaId) {
       setSubcategoriaId('');
       if (!inicial && tipo === 'gasto') {
-        const defecto = (x: string) => categorias.find((c) => c.id === x)?.tipo_gasto_defecto ?? null;
+        const defecto = (x: string) => porId.get(x)?.tipo_gasto_defecto ?? null;
         setTipoGasto(tipoGastoAlElegir(tipoGasto, defecto(categoriaId), defecto(id)));
       }
     }
     setCategoriaId(id);
-    limpiarAvisos();
-  }
-
-  /** Con el teclado abierto no se ven los campos de abajo: al tocar un botón se cierra. */
-  function cerrarTeclado(e: MouseEvent<HTMLFormElement>) {
-    const activo = document.activeElement;
-    if ((e.target as HTMLElement).closest('button') && activo instanceof HTMLInputElement) activo.blur();
-  }
-
-  /** Intro en un importe cierra el teclado en vez de enviar un formulario aún incompleto. */
-  function cerrarConEnter(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key !== 'Enter') return;
-    e.preventDefault();
-    e.currentTarget.blur();
-  }
-
-  function limpiarAvisos() {
+    setHoja(null);
     setError(null);
-    setInvalido(null);
-    setGuardado(null);
   }
 
   function cambiarTipo(nuevo: Tipo) {
+    if (nuevo === tipo) return;
     setTipo(nuevo);
     setCategoriaId('');
     setSubcategoriaId('');
-    limpiarAvisos();
+    setError(null);
     if (nuevo === 'ingreso') {
       setDividido(false);
       setTipoGasto(null);
     }
   }
 
-  async function enviar(e: SyntheticEvent) {
-    e.preventDefault();
-    setGuardado(null);
-
-    if (!totalCentimos) return fallo('Escribe un importe válido, por ejemplo 12,50.', 'importe');
-    if (!categoriaId) {
-      return fallo(
-        delTipo.length === 0 ? 'No hay categorías de este tipo. Créalas en Ajustes.' : 'Elige una categoría.',
-        'categoria',
-      );
-    }
-
-    let importe = totalCentimos;
-    let pagado: number | null = null;
-    if (dividido) {
-      if (parteCentimos === null) return fallo('Escribe cuánto es tu parte, por ejemplo 15.', 'parte');
-      if (parteCentimos > totalCentimos)
-        return fallo('Tu parte no puede ser mayor que lo que pagaste.', 'parte');
-      if (parteCentimos < totalCentimos) {
-        importe = parteCentimos;
-        pagado = totalCentimos;
-      }
-    }
-
+  async function guardar() {
+    if (falta || enviando) return;
     setEnviando(true);
     setError(null);
+    const datos = {
+      tipo,
+      categoria_id: categoriaId,
+      importe_centimos: importe,
+      pagado_centimos: parteCuenta ? totalCentimos : null,
+      fecha,
+      descripcion: descripcion.trim() || null,
+      tipo_gasto: tipo === 'gasto' ? tipoGasto : null,
+      subcategoria_id: subcategoriaId || null,
+    };
     try {
-      await guardarMovimiento(
-        {
-          tipo,
-          categoria_id: categoriaId,
-          importe_centimos: importe,
-          pagado_centimos: pagado,
-          fecha,
-          descripcion: descripcion.trim() || null,
-          tipo_gasto: tipo === 'gasto' ? tipoGasto : null,
-          subcategoria_id: subcategoriaId || null,
-        },
-        inicial?.id,
-      );
+      const id = await guardarMovimiento(datos, inicial?.id);
       if (!inicial) {
+        setApuntados((lista) => [...lista, { ...datos, id, recurrente_id: null }]);
+        setUltimo(id);
+        setAnuncio(`Apuntado: ${formatearEuros(importe)} en ${nombreCategoria}`);
         setTotal('');
         setMiParte('');
         setDividido(false);
@@ -192,16 +222,24 @@ export function FormularioMovimiento({
         setSubcategoriaId('');
         setDescripcion('');
         setTipoGasto(null);
-        setFecha(hoy());
-        const signo = tipo === 'gasto' ? '−' : '+';
-        const nombre = categorias.find((c) => c.id === categoriaId)?.nombre;
-        setGuardado(`${signo}${formatearEuros(importe)} en ${nombre}`);
       }
       onGuardado();
     } catch (err) {
       setError(`No se ha guardado: ${(err as Error).message}`);
     } finally {
       setEnviando(false);
+    }
+  }
+
+  async function deshacer(id: string) {
+    setUltimo(null);
+    try {
+      await borrarMovimiento(id);
+      setApuntados((lista) => lista.filter((m) => m.id !== id));
+      setAnuncio('Deshecho');
+      onGuardado();
+    } catch (err) {
+      setError(`No se ha podido deshacer: ${(err as Error).message}`);
     }
   }
 
@@ -217,200 +255,264 @@ export function FormularioMovimiento({
     }
   }
 
-  const resumenDetalles = [
-    tipo === 'gasto' && TIPOS_GASTO.find((t) => t.valor === tipoGasto)?.etiqueta,
-    descripcion.trim() && 'nota',
-  ]
-    .filter(Boolean)
-    .join(', ');
+  function cerrarConEnter(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Enter') e.currentTarget.blur();
+  }
+
+  const celda = (c: Categoria) => (
+    <button
+      key={c.id}
+      type="button"
+      className="categoria"
+      aria-pressed={categoriaId === c.id}
+      onClick={() => elegirCategoria(c.id)}
+    >
+      <IconoCategoria valor={c.icono} />
+      <span className="categoria-nombre">{c.nombre}</span>
+    </button>
+  );
 
   return (
-    <form className="formulario" onSubmit={enviar} onChange={limpiarAvisos} onClick={cerrarTeclado}>
-      {inicial && <h1>Editar movimiento</h1>}
-
-      <div className="segmentado" role="group" aria-label="Tipo de movimiento">
-        {(['gasto', 'ingreso'] as const).map((t) => (
-          <button key={t} type="button" aria-pressed={tipo === t} onClick={() => cambiarTipo(t)}>
-            {t === 'gasto' ? 'Gasto' : 'Ingreso'}
-          </button>
-        ))}
-      </div>
-
-      {dividido && <p className="etiqueta-importe">Lo que pagaste</p>}
-      <label className="campo-importe" data-tipo={tipo}>
-        <span className="oculto">{dividido ? 'Lo que pagaste' : 'Importe'} en euros</span>
-        <input
-          ref={refImporte}
-          aria-invalid={invalido === 'importe'}
-          inputMode="decimal"
-          enterKeyHint="done"
-          onKeyDown={cerrarConEnter}
-          placeholder="0,00"
-          autoComplete="off"
-          value={total}
-          onChange={(e) => setTotal(e.target.value)}
-        />
-        <span aria-hidden="true">€</span>
-      </label>
-
-      {frecuentes.length > 0 && (
-        <div className="frecuentes" role="group" aria-label="Categorías frecuentes">
-          {frecuentes.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              className="chip-categoria"
-              aria-pressed={categoriaId === c.id}
-              onClick={() => elegirCategoria(c.id)}
-            >
-              <IconoCategoria valor={c.icono} />
-              {c.nombre}
-            </button>
-          ))}
-        </div>
-      )}
-
-      <label className="campo">
-        Categoría
-        <select
-          ref={refCategoria}
-          aria-invalid={invalido === 'categoria'}
-          disabled={delTipo.length === 0}
-          value={categoriaId}
-          onChange={(e) => elegirCategoria(e.target.value)}
-        >
-          <option value="" disabled hidden>
-            {delTipo.length > 0
-              ? 'Elige una categoría'
-              : cargando
-                ? 'Cargando…'
-                : 'No hay categorías: créalas en Ajustes'}
-          </option>
-          {delTipo.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.nombre}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      {tipo === 'gasto' && (
-        <label className="campo">
-          Subcategoría (opcional)
-          <select
-            disabled={subsDeCategoria.length === 0}
-            value={subcategoriaId}
-            onChange={(e) => setSubcategoriaId(e.target.value)}
-          >
-            <option value="">
-              {subsDeCategoria.length > 0
-                ? 'Sin subcategoría'
-                : categoriaId
-                  ? 'Esta categoría no tiene'
-                  : 'Elige antes una categoría'}
-            </option>
-            {subsDeCategoria.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.nombre}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-
-      {tipo === 'gasto' && (
-        <div className="bloque-parte">
-          <label className="casilla">
-            <input type="checkbox" checked={dividido} onChange={(e) => setDividido(e.target.checked)} />
-            Pagué de más y me devuelven parte
-          </label>
-          {dividido && (
-            <label className="campo">
-              Mi parte en euros
-              <input
-                ref={refParte}
-                aria-invalid={invalido === 'parte'}
-                inputMode="decimal"
-                enterKeyHint="done"
-                onKeyDown={cerrarConEnter}
-                placeholder="0,00"
-                autoComplete="off"
-                value={miParte}
-                onChange={(e) => setMiParte(e.target.value)}
-              />
-              {devuelven !== null && miParte.trim() !== '' && (
-                <span className="ayuda">Te devuelven {formatearEuros(devuelven)}. Solo cuenta tu parte.</span>
-              )}
-            </label>
-          )}
-        </div>
-      )}
-
-      <div className="fila-fecha">
-        <label className="campo">
-          Fecha
-          <input type="date" required value={fecha} onChange={(e) => setFecha(e.target.value)} />
-        </label>
-        {[
-          ['Hoy', hoyEs],
-          ['Ayer', diaAnterior(hoyEs)],
-        ].map(([texto, valor]) => (
-          <button
-            key={texto}
-            type="button"
-            className="boton boton-chip"
-            aria-pressed={fecha === valor}
-            onClick={() => setFecha(valor)}
-          >
-            {texto}
-          </button>
-        ))}
-      </div>
-
-      <details className="mas-detalles" open={detallesAbiertos}>
-        <summary>
-          Más detalles
-          {resumenDetalles && <span className="ayuda"> · {resumenDetalles}</span>}
-        </summary>
-        {tipo === 'gasto' && <SelectorTipoGasto valor={tipoGasto} onCambio={setTipoGasto} />}
-        <label className="campo">
-          Nota (opcional)
-          <input value={descripcion} maxLength={200} onChange={(e) => setDescripcion(e.target.value)} />
-        </label>
-      </details>
-
-      {error && (
-        <p className={inicial ? 'aviso aviso-error' : 'aviso aviso-error aviso-fijo'} role="alert">
-          {error}
-        </p>
-      )}
-      {guardado && (
-        <p className="aviso aviso-ok aviso-flotante" role="status">
-          ✓ Guardado: {guardado}
-        </p>
-      )}
-
-      <button
-        className={inicial ? 'boton boton-principal' : 'boton boton-principal boton-fijo'}
-        disabled={enviando}
-      >
-        {enviando ? 'Guardando…' : inicial ? 'Guardar cambios' : 'Guardar'}
-      </button>
-
+    <div className="apuntar" data-editando={Boolean(inicial)}>
       {inicial && (
-        <div className="fila-botones">
-          <button type="button" className="boton" onClick={onCancelar}>
-            Cancelar
+        <header className="apuntar-titulo">
+          <button type="button" className="boton-icono" aria-label="Cancelar" onClick={onCancelar}>
+            <IconoCerrar />
           </button>
+          <h1>Editar movimiento</h1>
           <BotonBorrar
-            className="boton boton-peligro"
+            className="boton-icono boton-peligro"
+            ariaLabel="Borrar movimiento"
             disabled={enviando}
             titulo="¿Borrar este movimiento?"
             detalle="No se puede deshacer."
             onConfirmar={borrar}
-          />
-        </div>
+          >
+            <IconoPapelera />
+          </BotonBorrar>
+        </header>
       )}
-    </form>
+
+      <div className="apuntar-cabecera">
+        <div className="tipos" role="group" aria-label="Tipo de movimiento">
+          {(['gasto', 'ingreso'] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              data-tipo={t}
+              aria-pressed={tipo === t}
+              onClick={() => cambiarTipo(t)}
+            >
+              {t === 'gasto' ? 'Gasto' : 'Ingreso'}
+            </button>
+          ))}
+        </div>
+        <div className="fechas" role="group" aria-label="Fecha">
+          {[
+            ['Hoy', hoyEs],
+            ['Ayer', ayer],
+          ].map(([texto, valor]) => (
+            <button key={texto} type="button" aria-pressed={fecha === valor} onClick={() => setFecha(valor)}>
+              {texto}
+            </button>
+          ))}
+          <label className="fecha-otra" data-elegida={fecha !== hoyEs && fecha !== ayer}>
+            {fecha !== hoyEs && fecha !== ayer ? fechaCorta(fecha) : <IconoCalendario />}
+            <input
+              type="date"
+              aria-label="Elegir otra fecha"
+              value={fecha}
+              onChange={(e) => {
+                if (e.target.value) setFecha(e.target.value);
+              }}
+            />
+          </label>
+        </div>
+      </div>
+
+      {inicial ? (
+        <div className="renglones" />
+      ) : (
+        <section className="renglones" aria-label={`Lo apuntado: ${nombreDelDia}`}>
+          <ul className="lista lista-filas" ref={refRenglones}>
+            <li className="renglones-titulo">
+              <h2>{nombreDelDia}</h2>
+              {gastadoDia > 0 && <span>−{formatearEuros(gastadoDia)}</span>}
+            </li>
+            {renglones.map((m) => {
+              const categoria = porId.get(m.categoria_id);
+              const titulo = m.descripcion || categoria?.nombre;
+              const detalle = [
+                titulo !== categoria?.nombre ? categoria?.nombre : null,
+                subcategorias.find((s) => s.id === m.subcategoria_id)?.nombre,
+              ]
+                .filter(Boolean)
+                .join(' · ');
+              return (
+                <li key={m.id} className="renglon" data-nuevo={m.id === ultimo}>
+                  <FilaMovimiento
+                    icono={categoria?.icono}
+                    titulo={titulo}
+                    detalle={detalle}
+                    tipo={m.tipo}
+                    centimos={m.importe_centimos}
+                    onClick={() => onEditar?.(m)}
+                  />
+                  {m.id === ultimo && (
+                    <button type="button" className="enlace" onClick={() => deshacer(m.id)}>
+                      Deshacer
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      <div
+        className="importe"
+        data-tipo={tipo}
+        data-vacio={!total}
+        data-largo={total.length > LARGO_CIFRA_NORMAL}
+      >
+        {dividido && <span className="importe-etiqueta">Lo que pagaste</span>}
+        <output aria-label={dividido ? 'Lo que pagaste, en euros' : 'Importe en euros'}>
+          {total ? importeParaVer(total) : '0,00'}
+        </output>
+        <span className="importe-moneda" aria-hidden="true">
+          €
+        </span>
+      </div>
+
+      <div className="categorias" role="group" aria-label="Categoría">
+        {enRejilla.map(celda)}
+        {!cabenTodas && (
+          <button type="button" className="categoria" onClick={() => setHoja('categorias')}>
+            <IconoTodas />
+            <span className="categoria-nombre">Todas</span>
+          </button>
+        )}
+        {delTipo.length === 0 && !cargando && !fallo && (
+          <p className="ayuda categorias-vacio">No hay categorías de este tipo. Créalas en Ajustes.</p>
+        )}
+      </div>
+
+      <div className="apuntar-extra">
+        <div className="subcategorias" role="group" aria-label="Subcategoría">
+          {subsDeCategoria.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              aria-pressed={subcategoriaId === s.id}
+              onClick={() => setSubcategoriaId(subcategoriaId === s.id ? '' : s.id)}
+            >
+              {s.nombre}
+            </button>
+          ))}
+        </div>
+        <button type="button" className="abrir-detalles" onClick={() => setHoja('detalles')}>
+          {resumenDetalles ? `${resumenDetalles[0].toUpperCase()}${resumenDetalles.slice(1)}` : 'Detalles'}
+          <IconoSiguiente />
+        </button>
+      </div>
+
+      <div className="teclado" role="group" aria-label="Teclado numérico">
+        {TECLAS.map((tecla) => (
+          <button
+            key={tecla}
+            type="button"
+            aria-label={tecla === 'borrar' ? 'Borrar' : tecla === ',' ? 'Coma' : undefined}
+            onClick={() => {
+              setTotal((actual) => teclearImporte(actual, tecla));
+              setError(null);
+            }}
+          >
+            {tecla === 'borrar' ? <IconoBorrarTecla /> : tecla}
+          </button>
+        ))}
+      </div>
+
+      <div className="apuntar-accion">
+        <button
+          type="button"
+          className="boton boton-principal"
+          disabled={Boolean(falta) || enviando}
+          onClick={guardar}
+        >
+          {textoBoton}
+        </button>
+      </div>
+
+      {error && (
+        <p className="aviso aviso-error aviso-arriba" role="alert">
+          {error}
+        </p>
+      )}
+      <p className="oculto" role="status">
+        {anuncio}
+      </p>
+
+      {hoja === 'categorias' && (
+        <Hoja titulo="Categoría" onCerrar={() => setHoja(null)}>
+          <div className="categorias">{delTipo.map(celda)}</div>
+        </Hoja>
+      )}
+
+      {hoja === 'detalles' && (
+        <Hoja titulo="Detalles" onCerrar={() => setHoja(null)}>
+          <div className="formulario">
+            <label className="campo">
+              Nota (opcional)
+              <input
+                value={descripcion}
+                maxLength={200}
+                enterKeyHint="done"
+                onKeyDown={cerrarConEnter}
+                onChange={(e) => setDescripcion(e.target.value)}
+              />
+            </label>
+            {tipo === 'gasto' && <SelectorTipoGasto valor={tipoGasto} onCambio={setTipoGasto} />}
+            {tipo === 'gasto' && (
+              <div className="bloque-parte">
+                <label className="casilla">
+                  <input type="checkbox" checked={dividido} onChange={(e) => setDividido(e.target.checked)} />
+                  Pagué de más y me devuelven parte
+                </label>
+                {dividido && (
+                  <label className="campo">
+                    Mi parte en euros
+                    <input
+                      aria-invalid={parteMayor}
+                      inputMode="decimal"
+                      enterKeyHint="done"
+                      onKeyDown={cerrarConEnter}
+                      placeholder="0,00"
+                      autoComplete="off"
+                      value={miParte}
+                      onChange={(e) => setMiParte(e.target.value)}
+                    />
+                    {parteMayor ? (
+                      <span className="ayuda ayuda-error">
+                        Tu parte no puede ser mayor que lo que pagaste.
+                      </span>
+                    ) : (
+                      parteCentimos !== null && (
+                        <span className="ayuda">
+                          Te devuelven {formatearEuros(totalCentimos - parteCentimos)}. Solo cuenta tu parte.
+                        </span>
+                      )
+                    )}
+                  </label>
+                )}
+              </div>
+            )}
+            <button type="button" className="boton boton-principal" onClick={() => setHoja(null)}>
+              Listo
+            </button>
+          </div>
+        </Hoja>
+      )}
+    </div>
   );
 }
