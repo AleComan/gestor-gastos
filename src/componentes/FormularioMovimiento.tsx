@@ -297,8 +297,6 @@ export function FormularioMovimiento({
         <label className="campo">
           Subcategoría (opcional)
           <select
-            // Al cambiar de lista se monta de nuevo para que la animación de rellenarse vuelva a sonar.
-            key={subsDeCategoria.length > 0 ? categoriaId : 'sin-lista'}
             className="selector-dependiente"
             disabled={subsDeCategoria.length === 0}
             value={subcategoriaId}

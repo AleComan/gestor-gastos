@@ -237,7 +237,7 @@ Lenguaje de esquinas generosas y crecientes con el tamaño (de 12px a 30px; 2px 
 ### Fields
 - **Style:** 48px de alto, borde de 1,5px, esquina de 14px, fondo de superficie.
 - **Focus:** borde violeta y halo de 4px (`--acento-suave`).
-- **Selector:** misma forma que un campo. Si depende de otro, sale inhabilitado y al rellenarse rebota con un halo; el desplegable aparece con resorte donde el navegador lo permite y es el nativo en el resto.
+- **Selector:** misma forma que un campo. Si depende de otro, sale inhabilitado y al habilitarse funde el color y se asienta, sin destellos; el desplegable aparece con resorte donde el navegador lo permite y es el nativo en el resto.
 - **Importe:** panel oscuro de 26px con la cifra en rosa (en lavanda para ingresos) y un doble anillo al enfocar.
 
 ### Cards

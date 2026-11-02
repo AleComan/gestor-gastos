@@ -356,7 +356,9 @@ body:has(.pagina-login) {
   transition:
     border-color 0.2s,
     box-shadow 0.2s,
-    background-color 0.2s;
+    background-color 0.3s,
+    color 0.3s,
+    opacity 0.3s;
 }
 .campo select:has(option[value='']:checked) {
   color: var(--texto-3);
@@ -371,18 +373,13 @@ body:has(.pagina-login) {
   border-color: var(--peligro);
 }
 
-/* El selector que depende de otro avisa al rellenarse con un rebote y un halo. */
+/* El selector que depende de otro se asienta al habilitarse; el color lo funde la transición de arriba. */
 .selector-dependiente:enabled {
-  animation: rellenar 0.6s var(--muelle);
+  animation: asentar 0.45s var(--salida);
 }
-.selector-dependiente:disabled {
-  animation: aparecer 0.3s ease-out;
-}
-@keyframes rellenar {
+@keyframes asentar {
   from {
-    transform: scale(0.96);
-    border-color: var(--acento);
-    box-shadow: 0 0 0 6px var(--acento-suave);
+    transform: scale(0.98);
   }
 }
 
