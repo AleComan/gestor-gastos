@@ -31,19 +31,15 @@ export function centimosATexto(centimos: number): string {
 
 const MAX_CIFRAS_ENTERAS = 7;
 
-/** Aplica una tecla del teclado numérico ("0"-"9", "," o "borrar") al importe escrito. */
+/** Aplica una tecla del teclado numérico ("0"-"9", "," o "borrar") al importe escrito. Con dos decimales el importe está completo: otra cifra o la coma empiezan uno nuevo. */
 export function teclearImporte(texto: string, tecla: string): string {
   if (tecla === 'borrar') return texto.slice(0, -1);
   const [entera, decimales] = texto.split(',');
+  if (decimales?.length === 2) return tecla === ',' ? '0,' : tecla;
   if (tecla === ',') return decimales === undefined ? `${entera || '0'},` : texto;
-  if (decimales !== undefined) return decimales.length < 2 ? texto + tecla : texto;
+  if (decimales !== undefined) return texto + tecla;
   if (entera === '0') return tecla;
   return entera.length < MAX_CIFRAS_ENTERAS ? texto + tecla : texto;
-}
-
-/** La primera tecla al editar: una cifra o la coma empiezan un importe nuevo y borrar corrige el que había. */
-export function primeraTeclaAlEditar(texto: string, tecla: string): string {
-  return teclearImporte(tecla === 'borrar' ? texto : '', tecla);
 }
 
 /** El importe escrito tal como se lee, con los miles separados: "1250,5" -> "1.250,5". */

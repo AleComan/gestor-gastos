@@ -5,14 +5,7 @@ import { esSinConexion, mensajeError } from './errores';
 import { diaAnterior, diaCorto, fechaCorta, hoy, sumarMeses } from './fechas';
 import { agruparPorDia, filtrarHistorial } from './historial';
 import { claveIcono } from './iconos';
-import {
-  centimosATexto,
-  formatearEuros,
-  importeParaVer,
-  parsearImporte,
-  primeraTeclaAlEditar,
-  teclearImporte,
-} from './importes';
+import { centimosATexto, formatearEuros, importeParaVer, parsearImporte, teclearImporte } from './importes';
 import { diaTrasEditar, fechaEnMes, ocurrenciasPendientes } from './recurrentes';
 import {
   categoriasFrecuentes,
@@ -158,9 +151,20 @@ describe('teclearImporte', () => {
     expect(parsearImporte(teclear(['1', '2', ',', '5']))).toBe(1250);
   });
 
-  it('no admite más de dos decimales ni una segunda coma', () => {
-    expect(teclear(['1', ',', '2', '3', '4'])).toBe('1,23');
+  it('no admite una segunda coma', () => {
     expect(teclear(['1', ',', ','])).toBe('1,');
+    expect(teclear([','], '1,2')).toBe('1,2');
+  });
+
+  it('con dos decimales, otra cifra o la coma empiezan un importe nuevo', () => {
+    expect(teclear(['1', ',', '2', '3', '4'])).toBe('4');
+    expect(teclear(['5'], '7,00')).toBe('5');
+    expect(teclear([','], '7,00')).toBe('0,');
+  });
+
+  it('con dos decimales, borrar corrige el importe que había', () => {
+    expect(teclear(['borrar'], '7,00')).toBe('7,0');
+    expect(teclear(['borrar', '5'], '7,00')).toBe('7,05');
   });
 
   it('pone el cero delante de una coma inicial y no acumula ceros', () => {
@@ -178,17 +182,6 @@ describe('teclearImporte', () => {
   it('borra de una en una', () => {
     expect(teclear(['borrar'], '12,5')).toBe('12,');
     expect(teclear(['borrar'], '')).toBe('');
-  });
-});
-
-describe('primeraTeclaAlEditar', () => {
-  it('empieza un importe nuevo con una cifra o la coma', () => {
-    expect(primeraTeclaAlEditar('7,00', '5')).toBe('5');
-    expect(primeraTeclaAlEditar('7,00', ',')).toBe('0,');
-  });
-
-  it('con borrar corrige el importe que había', () => {
-    expect(primeraTeclaAlEditar('7,00', 'borrar')).toBe('7,0');
   });
 });
 

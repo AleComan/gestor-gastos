@@ -5,7 +5,6 @@ import {
   formatearEuros,
   importeParaVer,
   parsearImporte,
-  primeraTeclaAlEditar,
   teclearImporte,
 } from '../lib/importes';
 import { describirApunte, guardarRejilla, leerRejilla } from '../lib/cola';
@@ -90,8 +89,6 @@ export function FormularioMovimiento({
   const [total, setTotal] = useState(() =>
     inicial ? centimosATexto(inicial.pagado_centimos ?? inicial.importe_centimos) : '',
   );
-  // Al editar o tras un importe habitual los decimales están llenos: si la primera cifra se añadiera, se ignoraría.
-  const [importeIntacto, setImporteIntacto] = useState(Boolean(inicial));
   const [dividido, setDividido] = useState(inicial?.pagado_centimos != null);
   const [miParte, setMiParte] = useState(() =>
     inicial?.pagado_centimos != null ? centimosATexto(inicial.importe_centimos) : '',
@@ -258,6 +255,8 @@ export function FormularioMovimiento({
       setSubcategoriaId('');
       setDescripcion('');
       setTipoGasto(null);
+      // Lo normal es un gasto: un ingreso se elige cada vez, para que el siguiente no se apunte como tal sin querer.
+      setTipo('gasto');
       return;
     }
     setEnviando(true);
@@ -458,14 +457,7 @@ export function FormularioMovimiento({
         {habituales.length > 0 && (
           <div className="habituales" role="group" aria-label="Importes habituales">
             {habituales.map((centimos) => (
-              <button
-                key={centimos}
-                type="button"
-                onClick={() => {
-                  setTotal(centimosATexto(centimos));
-                  setImporteIntacto(true);
-                }}
-              >
+              <button key={centimos} type="button" onClick={() => setTotal(centimosATexto(centimos))}>
                 {formatearEuros(centimos)}
               </button>
             ))}
@@ -496,10 +488,7 @@ export function FormularioMovimiento({
             type="button"
             aria-label={tecla === 'borrar' ? 'Borrar' : tecla === ',' ? 'Coma' : undefined}
             onClick={() => {
-              setTotal((actual) =>
-                importeIntacto ? primeraTeclaAlEditar(actual, tecla) : teclearImporte(actual, tecla),
-              );
-              setImporteIntacto(false);
+              setTotal((actual) => teclearImporte(actual, tecla));
               setError(null);
             }}
           >
