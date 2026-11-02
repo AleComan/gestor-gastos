@@ -1253,6 +1253,30 @@ body:has(.pagina-login) {
   background-image: linear-gradient(var(--peligro-suave), var(--peligro-suave));
   box-shadow: var(--sombra);
 }
+.aviso-acciones {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-block: 2px;
+  padding-right: 0;
+}
+.aviso-acciones p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-block: 8px;
+}
+.aviso-acciones .enlace,
+.aviso-acciones .boton-icono {
+  flex: none;
+  color: inherit;
+}
+.apuntar-avisos {
+  padding: 8px 16px 0;
+}
+.apuntar-avisos:empty {
+  display: none;
+}
 .ayuda-error {
   color: var(--peligro);
 }
@@ -1554,16 +1578,19 @@ body:has(.pagina-login) {
   opacity: 1;
 }
 
-/* En pantallas bajas se sacrifica la página del día: apuntar tiene que caber entero. */
+/* En pantallas bajas la página del día se queda en su último renglón, para que guardar se vea y se pueda deshacer. */
 @media (max-height: 640px) {
   .apuntar > .renglones {
-    display: none;
+    min-height: 44px;
+  }
+  .renglones ul {
+    scrollbar-width: none;
   }
   .apuntar .categorias {
     min-height: 0;
   }
   .apuntar .categoria {
-    min-height: 50px;
+    min-height: 48px;
   }
   .apuntar .categoria .icono {
     width: 18px;
@@ -1572,7 +1599,21 @@ body:has(.pagina-login) {
   .teclado button {
     height: 44px;
   }
-  .importe {
-    margin-top: auto;
+  .apuntar-accion {
+    padding-block: 6px;
+  }
+  .apuntar-accion .boton-principal {
+    min-height: 48px;
+  }
+}
+@media (max-height: 580px) {
+  .importe output {
+    font-size: var(--t-grande);
+  }
+  .apuntar .categoria {
+    min-height: 44px;
+  }
+  .apuntar-accion {
+    padding-block: 4px;
   }
 }

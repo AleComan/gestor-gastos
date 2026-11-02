@@ -2,6 +2,7 @@ import { isAuthRetryableFetchError, type Session } from '@supabase/supabase-js';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Ajustes } from './componentes/Ajustes';
+import { AvisoError } from './componentes/Estados';
 import { FormularioMovimiento } from './componentes/FormularioMovimiento';
 import { Historial } from './componentes/Historial';
 import { IconoAjustes, IconoApuntar, IconoHistorial, IconoResumen } from './componentes/Iconos';
@@ -9,6 +10,7 @@ import { Login } from './componentes/Login';
 import { Resumen } from './componentes/Resumen';
 import { SelectorMes } from './componentes/SelectorMes';
 import {
+  actualizarMovimiento,
   cargarCategorias,
   cargarMovimientos,
   borrarMovimiento,
@@ -17,7 +19,16 @@ import {
   subirMovimiento,
   supabase,
 } from './lib/api';
-import { crearId, fusionarCola, guardarCola, guardarDatos, leerCola, leerDatos } from './lib/cola';
+import {
+  corregirEnCola,
+  crearId,
+  etiquetasCola,
+  fusionarCola,
+  guardarCola,
+  guardarDatos,
+  leerCola,
+  leerDatos,
+} from './lib/cola';
 import { esSinConexion } from './lib/errores';
 import { hoy, mesDe, sumarMeses } from './lib/fechas';
 import { MESES_EVOLUCION, ordenarCategorias } from './lib/resumen';
@@ -67,7 +78,10 @@ function Principal({ email }: { email: string }) {
   const [cola, setCola] = useState<Movimiento[]>(leerCola);
   const [sinRed, setSinRed] = useState(false);
   const [cargando, setCargando] = useState(true);
+  // `error` es que no se pudo cargar y dura hasta que se pueda; `aviso` es un fallo puntual y se cierra.
   const [error, setError] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const [rechazados, setRechazados] = useState<string[]>([]);
   const [editando, setEditando] = useState<Movimiento | null>(null);
   const [filtro, setFiltro] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
@@ -91,16 +105,30 @@ function Principal({ email }: { email: string }) {
       probados.add(siguiente.id);
       try {
         await subirMovimiento(siguiente);
+        const actual = leerCola().find((m) => m.id === siguiente.id);
+        // Si se ha corregido mientras subía, lo que manda es la corrección.
+        if (actual && JSON.stringify(actual) !== JSON.stringify(siguiente)) {
+          probados.delete(siguiente.id);
+          continue;
+        }
         const restantes = leerCola().filter((m) => m.id !== siguiente.id);
         guardarCola(restantes);
         setCola(restantes);
+        setRechazados((lista) => lista.filter((id) => id !== siguiente.id));
+        // Sale de la cola antes de que llegue la recarga: así no desaparece de la lista entretanto.
+        if (actual) {
+          setRecientes((lista) => [actual, ...lista]);
+          setMovimientos((lista) => [actual, ...lista]);
+        }
         subidos++;
       } catch (e) {
         if (esSinConexion(e as Error)) {
           setSinRed(true);
           break;
         }
-        setError(`No se ha podido subir un movimiento: ${(e as Error).message}`);
+        setRechazados((lista) => [...lista.filter((id) => id !== siguiente.id), siguiente.id]);
+        console.error(e);
+        setAviso('No se ha podido subir un movimiento. Tócalo en la lista para corregirlo o borrarlo.');
       }
     }
     refSubiendo.current = false;
@@ -136,17 +164,21 @@ function Principal({ email }: { email: string }) {
     setMes((actual) => (actual === anterior ? mesDe(dia) : actual));
   }, [dia]);
 
-  // Al abrir la app, y cada día nuevo, se crean los recurrentes que ya han vencido.
-  useEffect(() => {
+  const crearRecurrentes = useCallback(() => {
     generarRecurrentes()
       .then((creados) => {
         if (creados > 0) recargar();
       })
       .catch((e: Error) => {
         // Sin conexión no es un error: se generarán al volver a abrir la app.
-        if (!esSinConexion(e)) setError(`No se pudieron generar los recurrentes: ${e.message}`);
+        if (!esSinConexion(e)) setAviso(`No se pudieron generar los recurrentes: ${e.message}`);
       });
-  }, [dia, recargar]);
+  }, [recargar]);
+
+  // Al abrir la app, y cada día nuevo, se crean los recurrentes que ya han vencido.
+  useEffect(() => {
+    crearRecurrentes();
+  }, [dia, crearRecurrentes]);
 
   // La tecla atrás del móvil cierra la edición en vez de salir de la app.
   useEffect(() => {
@@ -222,25 +254,43 @@ function Principal({ email }: { email: string }) {
     return movimiento;
   }
 
-  async function deshacer(id: string) {
+  async function borrar(id: string) {
     const pendiente = leerCola().some((m) => m.id === id);
     const restantes = leerCola().filter((m) => m.id !== id);
     guardarCola(restantes);
     setCola(restantes);
+    setAviso(null);
     try {
       // Aunque estuviera en la cola, su subida puede haber llegado justo antes de deshacer.
       await borrarMovimiento(id);
     } catch (e) {
-      if (!pendiente || !esSinConexion(e as Error)) throw e;
+      // Si seguía en la cola ya está quitado: lo normal es que nunca llegara al servidor.
+      if (!pendiente) throw e;
     }
     recargar();
   }
 
-  function abrirEdicion(m: Movimiento) {
-    if (cola.some((p) => p.id === m.id)) {
-      setError('Aún no se ha subido: podrás editarlo cuando vuelva la conexión.');
+  async function actualizar(datos: DatosMovimiento, id: string) {
+    const enCola = leerCola();
+    if (enCola.some((m) => m.id === id)) {
+      const nueva = corregirEnCola(enCola, id, datos);
+      guardarCola(nueva);
+      setCola(nueva);
+      setAviso(null);
+      subirCola();
       return;
     }
+    await actualizarMovimiento(datos, id);
+  }
+
+  function reintentar() {
+    setAviso(null);
+    subirCola();
+    crearRecurrentes();
+    recargar();
+  }
+
+  function abrirEdicion(m: Movimiento) {
     refScroll.current = window.scrollY;
     window.history.pushState({ editando: true }, '');
     setEditando(m);
@@ -268,18 +318,21 @@ function Principal({ email }: { email: string }) {
     setFiltro(categoriaId);
   }
 
+  const avisos = (
+    <>
+      {error && <AvisoError onReintentar={reintentar}>{error}</AvisoError>}
+      {aviso && (
+        <AvisoError onReintentar={reintentar} onCerrar={() => setAviso(null)}>
+          {aviso}
+        </AvisoError>
+      )}
+    </>
+  );
+  const pendientes = etiquetasCola(cola, rechazados);
+
   return (
     <>
       <main className="pagina">
-        {error && (
-          <p className="aviso aviso-error aviso-arriba" role="alert">
-            {error}{' '}
-            <button className="enlace" onClick={recargar}>
-              Reintentar
-            </button>
-          </p>
-        )}
-
         {editando && (
           <FormularioMovimiento
             key={editando.id}
@@ -288,7 +341,10 @@ function Principal({ email }: { email: string }) {
             movimientos={fusionarCola(recientes, cola)}
             dia={dia}
             inicial={editando}
+            avisos={avisos}
             onGuardado={terminarEdicion}
+            onActualizar={actualizar}
+            onBorrar={borrar}
             onCancelar={cerrarEdicion}
           />
         )}
@@ -300,17 +356,19 @@ function Principal({ email }: { email: string }) {
             cargando={cargando}
             fallo={error !== null}
             movimientos={fusionarCola(recientes, cola)}
-            pendientes={cola}
+            pendientes={pendientes}
             dia={dia}
+            avisos={avisos}
             onGuardado={recargar}
             onApuntar={apuntar}
-            onDeshacer={deshacer}
+            onDeshacer={borrar}
             onEditar={abrirEdicion}
           />
         </div>
 
         {!editando && (
           <>
+            {pestana !== 'apuntar' && avisos}
             {(pestana === 'historial' || pestana === 'resumen') && (
               <SelectorMes mes={mes} onCambio={setMes} />
             )}
@@ -323,7 +381,7 @@ function Principal({ email }: { email: string }) {
               {pestana === 'historial' && (
                 <Historial
                   movimientos={fusionarCola(movimientos, cola)}
-                  pendientes={cola}
+                  pendientes={pendientes}
                   categorias={categorias}
                   subcategorias={subcategorias}
                   mes={mes}

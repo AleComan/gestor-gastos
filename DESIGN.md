@@ -206,11 +206,11 @@ Opciones excluyentes dentro de una línea de tinta de 1 px y 44 px de alto. Un �
 Tres columnas de celdas, porque los nombres reales son largos, separadas por renglones, con icono encima y nombre debajo en hasta dos líneas. Una línea de tinta abre la rejilla. El selector de iconos sigue la misma idea, con celdas de 44 px y la elegida rellena de acción.
 
 ### Apuntar
-Ocupa justo la pantalla, sin desplazar la página: tipo y fecha arriba, la página del día en el espacio que sobre, el importe, seis celdas de categoría, teclado numérico propio y un botón que dice qué va a apuntar o qué falta. Editar usa la misma pantalla, con cerrar y borrar arriba. En pantallas de menos de 640 px de alto desaparece la página del día, para que apuntar quepa entero.
+Ocupa justo la pantalla, sin desplazar la página: tipo y fecha arriba, la página del día en el espacio que sobre, el importe, seis celdas de categoría, teclado numérico propio y un botón que dice qué va a apuntar o qué falta. Editar usa la misma pantalla, con cerrar y borrar arriba. En pantallas de menos de 640 px de alto la página del día se queda en su último renglón, para que apuntar quepa entero y guardar se siga viendo y se pueda deshacer.
 
 **El gesto propio de la app:** al guardar no sale un aviso, sino que el renglón se escribe de izquierda a derecha en 0,5 s en la página del día, con Deshacer al lado durante 8 s.
 
-**Sin conexión:** apuntar funciona igual. Lo que falta por subir lleva "Sin subir" en su fila y se sube solo al volver la conexión; Historial y Resumen avisan en una línea discreta de que muestran lo último guardado.
+**Sin conexión:** apuntar funciona igual. Lo que falta por subir lleva "Sin subir" en su fila, se sube solo al volver la conexión y se puede corregir o borrar sin esperar. Si el servidor lo rechaza, la fila dice "No se ha podido subir" y sigue ahí para corregirlo. Historial y Resumen avisan en una línea discreta de que muestran lo último guardado.
 
 ### Historial
 Una lista continua agrupada por días, con cada día en una cabecera fina ("Mié 28") y su total solo si tiene varios movimientos. Arriba, el buscador con el filtro por categoría y los totales de lo que se está viendo. Con filtros activos, una lista vacía ofrece quitarlos.
@@ -234,7 +234,7 @@ Una línea de 44 px con icono de 20 px en lápiz, título, detalle pequeño a co
 Un solo trazo de 1,7 px sobre una rejilla de 24. Las categorías eligen del catálogo de `src/lib/iconos.ts`; lo guardado como emoji se traduce a su icono al dibujarlo.
 
 ### Estados
-Mientras cargan, renglones en blanco sin animación. Una página vacía dice qué pasa con una frase y, si hay algo que hacer, un botón. Si no se ha podido cargar, no dice que está vacía: lo cuenta el aviso de error.
+Mientras cargan, renglones en blanco sin animación. Una página vacía dice qué pasa con una frase y, si hay algo que hacer, un botón. Si no se ha podido cargar, no dice que está vacía: lo cuenta el aviso de error, que va en el flujo de la página para no tapar controles, con Reintentar. Los fallos puntuales, además, se pueden cerrar. Estar sin conexión no es un error y nunca lo saca.
 
 ### Navigation
 Barra acoplada abajo en la tapa, con cuatro pestañas de icono y etiqueta. La activa tiene fondo de papel y se une a la página de arriba; ese fondo se desliza a la pestaña elegida en 0,3 s.

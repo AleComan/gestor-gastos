@@ -10,8 +10,8 @@ import { IconoBuscar, IconoCategoria, IconoCerrar, IconoFiltro } from './Iconos'
 
 interface Props {
   movimientos: Movimiento[];
-  /** Lo apuntado que aún no se ha subido. */
-  pendientes: Movimiento[];
+  /** Lo apuntado que aún no se ha subido, con lo que hay que contar en su fila. */
+  pendientes: Map<string, string>;
   categorias: Categoria[];
   subcategorias: Subcategoria[];
   mes: string;
@@ -117,7 +117,7 @@ export function Historial({
                 nombresSub.get(m.subcategoria_id ?? ''),
                 m.pagado_centimos !== null ? `Pagaste ${formatearEuros(m.pagado_centimos)}` : null,
                 m.recurrente_id ? 'Recurrente' : null,
-                pendientes.some((p) => p.id === m.id) ? 'Sin subir' : null,
+                pendientes.get(m.id),
               ]
                 .filter(Boolean)
                 .join(' · ');

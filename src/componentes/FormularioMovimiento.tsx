@@ -1,5 +1,4 @@
-import { type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { actualizarMovimiento, borrarMovimiento } from '../lib/api';
+import { type KeyboardEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { diaAnterior, fechaCorta, hoy } from '../lib/fechas';
 import {
   centimosATexto,
@@ -20,6 +19,7 @@ import {
   tipoGastoAlElegir,
 } from '../lib/tipos';
 import { BotonBorrar } from './BotonBorrar';
+import { AvisoError } from './Estados';
 import { FilaMovimiento } from './FilaMovimiento';
 import { Hoja } from './Hoja';
 import {
@@ -48,12 +48,16 @@ interface Props {
   movimientos?: Movimiento[];
   /** Fecha de hoy, que cambia si la app sigue abierta de un día para otro. */
   dia?: string;
-  /** Lo apuntado que aún no se ha subido. */
-  pendientes?: Movimiento[];
+  /** Lo apuntado que aún no se ha subido, con lo que hay que contar en su fila. */
+  pendientes?: Map<string, string>;
   inicial?: Movimiento;
+  /** Los avisos de la app: esta pantalla no se desplaza, así que tienen que ir dentro. */
+  avisos?: ReactNode;
   onGuardado: () => void;
   onApuntar?: (datos: DatosMovimiento) => Movimiento;
   onDeshacer?: (id: string) => Promise<void>;
+  onActualizar?: (datos: DatosMovimiento, id: string) => Promise<void>;
+  onBorrar?: (id: string) => Promise<void>;
   onCancelar?: () => void;
   onEditar?: (m: Movimiento) => void;
 }
@@ -65,11 +69,14 @@ export function FormularioMovimiento({
   fallo = false,
   movimientos = [],
   dia,
-  pendientes = [],
+  pendientes = new Map(),
   inicial,
+  avisos,
   onGuardado,
   onApuntar,
   onDeshacer,
+  onActualizar,
+  onBorrar,
   onCancelar,
   onEditar,
 }: Props) {
@@ -89,8 +96,6 @@ export function FormularioMovimiento({
   const [hoja, setHoja] = useState<'categorias' | 'detalles' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
-  // Se ven al momento, sin esperar a que vuelvan cargados de la base de datos.
-  const [apuntados, setApuntados] = useState<Movimiento[]>([]);
   const [ultimo, setUltimo] = useState<string | null>(null);
   const [anuncio, setAnuncio] = useState('');
   const refRenglones = useRef<HTMLUListElement>(null);
@@ -113,10 +118,9 @@ export function FormularioMovimiento({
   const porId = new Map(categorias.map((c) => [c.id, c]));
   const nombreDelDia = fecha === hoyEs ? 'Hoy' : fecha === ayer ? 'Ayer' : fechaCorta(fecha);
 
-  const yaCargados = new Set(movimientos.map((m) => m.id));
   const renglones = inicial
     ? []
-    : [...movimientos, ...apuntados.filter((m) => !yaCargados.has(m.id))]
+    : movimientos
         .filter((m) => m.fecha === fecha)
         .sort((a, b) => Number(b.id === ultimo) - Number(a.id === ultimo))
         .reverse();
@@ -217,9 +221,7 @@ export function FormularioMovimiento({
       subcategoria_id: subcategoriaId || null,
     };
     if (!inicial) {
-      const movimiento = onApuntar!(datos);
-      setApuntados((lista) => [...lista, movimiento]);
-      setUltimo(movimiento.id);
+      setUltimo(onApuntar!(datos).id);
       setAnuncio(`Apuntado: ${formatearEuros(importe)} en ${nombreCategoria}`);
       setTotal('');
       setMiParte('');
@@ -233,7 +235,7 @@ export function FormularioMovimiento({
     setEnviando(true);
     setError(null);
     try {
-      await actualizarMovimiento(datos, inicial.id);
+      await onActualizar!(datos, inicial.id);
       onGuardado();
     } catch (err) {
       setError(`No se ha guardado: ${(err as Error).message}`);
@@ -246,7 +248,6 @@ export function FormularioMovimiento({
     setUltimo(null);
     try {
       await onDeshacer!(id);
-      setApuntados((lista) => lista.filter((m) => m.id !== id));
       setAnuncio('Deshecho');
     } catch (err) {
       setError(`No se ha podido deshacer: ${(err as Error).message}`);
@@ -257,7 +258,7 @@ export function FormularioMovimiento({
     if (!inicial) return;
     setEnviando(true);
     try {
-      await borrarMovimiento(inicial.id);
+      await onBorrar!(inicial.id);
       onGuardado();
     } catch (err) {
       setError(`No se ha borrado: ${(err as Error).message}`);
@@ -341,6 +342,11 @@ export function FormularioMovimiento({
         </div>
       </div>
 
+      <div className="apuntar-avisos">
+        {avisos}
+        {error && <AvisoError onCerrar={() => setError(null)}>{error}</AvisoError>}
+      </div>
+
       {inicial ? (
         <div className="renglones" />
       ) : (
@@ -356,7 +362,7 @@ export function FormularioMovimiento({
               const detalle = [
                 titulo !== categoria?.nombre ? categoria?.nombre : null,
                 subcategorias.find((s) => s.id === m.subcategoria_id)?.nombre,
-                pendientes.some((p) => p.id === m.id) ? 'Sin subir' : null,
+                pendientes.get(m.id),
               ]
                 .filter(Boolean)
                 .join(' · ');
@@ -456,11 +462,6 @@ export function FormularioMovimiento({
         </button>
       </div>
 
-      {error && (
-        <p className="aviso aviso-error aviso-arriba" role="alert">
-          {error}
-        </p>
-      )}
       <p className="oculto" role="status">
         {anuncio}
       </p>

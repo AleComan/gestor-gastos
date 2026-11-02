@@ -1,4 +1,4 @@
-import type { Categoria, Movimiento, Subcategoria } from './tipos';
+import type { Categoria, DatosMovimiento, Movimiento, Subcategoria } from './tipos';
 
 const CLAVE_COLA = 'libreta.cola';
 const CLAVE_DATOS = 'libreta.datos';
@@ -43,12 +43,21 @@ export function guardarCola(cola: Movimiento[]): void {
   escribir(CLAVE_COLA, cola);
 }
 
-/** Los movimientos cargados más los que aún no se han subido, con la fecha más reciente primero. */
+/** Los movimientos cargados más los que aún no se han subido, con la fecha más reciente primero. Si está en los dos sitios manda la cola: puede estar corregido. */
 export function fusionarCola(movimientos: Movimiento[], cola: Movimiento[]): Movimiento[] {
-  const cargados = new Set(movimientos.map((m) => m.id));
-  return [...cola.filter((m) => !cargados.has(m.id)).reverse(), ...movimientos].sort((a, b) =>
+  const enCola = new Set(cola.map((m) => m.id));
+  return [...[...cola].reverse(), ...movimientos.filter((m) => !enCola.has(m.id))].sort((a, b) =>
     b.fecha.localeCompare(a.fecha),
   );
+}
+
+export function corregirEnCola(cola: Movimiento[], id: string, datos: DatosMovimiento): Movimiento[] {
+  return cola.map((m) => (m.id === id ? { ...m, ...datos } : m));
+}
+
+/** Lo que se cuenta en la fila de cada movimiento de la cola. */
+export function etiquetasCola(cola: Movimiento[], rechazados: string[]): Map<string, string> {
+  return new Map(cola.map((m) => [m.id, rechazados.includes(m.id) ? 'No se ha podido subir' : 'Sin subir']));
 }
 
 export function leerDatos(): DatosGuardados {

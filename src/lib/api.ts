@@ -72,10 +72,9 @@ export async function cargarMovimientos(desde?: string, hasta?: string): Promise
 }
 
 /** Repetirlo es seguro: si la subida anterior llegó pero se perdió la respuesta, no se duplica. */
+/** Sobrescribe si ya estaba: lo de la cola es lo último, y puede corregirse mientras se sube. */
 export async function subirMovimiento(movimiento: Movimiento): Promise<void> {
-  const { error } = await supabase
-    .from('movimientos')
-    .upsert(movimiento, { onConflict: 'id', ignoreDuplicates: true });
+  const { error } = await supabase.from('movimientos').upsert(movimiento, { onConflict: 'id' });
   comprobar(error);
 }
 

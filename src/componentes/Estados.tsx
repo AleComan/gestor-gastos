@@ -1,4 +1,32 @@
 import type { ReactNode } from 'react';
+import { IconoCerrar } from './Iconos';
+
+/** Va en el flujo de la página para no tapar controles. */
+export function AvisoError({
+  children,
+  onReintentar,
+  onCerrar,
+}: {
+  children: ReactNode;
+  onReintentar?: () => void;
+  onCerrar?: () => void;
+}) {
+  return (
+    <div className="aviso aviso-error aviso-acciones" role="alert">
+      <p>{children}</p>
+      {onReintentar && (
+        <button type="button" className="enlace" onClick={onReintentar}>
+          Reintentar
+        </button>
+      )}
+      {onCerrar && (
+        <button type="button" className="boton-icono" aria-label="Cerrar aviso" onClick={onCerrar}>
+          <IconoCerrar />
+        </button>
+      )}
+    </div>
+  );
+}
 
 /** Página sin datos: dice qué pasa y, si hay algo que hacer, lo ofrece. */
 export function Vacio({

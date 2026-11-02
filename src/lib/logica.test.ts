@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { crearId, fusionarCola } from './cola';
+import { corregirEnCola, crearId, etiquetasCola, fusionarCola } from './cola';
 import { generarCsv } from './csv';
 import { esSinConexion, mensajeError } from './errores';
 import { diaAnterior, diaCorto, fechaCorta, hoy, sumarMeses } from './fechas';
@@ -100,6 +100,31 @@ describe('cola de movimientos', () => {
       mov({ id: 'd', fecha: '2026-11-03' }),
     ];
     expect(fusionarCola(cargados, cola).map((m) => m.id)).toEqual(['d', 'a', 'c', 'b']);
+  });
+
+  it('muestra la versión corregida de la cola aunque ya esté cargado', () => {
+    const { id: _, recurrente_id: __, ...datos } = mov({ importe_centimos: 700 });
+    const cola = corregirEnCola([mov({ id: 'a', importe_centimos: 7000 })], 'a', datos);
+    const fusion = fusionarCola([mov({ id: 'a', importe_centimos: 7000 })], cola);
+    expect(fusion).toHaveLength(1);
+    expect(fusion[0]).toMatchObject({ id: 'a', importe_centimos: 700 });
+  });
+
+  it('solo corrige el movimiento indicado y conserva su id', () => {
+    const cola = [mov({ id: 'a', importe_centimos: 100 }), mov({ id: 'b', importe_centimos: 200 })];
+    const { id: _, recurrente_id: __, ...datos } = mov({ importe_centimos: 999 });
+    const nueva = corregirEnCola(cola, 'b', datos);
+    expect(nueva.map((m) => [m.id, m.importe_centimos])).toEqual([
+      ['a', 100],
+      ['b', 999],
+    ]);
+  });
+
+  it('distingue lo que espera de lo que el servidor ha rechazado', () => {
+    const etiquetas = etiquetasCola([mov({ id: 'a' }), mov({ id: 'b' })], ['b', 'ya-no-esta']);
+    expect(etiquetas.get('a')).toBe('Sin subir');
+    expect(etiquetas.get('b')).toBe('No se ha podido subir');
+    expect(etiquetas.has('ya-no-esta')).toBe(false);
   });
 
   it('reconoce el fallo de red y no otros errores', () => {
