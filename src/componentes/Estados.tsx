@@ -5,10 +5,12 @@ import { IconoCerrar } from './Iconos';
 export function AvisoError({
   children,
   onReintentar,
+  onCorregir,
   onCerrar,
 }: {
   children: ReactNode;
   onReintentar?: () => void;
+  onCorregir?: () => void;
   onCerrar?: () => void;
 }) {
   return (
@@ -17,6 +19,11 @@ export function AvisoError({
       {onReintentar && (
         <button type="button" className="enlace" onClick={onReintentar}>
           Reintentar
+        </button>
+      )}
+      {onCorregir && (
+        <button type="button" className="enlace" onClick={onCorregir}>
+          Corregir
         </button>
       )}
       {onCerrar && (

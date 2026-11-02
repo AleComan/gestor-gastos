@@ -90,7 +90,7 @@ export function FormularioMovimiento({
   const [total, setTotal] = useState(() =>
     inicial ? centimosATexto(inicial.pagado_centimos ?? inicial.importe_centimos) : '',
   );
-  // Al editar, el importe abre con los decimales llenos: si la primera cifra se añadiera, se ignoraría.
+  // Al editar o tras un importe habitual los decimales están llenos: si la primera cifra se añadiera, se ignoraría.
   const [importeIntacto, setImporteIntacto] = useState(Boolean(inicial));
   const [dividido, setDividido] = useState(inicial?.pagado_centimos != null);
   const [miParte, setMiParte] = useState(() =>
@@ -458,7 +458,14 @@ export function FormularioMovimiento({
         {habituales.length > 0 && (
           <div className="habituales" role="group" aria-label="Importes habituales">
             {habituales.map((centimos) => (
-              <button key={centimos} type="button" onClick={() => setTotal(centimosATexto(centimos))}>
+              <button
+                key={centimos}
+                type="button"
+                onClick={() => {
+                  setTotal(centimosATexto(centimos));
+                  setImporteIntacto(true);
+                }}
+              >
                 {formatearEuros(centimos)}
               </button>
             ))}

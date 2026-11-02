@@ -1530,6 +1530,11 @@ body:has(.pagina-login) {
   display: flex;
   gap: 14px;
 }
+/* Un importe y una subcategoría son dos decisiones: la línea evita que se lean como una frase. */
+.habituales:has(+ .subcategorias:not(:empty)) {
+  padding-right: 14px;
+  border-right: 1px solid var(--renglon);
+}
 .habituales button {
   min-width: 44px;
   padding: 0;
@@ -1599,10 +1604,14 @@ body:has(.pagina-login) {
 .categoria:focus-visible {
   outline-offset: -2px;
 }
+/* Fijo abajo: aunque un aviso muy largo obligue a desplazar, guardar no se va de la pantalla. */
 .apuntar-accion {
+  position: sticky;
+  bottom: 0;
   display: flex;
   gap: 8px;
   padding: 8px 16px;
+  background: var(--papel);
 }
 .apuntar-accion .boton-principal {
   flex: 1;
@@ -1651,6 +1660,21 @@ body:has(.pagina-login) {
   }
   .apuntar-accion .boton-principal {
     min-height: 48px;
+  }
+}
+/* Un aviso no cabe además de todo lo demás: ocupa el sitio del renglón, y el importe se encoge. */
+@media (max-height: 640px) {
+  .apuntar:has(.apuntar-avisos:not(:empty)) > .renglones {
+    display: none;
+  }
+  .apuntar:has(.apuntar-avisos:not(:empty)) .importe output {
+    font-size: var(--t-grande);
+  }
+  .apuntar-avisos {
+    padding-top: 4px;
+  }
+  .apuntar-avisos .aviso-error {
+    margin-bottom: 4px;
   }
 }
 @media (max-height: 580px) {

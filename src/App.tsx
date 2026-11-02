@@ -133,7 +133,7 @@ function Principal({ email }: { email: string }) {
         console.error(e);
         setRechazo({
           id: siguiente.id,
-          texto: `No se ha podido subir ${describirApunte(siguiente, leerDatos().categorias)}. Tócalo para corregirlo o borrarlo.`,
+          texto: `No se ha podido subir ${describirApunte(siguiente, leerDatos().categorias)}.`,
         });
       }
     }
@@ -328,7 +328,17 @@ function Principal({ email }: { email: string }) {
   const avisos = (error || rechazo || aviso) && (
     <>
       {errorCarga}
-      {rechazo && <AvisoError onCerrar={() => setRechazo(null)}>{rechazo.texto}</AvisoError>}
+      {rechazo && (
+        <AvisoError
+          onCorregir={() => {
+            const m = leerCola().find((p) => p.id === rechazo.id);
+            if (m) abrirEdicion(m);
+          }}
+          onCerrar={() => setRechazo(null)}
+        >
+          {rechazo.texto}
+        </AvisoError>
+      )}
       {aviso && (
         <AvisoError onReintentar={reintentar} onCerrar={() => setAviso(null)}>
           {aviso}
