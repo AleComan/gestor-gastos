@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { crearId, fusionarCola } from './cola';
 import { generarCsv } from './csv';
-import { mensajeError } from './errores';
+import { esSinConexion, mensajeError } from './errores';
 import { diaAnterior, diaCorto, fechaCorta, hoy, sumarMeses } from './fechas';
 import { agruparPorDia, filtrarHistorial } from './historial';
 import { claveIcono } from './iconos';
@@ -82,6 +83,29 @@ describe('parsearImporte', () => {
   it('no arrastra errores de coma flotante', () => {
     expect(parsearImporte('1,10')).toBe(110);
     expect(parsearImporte('4,35')).toBe(435);
+  });
+});
+
+describe('cola de movimientos', () => {
+  it('crea ids que Postgres acepta como uuid y que no se repiten', () => {
+    expect(crearId()).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(crearId()).not.toBe(crearId());
+  });
+
+  it('añade lo pendiente una sola vez y respeta el orden por fecha', () => {
+    const cargados = [mov({ id: 'a', fecha: '2026-11-03' }), mov({ id: 'b', fecha: '2026-11-01' })];
+    const cola = [
+      mov({ id: 'a', fecha: '2026-11-03' }),
+      mov({ id: 'c', fecha: '2026-11-02' }),
+      mov({ id: 'd', fecha: '2026-11-03' }),
+    ];
+    expect(fusionarCola(cargados, cola).map((m) => m.id)).toEqual(['d', 'a', 'c', 'b']);
+  });
+
+  it('reconoce el fallo de red y no otros errores', () => {
+    const red = new Error(mensajeError({ message: 'TypeError: Failed to fetch' }));
+    expect(esSinConexion(red)).toBe(true);
+    expect(esSinConexion(new Error('permission denied'))).toBe(false);
   });
 });
 

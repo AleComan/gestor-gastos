@@ -71,13 +71,17 @@ export async function cargarMovimientos(desde?: string, hasta?: string): Promise
   }
 }
 
-/** Devuelve el id del movimiento, que hace falta para poder deshacer lo recién apuntado. */
-export async function guardarMovimiento(datos: DatosMovimiento, id?: string): Promise<string> {
-  const { data, error } = id
-    ? await supabase.from('movimientos').update(datos).eq('id', id).select('id').single()
-    : await supabase.from('movimientos').insert(datos).select('id').single();
+/** Repetirlo es seguro: si la subida anterior llegó pero se perdió la respuesta, no se duplica. */
+export async function subirMovimiento(movimiento: Movimiento): Promise<void> {
+  const { error } = await supabase
+    .from('movimientos')
+    .upsert(movimiento, { onConflict: 'id', ignoreDuplicates: true });
   comprobar(error);
-  return data!.id;
+}
+
+export async function actualizarMovimiento(datos: DatosMovimiento, id: string): Promise<void> {
+  const { error } = await supabase.from('movimientos').update(datos).eq('id', id);
+  comprobar(error);
 }
 
 export async function borrarMovimiento(id: string): Promise<void> {

@@ -1,5 +1,5 @@
 import { type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { borrarMovimiento, guardarMovimiento } from '../lib/api';
+import { actualizarMovimiento, borrarMovimiento } from '../lib/api';
 import { diaAnterior, fechaCorta, hoy } from '../lib/fechas';
 import {
   centimosATexto,
@@ -11,6 +11,7 @@ import {
 import { categoriasFrecuentes } from '../lib/resumen';
 import {
   type Categoria,
+  type DatosMovimiento,
   type Movimiento,
   type Subcategoria,
   type Tipo,
@@ -47,8 +48,12 @@ interface Props {
   movimientos?: Movimiento[];
   /** Fecha de hoy, que cambia si la app sigue abierta de un día para otro. */
   dia?: string;
+  /** Lo apuntado que aún no se ha subido. */
+  pendientes?: Movimiento[];
   inicial?: Movimiento;
   onGuardado: () => void;
+  onApuntar?: (datos: DatosMovimiento) => Movimiento;
+  onDeshacer?: (id: string) => Promise<void>;
   onCancelar?: () => void;
   onEditar?: (m: Movimiento) => void;
 }
@@ -60,8 +65,11 @@ export function FormularioMovimiento({
   fallo = false,
   movimientos = [],
   dia,
+  pendientes = [],
   inicial,
   onGuardado,
+  onApuntar,
+  onDeshacer,
   onCancelar,
   onEditar,
 }: Props) {
@@ -197,7 +205,6 @@ export function FormularioMovimiento({
 
   async function guardar() {
     if (falta || enviando) return;
-    setEnviando(true);
     setError(null);
     const datos = {
       tipo,
@@ -209,20 +216,24 @@ export function FormularioMovimiento({
       tipo_gasto: tipo === 'gasto' ? tipoGasto : null,
       subcategoria_id: subcategoriaId || null,
     };
+    if (!inicial) {
+      const movimiento = onApuntar!(datos);
+      setApuntados((lista) => [...lista, movimiento]);
+      setUltimo(movimiento.id);
+      setAnuncio(`Apuntado: ${formatearEuros(importe)} en ${nombreCategoria}`);
+      setTotal('');
+      setMiParte('');
+      setDividido(false);
+      setCategoriaId('');
+      setSubcategoriaId('');
+      setDescripcion('');
+      setTipoGasto(null);
+      return;
+    }
+    setEnviando(true);
+    setError(null);
     try {
-      const id = await guardarMovimiento(datos, inicial?.id);
-      if (!inicial) {
-        setApuntados((lista) => [...lista, { ...datos, id, recurrente_id: null }]);
-        setUltimo(id);
-        setAnuncio(`Apuntado: ${formatearEuros(importe)} en ${nombreCategoria}`);
-        setTotal('');
-        setMiParte('');
-        setDividido(false);
-        setCategoriaId('');
-        setSubcategoriaId('');
-        setDescripcion('');
-        setTipoGasto(null);
-      }
+      await actualizarMovimiento(datos, inicial.id);
       onGuardado();
     } catch (err) {
       setError(`No se ha guardado: ${(err as Error).message}`);
@@ -234,10 +245,9 @@ export function FormularioMovimiento({
   async function deshacer(id: string) {
     setUltimo(null);
     try {
-      await borrarMovimiento(id);
+      await onDeshacer!(id);
       setApuntados((lista) => lista.filter((m) => m.id !== id));
       setAnuncio('Deshecho');
-      onGuardado();
     } catch (err) {
       setError(`No se ha podido deshacer: ${(err as Error).message}`);
     }
@@ -346,6 +356,7 @@ export function FormularioMovimiento({
               const detalle = [
                 titulo !== categoria?.nombre ? categoria?.nombre : null,
                 subcategorias.find((s) => s.id === m.subcategoria_id)?.nombre,
+                pendientes.some((p) => p.id === m.id) ? 'Sin subir' : null,
               ]
                 .filter(Boolean)
                 .join(' · ');

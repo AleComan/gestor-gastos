@@ -1,4 +1,4 @@
-import type { Session } from '@supabase/supabase-js';
+import { isAuthRetryableFetchError, type Session } from '@supabase/supabase-js';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Ajustes } from './componentes/Ajustes';
@@ -11,13 +11,17 @@ import { SelectorMes } from './componentes/SelectorMes';
 import {
   cargarCategorias,
   cargarMovimientos,
+  borrarMovimiento,
   cargarSubcategorias,
   generarRecurrentes,
+  subirMovimiento,
   supabase,
 } from './lib/api';
+import { crearId, fusionarCola, guardarCola, guardarDatos, leerCola, leerDatos } from './lib/cola';
+import { esSinConexion } from './lib/errores';
 import { hoy, mesDe, sumarMeses } from './lib/fechas';
 import { MESES_EVOLUCION, ordenarCategorias } from './lib/resumen';
-import type { Categoria, Movimiento, Subcategoria } from './lib/tipos';
+import type { Categoria, DatosMovimiento, Movimiento, Subcategoria } from './lib/tipos';
 
 type Pestana = 'apuntar' | 'historial' | 'resumen' | 'ajustes';
 
@@ -31,28 +35,37 @@ const PESTANAS: { id: Pestana; texto: string; icono: ReactNode }[] = [
 export default function App() {
   const [sesion, setSesion] = useState<Session | null>(null);
   const [listo, setListo] = useState(false);
+  // Con el token caducado y sin red no se puede renovar, pero la sesión sigue guardada: no es un login.
+  const [sinRenovar, setSinRenovar] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(({ data, error }) => {
       setSesion(data.session);
+      setSinRenovar(!data.session && isAuthRetryableFetchError(error));
       setListo(true);
     });
-    const { data } = supabase.auth.onAuthStateChange((_evento, nueva) => setSesion(nueva));
+    const { data } = supabase.auth.onAuthStateChange((evento, nueva) => {
+      setSesion(nueva);
+      if (evento === 'SIGNED_OUT' || nueva) setSinRenovar(false);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
   if (!listo) return null;
-  return sesion ? <Principal email={sesion.user.email ?? ''} /> : <Login />;
+  return sesion || sinRenovar ? <Principal email={sesion?.user.email ?? ''} /> : <Login />;
 }
 
 function Principal({ email }: { email: string }) {
   const [pestana, setPestana] = useState<Pestana>('apuntar');
   const [dia, setDia] = useState(hoy);
   const [mes, setMes] = useState(() => mesDe(hoy()));
-  const [categorias, setCategorias] = useState<Categoria[]>([]);
-  const [subcategorias, setSubcategorias] = useState<Subcategoria[]>([]);
-  const [movimientos, setMovimientos] = useState<Movimiento[]>([]);
-  const [recientes, setRecientes] = useState<Movimiento[]>([]);
+  // Se empieza con lo último guardado: sin conexión la app sirve igual y con ella abre al instante.
+  const [categorias, setCategorias] = useState<Categoria[]>(() => leerDatos().categorias);
+  const [subcategorias, setSubcategorias] = useState<Subcategoria[]>(() => leerDatos().subcategorias);
+  const [movimientos, setMovimientos] = useState<Movimiento[]>(() => leerDatos().recientes);
+  const [recientes, setRecientes] = useState<Movimiento[]>(() => leerDatos().recientes);
+  const [cola, setCola] = useState<Movimiento[]>(leerCola);
+  const [sinRed, setSinRed] = useState(false);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editando, setEditando] = useState<Movimiento | null>(null);
@@ -61,17 +74,60 @@ function Principal({ email }: { email: string }) {
 
   const refDia = useRef(dia);
   const refScroll = useRef(0);
+  const refSubiendo = useRef(false);
 
   const recargar = useCallback(() => setVersion((v) => v + 1), []);
+
+  /** Sube lo pendiente en orden. Lo que falla se queda en la cola: nunca se pierde un apunte. */
+  const subirCola = useCallback(async () => {
+    if (refSubiendo.current) return;
+    refSubiendo.current = true;
+    const probados = new Set<string>();
+    let subidos = 0;
+    for (;;) {
+      // Se relee en cada vuelta: mientras se sube se puede apuntar o deshacer.
+      const siguiente = leerCola().find((m) => !probados.has(m.id));
+      if (!siguiente) break;
+      probados.add(siguiente.id);
+      try {
+        await subirMovimiento(siguiente);
+        const restantes = leerCola().filter((m) => m.id !== siguiente.id);
+        guardarCola(restantes);
+        setCola(restantes);
+        subidos++;
+      } catch (e) {
+        if (esSinConexion(e as Error)) {
+          setSinRed(true);
+          break;
+        }
+        setError(`No se ha podido subir un movimiento: ${(e as Error).message}`);
+      }
+    }
+    refSubiendo.current = false;
+    if (subidos > 0) recargar();
+  }, [recargar]);
+
+  // Al volver la conexión se sube lo pendiente y se ponen al día los datos.
+  useEffect(() => {
+    function alConectar() {
+      subirCola();
+      recargar();
+    }
+    window.addEventListener('online', alConectar);
+    return () => window.removeEventListener('online', alConectar);
+  }, [recargar, subirCola]);
 
   // En el móvil la app puede seguir abierta de un día para otro: al volver a ella se pone al día.
   useEffect(() => {
     function alVolver() {
-      if (document.visibilityState === 'visible') setDia(hoy());
+      if (document.visibilityState !== 'visible') return;
+      setDia(hoy());
+      subirCola();
     }
+    subirCola();
     document.addEventListener('visibilitychange', alVolver);
     return () => document.removeEventListener('visibilitychange', alVolver);
-  }, []);
+  }, [subirCola]);
 
   // Si estabas viendo el mes en curso y empieza otro, pasa al nuevo.
   useEffect(() => {
@@ -86,7 +142,10 @@ function Principal({ email }: { email: string }) {
       .then((creados) => {
         if (creados > 0) recargar();
       })
-      .catch((e: Error) => setError(`No se pudieron generar los recurrentes: ${e.message}`));
+      .catch((e: Error) => {
+        // Sin conexión no es un error: se generarán al volver a abrir la app.
+        if (!esSinConexion(e)) setError(`No se pudieron generar los recurrentes: ${e.message}`);
+      });
   }, [dia, recargar]);
 
   // La tecla atrás del móvil cierra la edición en vez de salir de la app.
@@ -104,8 +163,10 @@ function Principal({ email }: { email: string }) {
   // Apuntar necesita lo último aunque en Historial o Resumen se esté viendo un mes antiguo.
   useEffect(() => {
     let vigente = true;
-    cargarMovimientos(`${sumarMeses(mesDe(dia), -2)}-01`)
+    // Los mismos meses que necesita Resumen: sin conexión, el mes en curso se ve completo.
+    cargarMovimientos(`${sumarMeses(mesDe(dia), 1 - MESES_EVOLUCION)}-01`)
       .then((movs) => {
+        guardarDatos({ recientes: movs });
         if (vigente) setRecientes(movs);
       })
       // Sin ellos se puede apuntar igual; el fallo de conexión ya lo cuenta la carga principal.
@@ -129,9 +190,19 @@ function Principal({ email }: { email: string }) {
         setSubcategorias(subs);
         setMovimientos(movs);
         setError(null);
+        setSinRed(false);
+        guardarDatos({ categorias: ordenarCategorias(cats), subcategorias: subs });
       })
       .catch((e: Error) => {
-        if (vigente) setError(`No se pudieron cargar los datos: ${e.message}`);
+        if (!vigente) return;
+        const guardados = leerDatos();
+        if (esSinConexion(e) && guardados.categorias.length > 0) {
+          setSinRed(true);
+          setError(null);
+          setMovimientos(guardados.recientes);
+        } else {
+          setError(`No se pudieron cargar los datos: ${e.message}`);
+        }
       })
       .finally(() => {
         if (vigente) setCargando(false);
@@ -141,7 +212,35 @@ function Principal({ email }: { email: string }) {
     };
   }, [mes, version]);
 
+  /** Queda guardado en el móvil antes de intentar subirlo, así que apuntar nunca espera a la red. */
+  function apuntar(datos: DatosMovimiento): Movimiento {
+    const movimiento = { ...datos, id: crearId(), recurrente_id: null };
+    const nueva = [...leerCola(), movimiento];
+    guardarCola(nueva);
+    setCola(nueva);
+    subirCola();
+    return movimiento;
+  }
+
+  async function deshacer(id: string) {
+    const pendiente = leerCola().some((m) => m.id === id);
+    const restantes = leerCola().filter((m) => m.id !== id);
+    guardarCola(restantes);
+    setCola(restantes);
+    try {
+      // Aunque estuviera en la cola, su subida puede haber llegado justo antes de deshacer.
+      await borrarMovimiento(id);
+    } catch (e) {
+      if (!pendiente || !esSinConexion(e as Error)) throw e;
+    }
+    recargar();
+  }
+
   function abrirEdicion(m: Movimiento) {
+    if (cola.some((p) => p.id === m.id)) {
+      setError('Aún no se ha subido: podrás editarlo cuando vuelva la conexión.');
+      return;
+    }
     refScroll.current = window.scrollY;
     window.history.pushState({ editando: true }, '');
     setEditando(m);
@@ -186,7 +285,7 @@ function Principal({ email }: { email: string }) {
             key={editando.id}
             categorias={categorias}
             subcategorias={subcategorias}
-            movimientos={recientes}
+            movimientos={fusionarCola(recientes, cola)}
             dia={dia}
             inicial={editando}
             onGuardado={terminarEdicion}
@@ -200,9 +299,12 @@ function Principal({ email }: { email: string }) {
             subcategorias={subcategorias}
             cargando={cargando}
             fallo={error !== null}
-            movimientos={recientes}
+            movimientos={fusionarCola(recientes, cola)}
+            pendientes={cola}
             dia={dia}
             onGuardado={recargar}
+            onApuntar={apuntar}
+            onDeshacer={deshacer}
             onEditar={abrirEdicion}
           />
         </div>
@@ -212,10 +314,16 @@ function Principal({ email }: { email: string }) {
             {(pestana === 'historial' || pestana === 'resumen') && (
               <SelectorMes mes={mes} onCambio={setMes} />
             )}
+            {sinRed && (pestana === 'historial' || pestana === 'resumen') && (
+              <p className="sin-red" role="status">
+                Sin conexión: ves lo último guardado.
+              </p>
+            )}
             <div className={cargando ? 'recargando' : undefined}>
               {pestana === 'historial' && (
                 <Historial
-                  movimientos={movimientos}
+                  movimientos={fusionarCola(movimientos, cola)}
+                  pendientes={cola}
                   categorias={categorias}
                   subcategorias={subcategorias}
                   mes={mes}
@@ -229,7 +337,7 @@ function Principal({ email }: { email: string }) {
               )}
               {pestana === 'resumen' && (
                 <Resumen
-                  movimientos={movimientos}
+                  movimientos={fusionarCola(movimientos, cola)}
                   categorias={categorias}
                   mes={mes}
                   cargando={cargando}

@@ -19,6 +19,7 @@ React 19, TypeScript y Vite. Supabase (Postgres, login y RLS), sin backend propi
 - `importe_centimos` es la parte del usuario y es lo único que cuenta en las estadísticas. `pagado_centimos` solo se rellena si pagó de más.
 - Las fechas van en hora local: usa `src/lib/fechas.ts`, no `toISOString()`.
 - El acceso a datos va en `src/lib/api.ts`. La API corta en 1000 filas, así que las lecturas de movimientos se paginan.
+- Apuntar nunca espera a la red: lo nuevo entra en la cola de `src/lib/cola.ts` con un id creado en el cliente y se sube después.
 - La lógica va en funciones puras en `src/lib/`, con tests en `logica.test.ts`.
 - Los gráficos son HTML y CSS propios, sin librerías.
 - Los colores salen de las variables de `src/estilos.css`, con tema claro y oscuro.

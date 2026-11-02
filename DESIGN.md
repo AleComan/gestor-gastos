@@ -210,6 +210,8 @@ Ocupa justo la pantalla, sin desplazar la página: tipo y fecha arriba, la pági
 
 **El gesto propio de la app:** al guardar no sale un aviso, sino que el renglón se escribe de izquierda a derecha en 0,5 s en la página del día, con Deshacer al lado durante 8 s.
 
+**Sin conexión:** apuntar funciona igual. Lo que falta por subir lleva "Sin subir" en su fila y se sube solo al volver la conexión; Historial y Resumen avisan en una línea discreta de que muestran lo último guardado.
+
 ### Historial
 Una lista continua agrupada por días, con cada día en una cabecera fina ("Mié 28") y su total solo si tiene varios movimientos. Arriba, el buscador con el filtro por categoría y los totales de lo que se está viendo. Con filtros activos, una lista vacía ofrece quitarlos.
 

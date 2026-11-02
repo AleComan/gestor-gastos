@@ -802,6 +802,12 @@ body:has(.pagina-login) {
   padding: 0;
 }
 
+.sin-red {
+  padding-top: 8px;
+  font-size: var(--t-micro);
+  color: var(--lapiz);
+}
+
 /* Historial */
 .buscador {
   display: flex;

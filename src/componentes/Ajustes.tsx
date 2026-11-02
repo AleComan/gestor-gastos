@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { cargarMovimientos, supabase } from '../lib/api';
+import { olvidarDatos } from '../lib/cola';
 import { generarCsv } from '../lib/csv';
 import { hoy } from '../lib/fechas';
 import type { Categoria, Subcategoria } from '../lib/tipos';
@@ -110,7 +111,13 @@ export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
           </button>
         </li>
         <li>
-          <button className="ajuste" onClick={() => supabase.auth.signOut()}>
+          <button
+            className="ajuste"
+            onClick={() => {
+              olvidarDatos();
+              supabase.auth.signOut();
+            }}
+          >
             <span className="ajuste-texto">
               Cerrar sesión
               <small>{email}</small>
