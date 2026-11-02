@@ -6,9 +6,11 @@ import {
   crearCategoria,
   crearSubcategoria,
 } from '../lib/api';
+import { CLAVES_ICONO, type ClaveIcono, claveIcono, ICONOS } from '../lib/iconos';
 import type { Categoria, Subcategoria, Tipo, TipoGasto } from '../lib/tipos';
 import { BotonBorrar } from './BotonBorrar';
 import { Hoja } from './Hoja';
+import { IconoCategoria, IconoMas, IconoPapelera } from './Iconos';
 import { SelectorTipoGasto } from './SelectorTipoGasto';
 
 interface Props {
@@ -38,10 +40,8 @@ export function Categorias({ categorias, subcategorias, onCambio }: Props) {
                   aria-label={`Editar ${c.nombre}`}
                   onClick={() => setAbierta({ tipo: t, inicial: c })}
                 >
-                  <span className="categoria-icono" aria-hidden="true">
-                    {c.icono}
-                  </span>
-                  {c.nombre}
+                  <IconoCategoria valor={c.icono} />
+                  <span className="categoria-nombre">{c.nombre}</span>
                 </button>
               ))}
             <button
@@ -49,10 +49,8 @@ export function Categorias({ categorias, subcategorias, onCambio }: Props) {
               aria-label={`Nueva categoría de ${t === 'gasto' ? 'gastos' : 'ingresos'}`}
               onClick={() => setAbierta({ tipo: t })}
             >
-              <span className="categoria-icono" aria-hidden="true">
-                +
-              </span>
-              Nueva
+              <IconoMas />
+              <span className="categoria-nombre">Nueva</span>
             </button>
           </div>
         </div>
@@ -88,7 +86,7 @@ function FormularioCategoria({
   onGuardado: () => void;
 }) {
   const [nombre, setNombre] = useState(inicial?.nombre ?? '');
-  const [icono, setIcono] = useState(inicial?.icono ?? '');
+  const [icono, setIcono] = useState<ClaveIcono>(claveIcono(inicial?.icono ?? ''));
   const [tipoGasto, setTipoGasto] = useState<TipoGasto | null>(inicial?.tipo_gasto_defecto ?? null);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -97,14 +95,13 @@ function FormularioCategoria({
     e.preventDefault();
     const limpio = nombre.trim();
     if (!limpio) return setError('Escribe un nombre.');
-    const emoji = icono.trim() || '🏷️';
     const defecto = tipo === 'gasto' ? tipoGasto : null;
 
     setEnviando(true);
     setError(null);
     try {
-      if (inicial) await actualizarCategoria(inicial.id, limpio, emoji, defecto);
-      else await crearCategoria(limpio, tipo, emoji, defecto);
+      if (inicial) await actualizarCategoria(inicial.id, limpio, icono, defecto);
+      else await crearCategoria(limpio, tipo, icono, defecto);
       onGuardado();
     } catch (err) {
       setError((err as Error).message);
@@ -129,15 +126,25 @@ function FormularioCategoria({
   return (
     <Hoja titulo={inicial ? 'Editar categoría' : `Nueva categoría ${delTipo}`} onCerrar={onCerrar}>
       <form className="formulario" onSubmit={guardar}>
-        <div className="fila-campos">
-          <label className="campo campo-icono">
-            Emoji
-            <input value={icono} maxLength={8} placeholder="🏷️" onChange={(e) => setIcono(e.target.value)} />
-          </label>
-          <label className="campo">
-            Nombre
-            <input required maxLength={40} value={nombre} onChange={(e) => setNombre(e.target.value)} />
-          </label>
+        <label className="campo">
+          Nombre
+          <input required maxLength={40} value={nombre} onChange={(e) => setNombre(e.target.value)} />
+        </label>
+        <div className="campo">
+          Icono
+          <div className="selector-icono" role="group" aria-label="Icono">
+            {CLAVES_ICONO.map((clave) => (
+              <button
+                key={clave}
+                type="button"
+                aria-label={ICONOS[clave].nombre}
+                aria-pressed={icono === clave}
+                onClick={() => setIcono(clave)}
+              >
+                <IconoCategoria valor={clave} />
+              </button>
+            ))}
+          </div>
         </div>
         {tipo === 'gasto' && (
           <SelectorTipoGasto
@@ -166,7 +173,7 @@ function FormularioCategoria({
           <BotonBorrar
             className="boton boton-peligro"
             disabled={enviando}
-            titulo={`¿Borrar la categoría "${inicial.nombre}"?`}
+            titulo={`¿Borrar la categoría «${inicial.nombre}»?`}
             detalle="Solo se puede borrar si no tiene movimientos ni recurrentes."
             onConfirmar={quitar}
           />
@@ -216,12 +223,15 @@ function Subcategorias({ categoriaId, lista, onCambio }: PropsSubcategorias) {
           <li key={s.id} className="fila-subcategoria">
             <span>{s.nombre}</span>
             <BotonBorrar
-              className="boton boton-peligro"
+              className="boton-icono boton-peligro"
+              ariaLabel={`Borrar ${s.nombre}`}
               disabled={ocupado}
-              titulo={`¿Borrar la subcategoría "${s.nombre}"?`}
+              titulo={`¿Borrar la subcategoría «${s.nombre}»?`}
               detalle="Los movimientos se quedan en la categoría, sin subcategoría."
               onConfirmar={() => ejecutar(() => borrarSubcategoria(s.id))}
-            />
+            >
+              <IconoPapelera />
+            </BotonBorrar>
           </li>
         ))}
       </ul>

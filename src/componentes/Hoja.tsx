@@ -1,4 +1,5 @@
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
+import { IconoCerrar } from './Iconos';
 
 interface Props {
   titulo: string;
@@ -8,9 +9,13 @@ interface Props {
   children: ReactNode;
 }
 
-/** Ventana sobre la pantalla. Se cierra con la tecla atrás, con Escape o al tocar fuera. */
+/**
+ * Ventana sobre la pantalla. Se cierra con su botón, con la tecla atrás o con Escape.
+ * Tocar fuera solo cierra las confirmaciones: en un formulario haría perder lo escrito.
+ */
 export function Hoja({ titulo, clase = 'hoja', onCerrar, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
+  const esConfirmacion = clase === 'confirmacion';
 
   useLayoutEffect(() => {
     const dialogo = ref.current!;
@@ -33,11 +38,18 @@ export function Hoja({ titulo, clase = 'hoja', onCerrar, children }: Props) {
       }}
       // El contenido va en un div, así que un clic sobre el propio dialog es un clic en el fondo.
       onClick={(e) => {
-        if (e.target === e.currentTarget) e.currentTarget.close();
+        if (esConfirmacion && e.target === e.currentTarget) e.currentTarget.close();
       }}
     >
       <div className="hoja-contenido">
-        <h2>{titulo}</h2>
+        <div className="hoja-cabecera">
+          <h2>{titulo}</h2>
+          {!esConfirmacion && (
+            <button type="button" className="boton-icono" aria-label="Cerrar" onClick={onCerrar}>
+              <IconoCerrar />
+            </button>
+          )}
+        </div>
         {children}
       </div>
     </dialog>

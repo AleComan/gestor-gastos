@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-02T01:00:00Z",
+  "generatedAt": "2026-11-02T02:00:00Z",
   "title": "Design System: Gestor de gastos",
   "extensions": {
     "colorMeta": {
@@ -8,51 +8,143 @@
         "role": "primary",
         "displayName": "Tapa verde botella",
         "canonical": "#1f4a3c",
-        "tonalRamp": ["#0c1311", "#123027", "#1f4a3c", "#34675a", "#558679", "#7fa79b", "#b0cac1", "#e0ebe7"]
+        "tonalRamp": [
+          "#0c1311",
+          "#123027",
+          "#1f4a3c",
+          "#34675a",
+          "#558679",
+          "#7fa79b",
+          "#b0cac1",
+          "#e0ebe7"
+        ]
       },
       "accion": {
         "role": "primary",
         "displayName": "Acción",
         "canonical": "#1f4a3c",
-        "tonalRamp": ["#0c1311", "#123027", "#1f4a3c", "#34675a", "#558679", "#7fa79b", "#b0cac1", "#e0ebe7"]
+        "tonalRamp": [
+          "#0c1311",
+          "#123027",
+          "#1f4a3c",
+          "#34675a",
+          "#558679",
+          "#7fa79b",
+          "#b0cac1",
+          "#e0ebe7"
+        ]
       },
       "gasto": {
         "role": "secondary",
         "displayName": "Bolígrafo rojo",
         "canonical": "#b3261e",
-        "tonalRamp": ["#3d0d0a", "#6e1712", "#b3261e", "#d04a40", "#e6705f", "#ff8f7e", "#ffc0b5", "#ffe9e5"]
+        "tonalRamp": [
+          "#3d0d0a",
+          "#6e1712",
+          "#b3261e",
+          "#d04a40",
+          "#e6705f",
+          "#ff8f7e",
+          "#ffc0b5",
+          "#ffe9e5"
+        ]
       },
       "ingreso": {
         "role": "secondary",
         "displayName": "Bolígrafo azul",
         "canonical": "#1f4fa8",
-        "tonalRamp": ["#0b1d3f", "#14336f", "#1f4fa8", "#3f70c8", "#6793e0", "#93bbff", "#c2d8ff", "#ebf2ff"]
+        "tonalRamp": [
+          "#0b1d3f",
+          "#14336f",
+          "#1f4fa8",
+          "#3f70c8",
+          "#6793e0",
+          "#93bbff",
+          "#c2d8ff",
+          "#ebf2ff"
+        ]
       },
       "aviso": {
         "role": "tertiary",
         "displayName": "Mostaza de aviso",
         "canonical": "#7c5200",
-        "tonalRamp": ["#2e1f00", "#553900", "#7c5200", "#a06f12", "#c49237", "#e5b65e", "#f2d79e", "#fbf2dd"]
+        "tonalRamp": [
+          "#2e1f00",
+          "#553900",
+          "#7c5200",
+          "#a06f12",
+          "#c49237",
+          "#e5b65e",
+          "#f2d79e",
+          "#fbf2dd"
+        ]
       },
-      "papel": { "role": "neutral", "displayName": "Papel", "canonical": "#f4f1e8" },
-      "hoja": { "role": "neutral", "displayName": "Hoja", "canonical": "#fbf9f2" },
-      "tinta": { "role": "neutral", "displayName": "Tinta", "canonical": "#1a2320" },
-      "lapiz": { "role": "neutral", "displayName": "Lápiz", "canonical": "#565f59" },
-      "renglon": { "role": "neutral", "displayName": "Renglón", "canonical": "#d8d4c6" },
-      "pista": { "role": "neutral", "displayName": "Pista", "canonical": "#e4e0d3" },
-      "pizarra": { "role": "neutral", "displayName": "Pizarra", "canonical": "#141c19" },
-      "tiza": { "role": "neutral", "displayName": "Tiza", "canonical": "#edebe0" }
+      "papel": {
+        "role": "neutral",
+        "displayName": "Papel",
+        "canonical": "#f4f1e8"
+      },
+      "hoja": {
+        "role": "neutral",
+        "displayName": "Hoja",
+        "canonical": "#fbf9f2"
+      },
+      "tinta": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#1a2320"
+      },
+      "lapiz": {
+        "role": "neutral",
+        "displayName": "Lápiz",
+        "canonical": "#565f59"
+      },
+      "renglon": {
+        "role": "neutral",
+        "displayName": "Renglón",
+        "canonical": "#d8d4c6"
+      },
+      "pista": {
+        "role": "neutral",
+        "displayName": "Pista",
+        "canonical": "#e4e0d3"
+      },
+      "pizarra": {
+        "role": "neutral",
+        "displayName": "Pizarra",
+        "canonical": "#141c19"
+      },
+      "tiza": {
+        "role": "neutral",
+        "displayName": "Tiza",
+        "canonical": "#edebe0"
+      }
     },
     "typographyMeta": {
-      "cifra": { "displayName": "Cifra", "purpose": "Solo el importe que se está escribiendo." },
+      "cifra": {
+        "displayName": "Cifra",
+        "purpose": "Solo el importe que se está escribiendo."
+      },
       "grande": {
         "displayName": "Grande",
         "purpose": "La cifra principal de una pantalla y el título del login."
       },
-      "titulo": { "displayName": "Título", "purpose": "Título de pantalla, de hoja y cifras destacadas." },
-      "cuerpo": { "displayName": "Cuerpo", "purpose": "Campos, botones y encabezados de sección." },
-      "fila": { "displayName": "Fila", "purpose": "Filas de lista, etiquetas y ayudas." },
-      "micro": { "displayName": "Micro", "purpose": "Pestañas, detalles de una fila y ejes de gráficos." }
+      "titulo": {
+        "displayName": "Título",
+        "purpose": "Título de pantalla, de hoja y cifras destacadas."
+      },
+      "cuerpo": {
+        "displayName": "Cuerpo",
+        "purpose": "Campos, botones y encabezados de sección."
+      },
+      "fila": {
+        "displayName": "Fila",
+        "purpose": "Filas de lista, etiquetas y ayudas."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Pestañas, detalles de una fila y ejes de gráficos."
+      }
     },
     "shadows": [
       {
@@ -67,14 +159,23 @@
         "value": "cubic-bezier(0.22, 1, 0.36, 1)",
         "purpose": "Curva de todo lo que se desplaza."
       },
-      { "name": "rapido", "value": "0.15s", "purpose": "Cambios de color y lo que aparece." },
+      {
+        "name": "rapido",
+        "value": "0.15s",
+        "purpose": "Cambios de color y lo que aparece."
+      },
       {
         "name": "normal",
         "value": "0.3s",
         "purpose": "Lo que se desplaza: hojas, pestaña activa y segmentados."
       }
     ],
-    "breakpoints": [{ "name": "dialogo", "value": "600px" }]
+    "breakpoints": [
+      {
+        "name": "dialogo",
+        "value": "600px"
+      }
+    ]
   },
   "components": [
     {
@@ -97,9 +198,9 @@
       "name": "Campo",
       "kind": "input",
       "refersTo": "campo",
-      "description": "Campo de texto con su línea de renglón.",
+      "description": "Un renglón sobre el que se escribe.",
       "html": "<input class=\"ds-campo\" placeholder=\"Nota\">",
-      "css": ".ds-campo { min-height: 48px; padding: 8px 14px; background: var(--hoja, #fbf9f2); color: var(--tinta, #1a2320); border: 1.5px solid var(--renglon, #d8d4c6); border-radius: 6px; font-size: 1rem; } .ds-campo:focus { outline: 0; border-color: var(--accion, #1f4a3c); box-shadow: 0 0 0 4px var(--accion-suave, rgba(31, 74, 60, 0.14)); }"
+      "css": ".ds-campo { min-height: 48px; padding: 8px 0; background: none; color: var(--tinta, #1a2320); border: 0; border-bottom: 1.5px solid var(--tinta, #1a2320); border-radius: 0; font-size: 1rem; } .ds-campo:focus { outline: 0; border-bottom-color: var(--accion, #1f4a3c); box-shadow: 0 1.5px 0 var(--accion, #1f4a3c); }"
     },
     {
       "name": "Pestañas",
@@ -108,6 +209,13 @@
       "description": "Navegación sobre la tapa, con la pestaña activa unida al papel.",
       "html": "<nav class=\"ds-pestanas\"><a class=\"ds-pestana ds-activa\" href=\"#\">Apuntar</a><a class=\"ds-pestana\" href=\"#\">Historial</a><a class=\"ds-pestana\" href=\"#\">Resumen</a><a class=\"ds-pestana\" href=\"#\">Ajustes</a></nav>",
       "css": ".ds-pestanas { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 8px 8px; background: var(--tapa, #1f4a3c); } .ds-pestana { min-height: 56px; display: grid; place-items: center; font-size: 0.75rem; font-weight: 500; text-decoration: none; color: var(--apagado, #c4d3cb); border-radius: 0 0 6px 6px; } .ds-activa { background: var(--papel, #f4f1e8); color: var(--tinta, #1a2320); font-weight: 700; } .ds-pestana:focus-visible { outline: 2px solid var(--sobre-tapa, #f4f1e8); outline-offset: -4px; }"
+    },
+    {
+      "name": "Fila de movimiento",
+      "kind": "custom",
+      "description": "Icono, título, detalle e importe en una línea separada por un renglón.",
+      "html": "<button class=\"ds-fila\"><span class=\"ds-fila-texto\">Supermercado <small>Mercadona</small></span><span class=\"ds-fila-importe\">−18,93 €</span></button>",
+      "css": ".ds-fila { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 0; background: none; border: 0; border-bottom: 1px solid var(--renglon, #d8d4c6); color: var(--tinta, #1a2320); text-align: left; } .ds-fila-texto { flex: 1; font-size: 0.875rem; } .ds-fila-texto small { font-size: 0.75rem; color: var(--lapiz, #565f59); } .ds-fila-importe { font-size: 0.875rem; font-weight: 600; } .ds-fila:active { opacity: 0.62; } .ds-fila:focus-visible { outline: 2px solid var(--foco, #1f4a3c); outline-offset: 2px; }"
     }
   ],
   "narrative": {

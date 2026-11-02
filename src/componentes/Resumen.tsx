@@ -15,6 +15,8 @@ import {
   totalesMes,
 } from '../lib/resumen';
 import type { Categoria, Movimiento } from '../lib/tipos';
+import { Esqueleto, Vacio } from './Estados';
+import { IconoCategoria } from './Iconos';
 
 interface Props {
   movimientos: Movimiento[];
@@ -59,8 +61,10 @@ export function Resumen({ movimientos, categorias, mes, cargando }: Props) {
         <h2>Gastos por categoría</h2>
         {porCategoria.length > 0 ? (
           <BarrasCategoria filas={porCategoria} total={totales.gastos} />
+        ) : cargando ? (
+          <Esqueleto filas={3} />
         ) : (
-          <p className="vacio">{cargando ? 'Cargando…' : 'Sin gastos este mes.'}</p>
+          <Vacio>Sin gastos este mes.</Vacio>
         )}
       </section>
 
@@ -81,8 +85,9 @@ function BarrasCategoria({ filas, total }: { filas: GastoCategoria[]; total: num
       {filas.map(({ categoria, total: valor }) => (
         <li key={categoria.id} className="barra-fila">
           <div className="barra-cabecera">
-            <span>
-              <span aria-hidden="true">{categoria.icono}</span> {categoria.nombre}
+            <span className="barra-nombre">
+              <IconoCategoria valor={categoria.icono} />
+              {categoria.nombre}
             </span>
             <span className="barra-valor">
               {formatearEuros(valor)}{' '}
@@ -115,7 +120,7 @@ function GraficoEvolucion({ puntos }: { puntos: PuntoEvolucion[] }) {
   useEffect(() => setActivo(ultimo), [puntos[ultimo].mes, ultimo]);
 
   const techo = techoEje(Math.max(...puntos.flatMap((p) => [p.ingresos, p.gastos])));
-  if (techo === 0) return <p className="vacio">Aún no hay datos en estos meses.</p>;
+  if (techo === 0) return <Vacio>Aún no hay datos en estos meses.</Vacio>;
 
   const seleccionado = puntos[activo];
   return (

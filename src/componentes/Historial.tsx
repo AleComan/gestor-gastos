@@ -1,6 +1,8 @@
 import { mesDe, nombreDia } from '../lib/fechas';
 import { formatearEuros } from '../lib/importes';
 import type { Categoria, Movimiento, Subcategoria } from '../lib/tipos';
+import { Esqueleto, Vacio } from './Estados';
+import { FilaMovimiento } from './FilaMovimiento';
 
 interface Props {
   movimientos: Movimiento[];
@@ -8,10 +10,22 @@ interface Props {
   subcategorias: Subcategoria[];
   mes: string;
   cargando: boolean;
+  /** Si no se pudo cargar no se dice que el mes está vacío: el aviso de error ya lo cuenta. */
+  fallo: boolean;
   onEditar: (m: Movimiento) => void;
+  onApuntar: () => void;
 }
 
-export function Historial({ movimientos, categorias, subcategorias, mes, cargando, onEditar }: Props) {
+export function Historial({
+  movimientos,
+  categorias,
+  subcategorias,
+  mes,
+  cargando,
+  fallo,
+  onEditar,
+  onApuntar,
+}: Props) {
   const porId = new Map(categorias.map((c) => [c.id, c]));
   const nombresSub = new Map(subcategorias.map((s) => [s.id, s.nombre]));
   const dias = new Map<string, Movimiento[]>();
@@ -21,7 +35,13 @@ export function Historial({ movimientos, categorias, subcategorias, mes, cargand
   }
 
   if (dias.size === 0) {
-    return <p className="vacio">{cargando ? 'Cargando…' : 'No hay movimientos este mes.'}</p>;
+    if (cargando) return <Esqueleto />;
+    if (fallo) return null;
+    return (
+      <Vacio accion="Apuntar un gasto" onAccion={onApuntar}>
+        Esta página está en blanco.
+      </Vacio>
+    );
   }
 
   return (
@@ -29,7 +49,7 @@ export function Historial({ movimientos, categorias, subcategorias, mes, cargand
       {[...dias].map(([dia, lista]) => (
         <section key={dia}>
           <h2 className="historial-dia">{nombreDia(dia)}</h2>
-          <ul className="tarjeta lista lista-filas">
+          <ul className="lista lista-filas">
             {lista.map((m) => {
               const categoria = porId.get(m.categoria_id);
               const titulo = m.descripcion || categoria?.nombre;
@@ -43,19 +63,14 @@ export function Historial({ movimientos, categorias, subcategorias, mes, cargand
                 .join(' · ');
               return (
                 <li key={m.id}>
-                  <button className="movimiento" onClick={() => onEditar(m)}>
-                    <span className="icono-ficha" aria-hidden="true">
-                      {categoria?.icono}
-                    </span>
-                    <span className="movimiento-texto">
-                      <span className="movimiento-titulo">{titulo}</span>
-                      <span className="movimiento-detalle">{detalle}</span>
-                    </span>
-                    <span className="movimiento-importe" data-tipo={m.tipo}>
-                      {m.tipo === 'gasto' ? '−' : '+'}
-                      {formatearEuros(m.importe_centimos)}
-                    </span>
-                  </button>
+                  <FilaMovimiento
+                    icono={categoria?.icono}
+                    titulo={titulo}
+                    detalle={detalle}
+                    tipo={m.tipo}
+                    centimos={m.importe_centimos}
+                    onClick={() => onEditar(m)}
+                  />
                 </li>
               );
             })}

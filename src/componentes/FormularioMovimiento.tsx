@@ -13,6 +13,7 @@ import {
   tipoGastoAlElegir,
 } from '../lib/tipos';
 import { BotonBorrar } from './BotonBorrar';
+import { IconoCategoria } from './Iconos';
 import { SelectorTipoGasto } from './SelectorTipoGasto';
 
 const DURACION_AVISO_MS = 3000;
@@ -262,7 +263,7 @@ export function FormularioMovimiento({
               aria-pressed={categoriaId === c.id}
               onClick={() => elegirCategoria(c.id)}
             >
-              <span aria-hidden="true">{c.icono}</span>
+              <IconoCategoria valor={c.icono} />
               {c.nombre}
             </button>
           ))}
@@ -287,7 +288,7 @@ export function FormularioMovimiento({
           </option>
           {delTipo.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.icono} {c.nombre}
+              {c.nombre}
             </option>
           ))}
         </select>
@@ -297,7 +298,6 @@ export function FormularioMovimiento({
         <label className="campo">
           Subcategoría (opcional)
           <select
-            className="selector-dependiente"
             disabled={subsDeCategoria.length === 0}
             value={subcategoriaId}
             onChange={(e) => setSubcategoriaId(e.target.value)}

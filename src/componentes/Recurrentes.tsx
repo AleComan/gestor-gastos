@@ -8,10 +8,12 @@ import {
   pausarRecurrente,
 } from '../lib/api';
 import { fechaCorta, hoy } from '../lib/fechas';
-import { centimosATexto, formatearEuros, parsearImporte } from '../lib/importes';
+import { centimosATexto, parsearImporte } from '../lib/importes';
 import { diaTrasEditar } from '../lib/recurrentes';
 import type { Categoria, Recurrente, Tipo, TipoGasto } from '../lib/tipos';
 import { BotonBorrar } from './BotonBorrar';
+import { Esqueleto, Vacio } from './Estados';
+import { FilaMovimiento } from './FilaMovimiento';
 import { Hoja } from './Hoja';
 import { SelectorTipoGasto } from './SelectorTipoGasto';
 
@@ -59,30 +61,24 @@ export function Recurrentes({ categorias, onCambio }: Props) {
           const titulo = r.descripcion || categoria?.nombre;
           return (
             <li key={r.id} data-pausa={!r.activa}>
-              <button className="movimiento" onClick={() => setAbierta(r)}>
-                <span className="icono-ficha" aria-hidden="true">
-                  {categoria?.icono}
-                </span>
-                <span className="movimiento-texto">
-                  <span className="movimiento-titulo">{titulo}</span>
-                  <span className="movimiento-detalle">
-                    {r.activa
-                      ? `Día ${r.dia_del_mes} · próximo ${fechaCorta(r.proxima)}`
-                      : `En pausa · día ${r.dia_del_mes}`}
-                  </span>
-                </span>
-                <span className="movimiento-importe" data-tipo={r.tipo}>
-                  {r.tipo === 'gasto' ? '−' : '+'}
-                  {formatearEuros(r.importe_centimos)}
-                </span>
-              </button>
+              <FilaMovimiento
+                icono={categoria?.icono}
+                titulo={titulo}
+                detalle={
+                  r.activa
+                    ? `Día ${r.dia_del_mes} · próximo ${fechaCorta(r.proxima)}`
+                    : `En pausa · día ${r.dia_del_mes}`
+                }
+                tipo={r.tipo}
+                centimos={r.importe_centimos}
+                onClick={() => setAbierta(r)}
+              />
             </li>
           );
         })}
       </ul>
-      {reglas.length === 0 && (
-        <p className="vacio">{cargando ? 'Cargando…' : 'Aún no tienes recurrentes.'}</p>
-      )}
+      {reglas.length === 0 &&
+        (cargando ? <Esqueleto filas={2} /> : <Vacio>Aún no tienes recurrentes.</Vacio>)}
 
       <button className="boton boton-anadir" onClick={() => setAbierta('nueva')}>
         + Nuevo recurrente
@@ -199,7 +195,7 @@ function FormularioRecurrente({ categorias, inicial, onCerrar, onGuardado }: Pro
             </option>
             {delTipo.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.icono} {c.nombre}
+                {c.nombre}
               </option>
             ))}
           </select>
@@ -252,7 +248,7 @@ function FormularioRecurrente({ categorias, inicial, onCerrar, onGuardado }: Pro
             <BotonBorrar
               className="boton boton-peligro"
               disabled={enviando}
-              titulo={`¿Borrar "${inicial.descripcion || 'este recurrente'}"?`}
+              titulo={`¿Borrar «${inicial.descripcion || 'este recurrente'}»?`}
               detalle="Los movimientos ya creados se quedan."
               onConfirmar={() => ejecutar(() => borrarRecurrente(inicial.id))}
             />

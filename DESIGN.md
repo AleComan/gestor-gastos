@@ -65,7 +65,7 @@ rounded:
   barra: "2px"
   control: "6px"
   hoja: "12px"
-  circulo: "50%"
+  muestra: "50%"
 spacing:
   xs: "6px"
   sm: "12px"
@@ -85,11 +85,9 @@ components:
     height: "48px"
     padding: "8px 18px"
   campo:
-    backgroundColor: "{colors.hoja}"
     textColor: "{colors.tinta}"
-    rounded: "{rounded.control}"
     height: "48px"
-    padding: "8px 14px"
+    padding: "8px 0"
   pestanas:
     backgroundColor: "{colors.tapa}"
     textColor: "{colors.apagado}"
@@ -110,7 +108,7 @@ La app es una libreta que se saca del bolsillo y se usa de pie, con una mano: ap
 
 El color trabaja. El papel es el fondo, la tapa verde es la carcasa de la app y los dos bolígrafos dicen si el dinero sale o entra. En oscuro la libreta se vuelve pizarra y tiza, con los mismos papeles para cada color.
 
-Este documento describe el sistema de la fase 1 del rediseño: tokens, tipografía, movimiento y pestañas ya están aplicados en toda la app. Las tarjetas, chips y selectores que aún quedan en pantalla son de transición y no forman parte del sistema; desaparecen en las fases 2 a 6.
+Este documento describe el sistema tras la fase 2 del rediseño: tokens, tipografía, movimiento y componentes ya están aplicados en toda la app. Los chips y selectores de Apuntar y el bloque de balance son de transición y no forman parte del sistema; desaparecen en las fases 3 y 5.
 
 **Key Characteristics:**
 - Papel y tapa verde en claro, pizarra y tiza en oscuro.
@@ -181,7 +179,7 @@ Plano por defecto: la profundidad sale del cambio de color entre papel, hoja y t
 
 ## Shapes
 
-Esquinas casi rectas, como el canto de una libreta: 2 px en barras de gráficos, 6 px en controles y 12 px en hojas inferiores y contenedores. Solo los botones de icono son círculos. Las líneas son finas; las de 1,5 px en tinta abren una sección y las de 1 px en renglón separan filas.
+Esquinas casi rectas, como el canto de una libreta: 2 px en barras de gráficos, 6 px en controles y 12 px en hojas inferiores y diálogos. El círculo queda para las muestras de color de los gráficos. Las líneas son finas; las de 1,5 px en tinta abren una sección y las de 1 px en renglón separan filas. Las secciones no llevan caja.
 
 ## Components
 
@@ -191,19 +189,38 @@ Precisos y sobrios: el carácter viene de la letra y del color, no de los efecto
 - **Shape:** esquina de 6 px y al menos 44 px de alto.
 - **Primary:** fondo de acción y texto sobre acción, en 58 px de alto.
 - **Secondary:** fondo de hoja con línea de renglón.
+- **Junto a otro botón:** ambos miden 48 px; manda el color, no el tamaño.
+- **Destructivo:** texto rojo mientras solo abre la confirmación; relleno de rojo en el botón que borra de verdad.
+- **Icono:** 48 px, sin caja ni fondo.
 - **Hover / Focus / Active:** con ratón, el borde pasa a tinta; al tocar, baja a 0,62 de opacidad; el foco es un contorno de 2 px.
 
 ### Inputs / Fields
-- **Style:** 48 px de alto, fondo de hoja, línea de renglón de 1,5 px y esquina de 6 px.
-- **Focus:** borde de acción y halo suave de 4 px.
-- **Error / Disabled:** el selector inválido lleva borde de peligro; el deshabilitado, fondo de pista.
+- **Style:** un renglón para escribir encima: 48 px de alto, sin caja y con una línea de tinta de 1,5 px debajo.
+- **Focus:** la línea pasa al color de acción y dobla su grosor.
+- **Error / Disabled:** la línea del campo inválido es roja; la del deshabilitado, de renglón, con texto en lápiz.
 - **Importe:** cifra en el color de su bolígrafo sobre el papel, con una línea de tinta debajo.
+- **Login:** los campos conservan una caja de tiza, porque van sobre la tapa.
+
+### Segmentados
+Opciones excluyentes dentro de una línea de tinta de 1 px y 44 px de alto. Un único fondo de acción se desliza a la opción elegida en 0,3 s.
+
+### Rejilla de categorías
+Cuatro columnas de celdas separadas por renglones, con icono encima y nombre debajo en hasta dos líneas. Una línea de tinta abre la rejilla. El selector de iconos sigue la misma idea, con celdas de 44 px y la elegida rellena de acción.
+
+### Filas de movimiento
+Una línea de 48 px con icono de 20 px en lápiz, título, detalle pequeño a continuación e importe alineado a la derecha, separadas por un renglón. El importe de un ingreso va en azul.
+
+### Iconos
+Un solo trazo de 1,7 px sobre una rejilla de 24. Las categorías eligen del catálogo de `src/lib/iconos.ts`; lo guardado como emoji se traduce a su icono al dibujarlo.
+
+### Estados
+Mientras cargan, renglones en blanco sin animación. Una página vacía dice qué pasa con una frase y, si hay algo que hacer, un botón. Si no se ha podido cargar, no dice que está vacía: lo cuenta el aviso de error.
 
 ### Navigation
 Barra acoplada abajo en la tapa, con cuatro pestañas de icono y etiqueta. La activa tiene fondo de papel y se une a la página de arriba; ese fondo se desliza a la pestaña elegida en 0,3 s.
 
 ### Hojas inferiores
-Suben desde abajo en 0,3 s sobre un fondo oscurecido, sin desenfoque, con esquinas superiores de 12 px. La confirmación es un diálogo centrado que aparece con un fundido corto.
+Suben desde abajo en 0,3 s sobre un fondo oscurecido, sin desenfoque, con esquinas superiores de 12 px y un botón de cerrar junto al título. Tocar fuera no las cierra, para no perder lo escrito. La confirmación es un diálogo centrado que aparece con un fundido corto; esa sí se cierra al tocar fuera.
 
 ## Do's and Don'ts
 

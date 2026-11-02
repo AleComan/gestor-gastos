@@ -1,4 +1,37 @@
 import type { ReactNode } from 'react';
+import { claveIcono, ICONOS } from '../lib/iconos';
+
+export function IconoCategoria({ valor }: { valor: string }) {
+  return (
+    <Icono>
+      <path d={ICONOS[claveIcono(valor)].trazo} />
+    </Icono>
+  );
+}
+
+export function IconoMas() {
+  return (
+    <Icono>
+      <path d="M12 5v14M5 12h14" />
+    </Icono>
+  );
+}
+
+export function IconoCerrar() {
+  return (
+    <Icono>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </Icono>
+  );
+}
+
+export function IconoPapelera() {
+  return (
+    <Icono>
+      <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+    </Icono>
+  );
+}
 
 function Icono({ children }: { children: ReactNode }) {
   return (
@@ -7,7 +40,7 @@ function Icono({ children }: { children: ReactNode }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.7"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

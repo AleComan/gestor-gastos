@@ -194,7 +194,9 @@ function Principal({ email }: { email: string }) {
                   subcategorias={subcategorias}
                   mes={mes}
                   cargando={cargando}
+                  fallo={error !== null}
                   onEditar={abrirEdicion}
+                  onApuntar={() => cambiarPestana('apuntar')}
                 />
               )}
               {pestana === 'resumen' && (

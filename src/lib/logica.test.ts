@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { generarCsv } from './csv';
 import { mensajeError } from './errores';
 import { diaAnterior, fechaCorta, hoy, nombreDia, sumarMeses } from './fechas';
+import { claveIcono } from './iconos';
 import { centimosATexto, formatearEuros, parsearImporte } from './importes';
 import { diaTrasEditar, fechaEnMes, ocurrenciasPendientes } from './recurrentes';
 import {
@@ -80,6 +81,25 @@ describe('parsearImporte', () => {
   it('no arrastra errores de coma flotante', () => {
     expect(parsearImporte('1,10')).toBe(110);
     expect(parsearImporte('4,35')).toBe(435);
+  });
+});
+
+describe('claveIcono', () => {
+  it('reconoce una clave del catálogo', () => {
+    expect(claveIcono('carrito')).toBe('carrito');
+  });
+
+  it('traduce los emojis antiguos, con o sin selector de variación', () => {
+    expect(claveIcono('🛒')).toBe('carrito');
+    expect(claveIcono('🍽️')).toBe('cubiertos');
+    expect(claveIcono('🍽')).toBe('cubiertos');
+    expect(claveIcono('↩️')).toBe('devolver');
+  });
+
+  it('usa la etiqueta si no lo reconoce', () => {
+    expect(claveIcono('🦄')).toBe('etiqueta');
+    expect(claveIcono('')).toBe('etiqueta');
+    expect(claveIcono('constructor')).toBe('etiqueta');
   });
 });
 

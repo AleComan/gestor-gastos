@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Hoja } from './Hoja';
 
 interface Props {
@@ -9,10 +9,19 @@ interface Props {
   titulo: string;
   detalle?: string;
   onConfirmar: () => void;
+  children?: ReactNode;
 }
 
 /** Tarjeta de confirmación dentro de la app: no depende del `confirm` del navegador, que se puede bloquear. */
-export function BotonBorrar({ className, ariaLabel, disabled, titulo, detalle, onConfirmar }: Props) {
+export function BotonBorrar({
+  className,
+  ariaLabel,
+  disabled,
+  titulo,
+  detalle,
+  onConfirmar,
+  children = 'Borrar',
+}: Props) {
   const [abierto, setAbierto] = useState(false);
 
   return (
@@ -24,7 +33,7 @@ export function BotonBorrar({ className, ariaLabel, disabled, titulo, detalle, o
         disabled={disabled}
         onClick={() => setAbierto(true)}
       >
-        Borrar
+        {children}
       </button>
       {abierto && (
         <Hoja titulo={titulo} clase="confirmacion" onCerrar={() => setAbierto(false)}>
@@ -35,7 +44,7 @@ export function BotonBorrar({ className, ariaLabel, disabled, titulo, detalle, o
             </button>
             <button
               type="button"
-              className="boton boton-peligro"
+              className="boton boton-peligro-lleno"
               onClick={() => {
                 setAbierto(false);
                 onConfirmar();
