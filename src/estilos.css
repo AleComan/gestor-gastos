@@ -1266,6 +1266,7 @@ body:has(.pagina-login) {
   display: flex;
   flex-direction: column;
   overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--papel);
 }
 .apuntar[data-editando='true'] {
@@ -1509,7 +1510,11 @@ body:has(.pagina-login) {
   height: 16px;
 }
 
+/* Pulsar seguido no debe seleccionar texto ni abrir el menú del sistema. */
 .teclado {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   border-top: 1px solid var(--renglon);
@@ -1524,6 +1529,10 @@ body:has(.pagina-login) {
   color: var(--tinta);
   font-size: var(--t-titulo);
   font-weight: 500;
+}
+.teclado button:focus-visible,
+.categoria:focus-visible {
+  outline-offset: -2px;
 }
 .apuntar-accion {
   padding: 8px 16px;

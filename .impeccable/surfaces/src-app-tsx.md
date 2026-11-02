@@ -15,11 +15,11 @@ OWN-WORLD: Papel claro, tapa verde botella como carcasa, bolígrafo rojo para lo
 
 STORY: Quien abre la app apunta en tres gestos, ve su renglón escrito y puede deshacerlo; después entiende adónde va el dinero y encuentra cualquier movimiento.
 
-FIRST VIEWPORT: Apuntar: tipo y fecha arriba, renglones de hoy en el centro, importe grande a la derecha, rejilla de 8 categorías, teclado numérico, botón que dice qué va a apuntar y pestañas sobre la tapa verde, con la activa unida al papel.
+FIRST VIEWPORT: Apuntar: tipo y fecha arriba, renglones de hoy en el centro, importe grande a la derecha, rejilla de 6 celdas de categoría (los nombres reales no caben en más), teclado numérico, botón que dice qué va a apuntar y pestañas sobre la tapa verde, con la activa unida al papel.
 
-FORM: Libreta de bolsillo, fijada por el usuario, no sorteada. Controles estándar de la web. Gesto propio: el renglón que se escribe al guardar. seed: none (unavailable)
+FORM: Libreta de bolsillo, fijada por el usuario, sin sorteo de dirección. Controles estándar de la web. Gesto propio: el renglón que se escribe al guardar. seed: none (dirección fijada por el usuario)
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
 ## Decisiones abiertas
-Catálogo de iconos que sustituya a los emojis: fase 2, con migración que ejecuta el usuario.
+Ninguna de diseño. Pendiente de decidir: guardar sin conexión.

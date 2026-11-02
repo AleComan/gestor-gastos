@@ -108,8 +108,6 @@ La app es una libreta que se saca del bolsillo y se usa de pie, con una mano: ap
 
 El color trabaja. El papel es el fondo, la tapa verde es la carcasa de la app y los dos bolígrafos dicen si el dinero sale o entra. En oscuro la libreta se vuelve pizarra y tiza, con los mismos papeles para cada color.
 
-El rediseño tiene todas las pantallas aplicadas; su última fase es la revisión en móviles reales.
-
 **Key Characteristics:**
 - Papel y tapa verde en claro, pizarra y tiza en oscuro.
 - Un color por significado.

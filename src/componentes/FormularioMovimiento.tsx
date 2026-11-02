@@ -274,6 +274,7 @@ export function FormularioMovimiento({
 
   return (
     <div className="apuntar" data-editando={Boolean(inicial)}>
+      {!inicial && <h1 className="oculto">Apuntar</h1>}
       {inicial && (
         <header className="apuntar-titulo">
           <button type="button" className="boton-icono" aria-label="Cancelar" onClick={onCancelar}>
