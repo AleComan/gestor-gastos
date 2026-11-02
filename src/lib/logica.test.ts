@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { generarCsv } from './csv';
 import { mensajeError } from './errores';
-import { diaAnterior, fechaCorta, hoy, nombreDia, sumarMeses } from './fechas';
+import { diaAnterior, diaCorto, fechaCorta, hoy, sumarMeses } from './fechas';
+import { agruparPorDia, filtrarHistorial } from './historial';
 import { claveIcono } from './iconos';
 import { centimosATexto, formatearEuros, importeParaVer, parsearImporte, teclearImporte } from './importes';
 import { diaTrasEditar, fechaEnMes, ocurrenciasPendientes } from './recurrentes';
@@ -171,15 +172,61 @@ describe('mensajeError', () => {
   });
 });
 
-describe('nombreDia', () => {
+describe('diaCorto', () => {
   it('nombra hoy y ayer, también al cruzar de mes', () => {
-    expect(nombreDia('2026-11-01', '2026-11-01')).toBe('Hoy, 1 de noviembre');
-    expect(nombreDia('2026-10-31', '2026-11-01')).toBe('Ayer, 31 de octubre');
+    expect(diaCorto('2026-11-01', '2026-11-01')).toBe('Hoy');
+    expect(diaCorto('2026-10-31', '2026-11-01')).toBe('Ayer');
   });
 
-  it('usa el día de la semana en el resto', () => {
-    expect(nombreDia('2026-10-30', '2026-11-01')).toBe('Viernes, 30 de octubre');
-    expect(nombreDia('2026-11-02', '2026-11-01')).toBe('Lunes, 2 de noviembre');
+  it('usa el día de la semana y su número en el resto', () => {
+    expect(diaCorto('2026-10-30', '2026-11-01')).toBe('Vie 30');
+    expect(diaCorto('2026-11-02', '2026-11-01')).toBe('Lun 2');
+  });
+});
+
+describe('filtrarHistorial', () => {
+  const base = {
+    mes: '2026-11',
+    categoriaId: null,
+    busqueda: '',
+    categorias: [comida, super_, nomina],
+    subcategorias: [{ id: 's1', categoria_id: 'c2', nombre: 'Mercadona' }],
+  };
+  const lista = [
+    mov({ id: 'a', categoria_id: 'c1', descripcion: 'Café con Marta', importe_centimos: 1250 }),
+    mov({ id: 'b', categoria_id: 'c2', subcategoria_id: 's1', importe_centimos: 300 }),
+    mov({ id: 'c', categoria_id: 'c2', fecha: '2026-10-05' }),
+  ];
+  const ids = (cambios: object) => filtrarHistorial(lista, { ...base, ...cambios }).map((m) => m.id);
+
+  it('se queda con el mes pedido', () => {
+    expect(ids({})).toEqual(['a', 'b']);
+  });
+
+  it('filtra por categoría', () => {
+    expect(ids({ categoriaId: 'c2' })).toEqual(['b']);
+  });
+
+  it('busca sin distinguir mayúsculas ni acentos', () => {
+    expect(ids({ busqueda: 'CAFE' })).toEqual(['a']);
+    expect(ids({ busqueda: ' mercadona ' })).toEqual(['b']);
+    expect(ids({ busqueda: 'restaurantes' })).toEqual(['a']);
+    expect(ids({ busqueda: '12,50' })).toEqual(['a']);
+    expect(ids({ busqueda: 'nada' })).toEqual([]);
+  });
+});
+
+describe('agruparPorDia', () => {
+  it('agrupa conservando el orden y suma solo la parte del usuario en gastos', () => {
+    const dias = agruparPorDia([
+      mov({ id: 'a', fecha: '2026-11-02', importe_centimos: 500, pagado_centimos: 1000 }),
+      mov({ id: 'b', fecha: '2026-11-02', tipo: 'ingreso', importe_centimos: 9000 }),
+      mov({ id: 'c', fecha: '2026-11-01', importe_centimos: 200 }),
+    ]);
+    expect(dias.map((d) => [d.fecha, d.gastos, d.movimientos.length])).toEqual([
+      ['2026-11-02', 500, 2],
+      ['2026-11-01', 200, 1],
+    ]);
   });
 });
 

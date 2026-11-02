@@ -47,16 +47,13 @@ export function diaAnterior(fecha: string): string {
   return hoy(dia);
 }
 
-/** "Hoy, 1 de noviembre", "Ayer, 31 de octubre" o "Viernes, 30 de octubre". */
-export function nombreDia(fecha: string, referencia = hoy()): string {
+/** Día de una lista: "Hoy", "Ayer" o "Mié 28". El mes ya lo dice el título de la pantalla. */
+export function diaCorto(fecha: string, referencia = hoy()): string {
+  if (fecha === referencia) return 'Hoy';
+  if (fecha === diaAnterior(referencia)) return 'Ayer';
   const dia = diaADate(fecha);
-  const ayer = diaADate(referencia);
-  ayer.setDate(ayer.getDate() - 1);
-  if (fecha === referencia || fecha === hoy(ayer)) {
-    const relativo = fecha === referencia ? 'Hoy' : 'Ayer';
-    return `${relativo}, ${dia.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}`;
-  }
-  return capitalizar(dia.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }));
+  const semana = dia.toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '');
+  return `${capitalizar(semana)} ${dia.getDate()}`;
 }
 
 /** Fecha como "1 dic". */

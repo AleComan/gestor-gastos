@@ -56,6 +56,7 @@ function Principal({ email }: { email: string }) {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editando, setEditando] = useState<Movimiento | null>(null);
+  const [filtro, setFiltro] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
 
   const refDia = useRef(dia);
@@ -158,6 +159,7 @@ function Principal({ email }: { email: string }) {
 
   function cambiarPestana(nueva: Pestana) {
     setPestana(nueva);
+    setFiltro(null);
     refScroll.current = 0;
     window.scrollTo(0, 0);
   }
@@ -214,6 +216,8 @@ function Principal({ email }: { email: string }) {
                   mes={mes}
                   cargando={cargando}
                   fallo={error !== null}
+                  filtro={filtro}
+                  onFiltro={setFiltro}
                   onEditar={abrirEdicion}
                   onApuntar={() => cambiarPestana('apuntar')}
                 />

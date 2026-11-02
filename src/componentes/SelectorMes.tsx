@@ -8,16 +8,14 @@ export function SelectorMes({ mes, onCambio }: { mes: string; onCambio: (mes: st
       <button className="boton-icono" aria-label="Mes anterior" onClick={() => onCambio(sumarMeses(mes, -1))}>
         <IconoAnterior />
       </button>
-      <div className="selector-mes-centro">
-        <h1 key={mes} className="selector-mes-titulo">
-          {nombreMes(mes)}
-        </h1>
-        {mes !== actual && (
-          <button className="selector-mes-volver" onClick={() => onCambio(actual)}>
-            Volver a {nombreMes(actual).toLowerCase()}
-          </button>
-        )}
-      </div>
+      <h1 key={mes} className="selector-mes-titulo">
+        {nombreMes(mes).replace(' de ', ' ')}
+      </h1>
+      {mes !== actual && (
+        <button className="enlace selector-mes-volver" onClick={() => onCambio(actual)}>
+          Este mes
+        </button>
+      )}
       <button className="boton-icono" aria-label="Mes siguiente" onClick={() => onCambio(sumarMeses(mes, 1))}>
         <IconoSiguiente />
       </button>

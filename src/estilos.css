@@ -761,34 +761,31 @@ body:has(.pagina-login) {
   width: 64px;
 }
 
-/* Selector de mes */
+/* Selector de mes: se queda arriba al desplazar la lista. */
 .selector-mes {
+  position: sticky;
+  top: env(safe-area-inset-top);
+  z-index: 1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 56px;
-  margin-bottom: 16px;
-}
-.selector-mes-centro {
-  display: grid;
-  justify-items: center;
-  min-width: 0;
-  text-align: center;
+  gap: 4px;
+  margin: -16px -16px 0;
+  padding-inline: 4px;
+  background: var(--papel);
+  border-bottom: 1.5px solid var(--tinta);
 }
 .selector-mes-titulo {
+  flex: 1;
+  min-width: 0;
   font-size: var(--t-titulo);
+  text-align: center;
+  white-space: nowrap;
 }
 .selector-mes-volver {
-  min-height: 44px;
-  margin-block: -12px;
-  padding: 0 8px;
-  background: none;
-  border: 0;
-  color: var(--lapiz);
+  flex: none;
+  padding: 0;
   font-size: var(--t-micro);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--lapiz);
 }
 
 /* Secciones: un título sobre una línea de tinta, sin caja. */
@@ -805,16 +802,85 @@ body:has(.pagina-login) {
 }
 
 /* Historial */
-.historial {
-  display: grid;
-  gap: 16px;
+.buscador {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--renglon);
+  color: var(--lapiz);
+}
+.buscador > .icono {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.buscador input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: var(--tinta);
+  font-size: var(--t-cuerpo);
+  appearance: none;
+}
+.buscador input::placeholder {
+  color: var(--lapiz);
+  opacity: 1;
+}
+.buscador input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.buscador:focus-within {
+  border-bottom-color: var(--accion);
+}
+.buscador .boton-icono {
+  flex: none;
+  margin-right: -12px;
+}
+.filtro-activo {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 45%;
+  min-height: 48px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--tinta);
+  font-size: var(--t-fila);
+  font-weight: 600;
+}
+.filtro-activo .icono {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.historial-totales {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  padding-top: 8px;
+  font-size: var(--t-micro);
+  color: var(--lapiz);
 }
 .historial-dia {
-  margin: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 8px 0 0;
   padding-bottom: 4px;
   border-bottom: 1px solid var(--tinta);
   font-size: var(--t-fila);
   font-weight: 700;
+}
+.historial-dia span {
+  font-size: var(--t-micro);
+  font-weight: 500;
+  color: var(--lapiz);
 }
 .lista-filas li {
   border-bottom: 1px solid var(--renglon);
@@ -825,8 +891,8 @@ body:has(.pagina-login) {
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 48px;
-  padding: 6px 0;
+  min-height: 44px;
+  padding: 4px 0;
   background: none;
   border: 0;
   text-align: left;

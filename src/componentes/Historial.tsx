@@ -1,8 +1,12 @@
-import { mesDe, nombreDia } from '../lib/fechas';
+import { useState } from 'react';
+import { diaCorto } from '../lib/fechas';
+import { agruparPorDia, filtrarHistorial } from '../lib/historial';
 import { formatearEuros } from '../lib/importes';
 import type { Categoria, Movimiento, Subcategoria } from '../lib/tipos';
 import { Esqueleto, Vacio } from './Estados';
 import { FilaMovimiento } from './FilaMovimiento';
+import { Hoja } from './Hoja';
+import { IconoBuscar, IconoCategoria, IconoCerrar, IconoFiltro } from './Iconos';
 
 interface Props {
   movimientos: Movimiento[];
@@ -12,6 +16,8 @@ interface Props {
   cargando: boolean;
   /** Si no se pudo cargar no se dice que el mes está vacío: el aviso de error ya lo cuenta. */
   fallo: boolean;
+  filtro: string | null;
+  onFiltro: (categoriaId: string | null) => void;
   onEditar: (m: Movimiento) => void;
   onApuntar: () => void;
 }
@@ -23,34 +29,84 @@ export function Historial({
   mes,
   cargando,
   fallo,
+  filtro,
+  onFiltro,
   onEditar,
   onApuntar,
 }: Props) {
+  const [busqueda, setBusqueda] = useState('');
+  const [eligiendo, setEligiendo] = useState(false);
+
   const porId = new Map(categorias.map((c) => [c.id, c]));
   const nombresSub = new Map(subcategorias.map((s) => [s.id, s.nombre]));
-  const dias = new Map<string, Movimiento[]>();
-  for (const m of movimientos) {
-    if (mesDe(m.fecha) !== mes) continue;
-    dias.set(m.fecha, [...(dias.get(m.fecha) ?? []), m]);
-  }
+  const lista = filtrarHistorial(movimientos, {
+    mes,
+    categoriaId: filtro,
+    busqueda,
+    categorias,
+    subcategorias,
+  });
+  const dias = agruparPorDia(lista);
+  const filtrando = Boolean(filtro || busqueda.trim());
+  const sumar = (tipo: Movimiento['tipo']) =>
+    lista.reduce((s, m) => s + (m.tipo === tipo ? m.importe_centimos : 0), 0);
 
-  if (dias.size === 0) {
-    if (cargando) return <Esqueleto />;
-    if (fallo) return null;
-    return (
-      <Vacio accion="Apuntar un gasto" onAccion={onApuntar}>
-        Esta página está en blanco.
-      </Vacio>
-    );
+  function quitarFiltros() {
+    setBusqueda('');
+    onFiltro(null);
   }
 
   return (
     <div className="historial">
-      {[...dias].map(([dia, lista]) => (
-        <section key={dia}>
-          <h2 className="historial-dia">{nombreDia(dia)}</h2>
+      <div className="buscador">
+        <IconoBuscar />
+        <input
+          type="search"
+          aria-label="Buscar en este mes"
+          placeholder="Buscar en este mes"
+          enterKeyHint="search"
+          autoComplete="off"
+          value={busqueda}
+          onChange={(e) => setBusqueda(e.target.value)}
+        />
+        {filtro ? (
+          <button
+            type="button"
+            className="filtro-activo"
+            aria-label={`Quitar el filtro de ${porId.get(filtro)?.nombre}`}
+            onClick={() => onFiltro(null)}
+          >
+            {porId.get(filtro)?.nombre}
+            <IconoCerrar />
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="boton-icono"
+            aria-label="Filtrar por categoría"
+            onClick={() => setEligiendo(true)}
+          >
+            <IconoFiltro />
+          </button>
+        )}
+      </div>
+
+      {lista.length > 0 && (
+        <p className="historial-totales">
+          {filtrando && <span>{lista.length === 1 ? '1 movimiento' : `${lista.length} movimientos`}</span>}
+          {sumar('gasto') > 0 && <span>Salió {formatearEuros(sumar('gasto'))}</span>}
+          {sumar('ingreso') > 0 && <span>Entró {formatearEuros(sumar('ingreso'))}</span>}
+        </p>
+      )}
+
+      {dias.map((dia) => (
+        <section key={dia.fecha}>
+          <h2 className="historial-dia">
+            {diaCorto(dia.fecha)}
+            {dia.movimientos.length > 1 && dia.gastos > 0 && <span>−{formatearEuros(dia.gastos)}</span>}
+          </h2>
           <ul className="lista lista-filas">
-            {lista.map((m) => {
+            {dia.movimientos.map((m) => {
               const categoria = porId.get(m.categoria_id);
               const titulo = m.descripcion || categoria?.nombre;
               const detalle = [
@@ -77,6 +133,47 @@ export function Historial({
           </ul>
         </section>
       ))}
+
+      {dias.length === 0 &&
+        (cargando ? (
+          <Esqueleto />
+        ) : fallo ? null : filtrando ? (
+          <Vacio accion="Quitar filtros" onAccion={quitarFiltros}>
+            Nada coincide en este mes.
+          </Vacio>
+        ) : (
+          <Vacio accion="Apuntar un gasto" onAccion={onApuntar}>
+            Esta página está en blanco.
+          </Vacio>
+        ))}
+
+      {eligiendo && (
+        <Hoja titulo="Filtrar por categoría" onCerrar={() => setEligiendo(false)}>
+          {(['gasto', 'ingreso'] as const).map((tipo) => (
+            <div key={tipo}>
+              <h3>{tipo === 'gasto' ? 'Gastos' : 'Ingresos'}</h3>
+              <div className="categorias">
+                {categorias
+                  .filter((c) => c.tipo === tipo)
+                  .map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      className="categoria"
+                      onClick={() => {
+                        onFiltro(c.id);
+                        setEligiendo(false);
+                      }}
+                    >
+                      <IconoCategoria valor={c.icono} />
+                      <span className="categoria-nombre">{c.nombre}</span>
+                    </button>
+                  ))}
+              </div>
+            </div>
+          ))}
+        </Hoja>
+      )}
     </div>
   );
 }

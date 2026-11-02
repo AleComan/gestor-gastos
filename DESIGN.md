@@ -108,7 +108,7 @@ La app es una libreta que se saca del bolsillo y se usa de pie, con una mano: ap
 
 El color trabaja. El papel es el fondo, la tapa verde es la carcasa de la app y los dos bolígrafos dicen si el dinero sale o entra. En oscuro la libreta se vuelve pizarra y tiza, con los mismos papeles para cada color.
 
-Este documento describe el sistema tras la fase 3 del rediseño: tokens, tipografía, movimiento, componentes y Apuntar ya están aplicados. El bloque de balance de Resumen es de transición y no forma parte del sistema; desaparece en la fase 5.
+Este documento describe el sistema tras la fase 4 del rediseño: tokens, tipografía, movimiento, componentes, Apuntar e Historial ya están aplicados. El bloque de balance de Resumen es de transición y no forma parte del sistema; desaparece en la fase 5.
 
 **Key Characteristics:**
 - Papel y tapa verde en claro, pizarra y tiza en oscuro.
@@ -212,8 +212,14 @@ Ocupa justo la pantalla, sin desplazar la página: tipo y fecha arriba, la pági
 
 **El gesto propio de la app:** al guardar no sale un aviso, sino que el renglón se escribe de izquierda a derecha en 0,5 s en la página del día, con Deshacer al lado durante 8 s.
 
+### Historial
+Una lista continua agrupada por días, con cada día en una cabecera fina ("Mié 28") y su total solo si tiene varios movimientos. Arriba, el buscador con el filtro por categoría y los totales de lo que se está viendo. Con filtros activos, una lista vacía ofrece quitarlos.
+
+### Selector de mes
+Se queda fijo arriba al desplazar, sobre una línea de tinta. Fuera del mes en curso aparece "Este mes" para volver.
+
 ### Filas de movimiento
-Una línea de 48 px con icono de 20 px en lápiz, título, detalle pequeño a continuación e importe alineado a la derecha, separadas por un renglón. El importe de un ingreso va en azul.
+Una línea de 44 px con icono de 20 px en lápiz, título, detalle pequeño a continuación e importe alineado a la derecha, separadas por un renglón. El importe de un ingreso va en azul.
 
 ### Iconos
 Un solo trazo de 1,7 px sobre una rejilla de 24. Las categorías eligen del catálogo de `src/lib/iconos.ts`; lo guardado como emoji se traduce a su icono al dibujarlo.

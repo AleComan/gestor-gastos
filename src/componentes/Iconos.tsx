@@ -17,6 +17,22 @@ export function IconoMas() {
   );
 }
 
+export function IconoBuscar() {
+  return (
+    <Icono>
+      <path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4.5-4.5" />
+    </Icono>
+  );
+}
+
+export function IconoFiltro() {
+  return (
+    <Icono>
+      <path d="M4 5h16l-6 7v6l-4 2v-8z" />
+    </Icono>
+  );
+}
+
 export function IconoCalendario() {
   return (
     <Icono>

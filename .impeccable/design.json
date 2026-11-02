@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-02T03:00:00Z",
+  "generatedAt": "2026-11-02T04:00:00Z",
   "title": "Design System: Gestor de gastos",
   "extensions": {
     "colorMeta": {
@@ -220,7 +220,7 @@
       "kind": "custom",
       "description": "Icono, título, detalle e importe en una línea separada por un renglón.",
       "html": "<button class=\"ds-fila\"><span class=\"ds-fila-texto\">Supermercado <small>Mercadona</small></span><span class=\"ds-fila-importe\">−18,93 €</span></button>",
-      "css": ".ds-fila { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 0; background: none; border: 0; border-bottom: 1px solid var(--renglon, #d8d4c6); color: var(--tinta, #1a2320); text-align: left; } .ds-fila-texto { flex: 1; font-size: 0.875rem; } .ds-fila-texto small { font-size: 0.75rem; color: var(--lapiz, #565f59); } .ds-fila-importe { font-size: 0.875rem; font-weight: 600; } .ds-fila:active { opacity: 0.62; } .ds-fila:focus-visible { outline: 2px solid var(--foco, #1f4a3c); outline-offset: 2px; }"
+      "css": ".ds-fila { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 4px 0; background: none; border: 0; border-bottom: 1px solid var(--renglon, #d8d4c6); color: var(--tinta, #1a2320); text-align: left; } .ds-fila-texto { flex: 1; font-size: 0.875rem; } .ds-fila-texto small { font-size: 0.75rem; color: var(--lapiz, #565f59); } .ds-fila-importe { font-size: 0.875rem; font-weight: 600; } .ds-fila:active { opacity: 0.62; } .ds-fila:focus-visible { outline: 2px solid var(--foco, #1f4a3c); outline-offset: 2px; }"
     }
   ],
   "narrative": {
