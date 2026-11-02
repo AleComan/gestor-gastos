@@ -1508,8 +1508,26 @@ body:has(.pagina-login) {
   overflow-x: auto;
   scrollbar-width: none;
 }
+.habituales {
+  flex: none;
+  display: flex;
+  gap: 14px;
+}
+.habituales button {
+  min-width: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--tinta);
+  font-size: var(--t-fila);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--renglon);
+  text-underline-offset: 4px;
+}
 .subcategorias button {
   flex: none;
+  min-width: 44px;
   padding: 0;
   background: none;
   border: 0;
@@ -1565,11 +1583,23 @@ body:has(.pagina-login) {
   outline-offset: -2px;
 }
 .apuntar-accion {
+  display: flex;
+  gap: 8px;
   padding: 8px 16px;
 }
 .apuntar-accion .boton-principal {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   min-height: 52px;
+}
+.boton-deshacer {
+  flex: none;
+  padding-inline: 12px;
+}
+/* Con Deshacer al lado el botón solo dice "Escribe el importe": a dos líneas movería el teclado. */
+.apuntar-accion:has(.boton-deshacer) .boton-principal {
+  padding-inline: 8px;
+  white-space: nowrap;
 }
 .apuntar-accion .boton-principal:disabled {
   background: var(--pista);

@@ -127,3 +127,18 @@ export function categoriasFrecuentes(movimientos: Movimiento[], tipo: Tipo, cuan
     .slice(0, cuantas)
     .map(([id]) => id);
 }
+
+/** Lo que más se repite en una categoría, en céntimos: a igualdad, lo más reciente. Sin recurrentes ni gastos con parte, porque ahí el importe no es lo que se teclea. */
+export function importesHabituales(movimientos: Movimiento[], categoriaId: string, cuantos = 2): number[] {
+  const usos = new Map<number, number>();
+  movimientos
+    .filter((m) => m.categoria_id === categoriaId && !m.recurrente_id && m.pagado_centimos === null)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha))
+    .slice(0, MOVIMIENTOS_RECIENTES)
+    .forEach((m) => usos.set(m.importe_centimos, (usos.get(m.importe_centimos) ?? 0) + 1));
+  return [...usos]
+    .filter(([, n]) => n >= USOS_MINIMOS)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, cuantos)
+    .map(([centimos]) => centimos);
+}

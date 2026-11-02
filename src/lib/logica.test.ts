@@ -11,6 +11,7 @@ import {
   categoriasFrecuentes,
   evolucion,
   gastosPorCategoria,
+  importesHabituales,
   ordenarCategorias,
   reparto503020,
   techoEje,
@@ -475,6 +476,34 @@ describe('diaAnterior', () => {
     expect(diaAnterior('2026-11-01')).toBe('2026-10-31');
     expect(diaAnterior('2026-01-01')).toBe('2025-12-31');
     expect(diaAnterior('2024-03-01')).toBe('2024-02-29');
+  });
+});
+
+describe('importesHabituales', () => {
+  const veces = (centimos: number, n: number, p: Partial<Movimiento> = {}) =>
+    Array.from({ length: n }, () => mov({ importe_centimos: centimos, ...p }));
+
+  it('ordena por repeticiones y pide al menos dos', () => {
+    const movs = [...veces(240, 2), ...veces(320, 3), ...veces(999, 1)];
+    expect(importesHabituales(movs, 'c1')).toEqual([320, 240]);
+  });
+
+  it('a igualdad prefiere lo más reciente y limita cuántos devuelve', () => {
+    const movs = [
+      ...veces(100, 2, { fecha: '2026-10-01' }),
+      ...veces(200, 2, { fecha: '2026-11-01' }),
+      ...veces(300, 2, { fecha: '2026-09-01' }),
+    ];
+    expect(importesHabituales(movs, 'c1')).toEqual([200, 100]);
+  });
+
+  it('ignora otras categorías, recurrentes y gastos con parte', () => {
+    const movs = [
+      ...veces(100, 3, { categoria_id: 'c2' }),
+      ...veces(200, 3, { recurrente_id: 'r1' }),
+      ...veces(300, 3, { pagado_centimos: 600 }),
+    ];
+    expect(importesHabituales(movs, 'c1')).toEqual([]);
   });
 });
 

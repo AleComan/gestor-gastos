@@ -208,7 +208,9 @@ Tres columnas de celdas, porque los nombres reales son largos, separadas por ren
 ### Apuntar
 Ocupa justo la pantalla, sin desplazar la página: tipo y fecha arriba, la página del día en el espacio que sobre, el importe, seis celdas de categoría, teclado numérico propio y un botón que dice qué va a apuntar o qué falta. Editar usa la misma pantalla, con cerrar y borrar arriba. En pantallas de menos de 640 px de alto la página del día se queda en su último renglón, para que apuntar quepa entero y guardar se siga viendo y se pueda deshacer.
 
-**El gesto propio de la app:** al guardar no sale un aviso, sino que el renglón se escribe de izquierda a derecha en 0,5 s en la página del día, con Deshacer al lado durante 8 s.
+**El gesto propio de la app:** al guardar no sale un aviso, sino que el renglón se escribe de izquierda a derecha en 0,5 s en la página del día, con Deshacer al lado durante 8 s. Mientras no se escribe otro importe, Deshacer también está junto al botón principal, al alcance del pulgar.
+
+**Importes habituales:** al elegir categoría sin haber escrito nada, los dos importes que más se repiten en ella aparecen como accesos de un toque junto a las subcategorías. Solo los que se han repetido, y sin contar recurrentes.
 
 **Sin conexión:** apuntar funciona igual. Lo que falta por subir lleva "Sin subir" en su fila, se sube solo al volver la conexión y se puede corregir o borrar sin esperar. Si el servidor lo rechaza, la fila dice "No se ha podido subir" y sigue ahí para corregirlo. Historial y Resumen avisan en una línea discreta de que muestran lo último guardado.
 

@@ -7,7 +7,7 @@ import {
   parsearImporte,
   teclearImporte,
 } from '../lib/importes';
-import { categoriasFrecuentes } from '../lib/resumen';
+import { categoriasFrecuentes, importesHabituales } from '../lib/resumen';
 import {
   type Categoria,
   type DatosMovimiento,
@@ -37,6 +37,7 @@ const DURACION_DESHACER_MS = 8000;
 const CELDAS_CATEGORIA = 6;
 const TECLAS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', 'borrar'];
 const LARGO_CIFRA_NORMAL = 8;
+const SIN_TOQUE_DESHACER_MS = 500;
 
 interface Props {
   categorias: Categoria[];
@@ -100,6 +101,7 @@ export function FormularioMovimiento({
   const [anuncio, setAnuncio] = useState('');
   const refRenglones = useRef<HTMLUListElement>(null);
   const refDia = useRef(dia);
+  const refApuntadoEn = useRef(0);
 
   // Al empezar otro día la página vuelve a hoy, aunque se hubiera elegido otra fecha.
   useEffect(() => {
@@ -150,6 +152,7 @@ export function FormularioMovimiento({
     return delTipo.filter((c) => elegidas.includes(c.id));
   })();
 
+  const habituales = !inicial && !total && categoriaId ? importesHabituales(movimientos, categoriaId) : [];
   const totalCentimos = parsearImporte(total) ?? 0;
   const parteCentimos = parsearImporte(miParte);
   const parteMayor = dividido && parteCentimos !== null && parteCentimos > totalCentimos;
@@ -222,6 +225,7 @@ export function FormularioMovimiento({
     };
     if (!inicial) {
       setUltimo(onApuntar!(datos).id);
+      refApuntadoEn.current = Date.now();
       setAnuncio(`Apuntado: ${formatearEuros(importe)} en ${nombreCategoria}`);
       setTotal('');
       setMiParte('');
@@ -417,6 +421,15 @@ export function FormularioMovimiento({
       </div>
 
       <div className="apuntar-extra">
+        {habituales.length > 0 && (
+          <div className="habituales" role="group" aria-label="Importes habituales">
+            {habituales.map((centimos) => (
+              <button key={centimos} type="button" onClick={() => setTotal(centimosATexto(centimos))}>
+                {formatearEuros(centimos)}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="subcategorias" role="group" aria-label="Subcategoría">
           {subsDeCategoria.map((s) => (
             <button
@@ -460,6 +473,18 @@ export function FormularioMovimiento({
         >
           {textoBoton}
         </button>
+        {ultimo && !total && (
+          <button
+            type="button"
+            className="boton boton-deshacer"
+            onClick={() => {
+              // Aparece bajo el dedo que acaba de apuntar: un segundo toque sin querer no debe borrarlo.
+              if (Date.now() - refApuntadoEn.current >= SIN_TOQUE_DESHACER_MS) deshacer(ultimo);
+            }}
+          >
+            Deshacer
+          </button>
+        )}
       </div>
 
       <p className="oculto" role="status">
