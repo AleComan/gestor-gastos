@@ -122,10 +122,16 @@ describe('cola de movimientos', () => {
   });
 
   it('distingue lo que espera de lo que el servidor ha rechazado', () => {
-    const etiquetas = etiquetasCola([mov({ id: 'a' }), mov({ id: 'b' })], ['b', 'ya-no-esta']);
-    expect(etiquetas.get('a')).toBe('Sin subir');
+    const etiquetas = etiquetasCola([mov({ id: 'a' }), mov({ id: 'b' })], ['b', 'ya-no-esta'], true);
+    expect(etiquetas.get('a')).toBe('En el móvil');
     expect(etiquetas.get('b')).toBe('No se ha podido subir');
     expect(etiquetas.has('ya-no-esta')).toBe(false);
+  });
+
+  it('con conexión solo cuenta lo rechazado', () => {
+    const etiquetas = etiquetasCola([mov({ id: 'a' }), mov({ id: 'b' })], ['b'], false);
+    expect(etiquetas.has('a')).toBe(false);
+    expect(etiquetas.get('b')).toBe('No se ha podido subir');
   });
 
   it('reconoce el fallo de red y no otros errores', () => {

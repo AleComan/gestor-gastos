@@ -61,6 +61,7 @@ interface Props {
   onBorrar?: (id: string) => Promise<void>;
   onCancelar?: () => void;
   onEditar?: (m: Movimiento) => void;
+  onAjustes?: () => void;
 }
 
 export function FormularioMovimiento({
@@ -80,6 +81,7 @@ export function FormularioMovimiento({
   onBorrar,
   onCancelar,
   onEditar,
+  onAjustes,
 }: Props) {
   const [tipo, setTipo] = useState<Tipo>(inicial?.tipo ?? 'gasto');
   const [total, setTotal] = useState(() =>
@@ -300,7 +302,7 @@ export function FormularioMovimiento({
             className="boton-icono boton-peligro"
             ariaLabel="Borrar movimiento"
             disabled={enviando}
-            titulo="¿Borrar este movimiento?"
+            titulo={`¿Borrar ${inicial.descripcion || porId.get(inicial.categoria_id)?.nombre}, ${formatearEuros(inicial.importe_centimos)}?`}
             detalle="No se puede deshacer."
             onConfirmar={borrar}
           >
@@ -416,7 +418,12 @@ export function FormularioMovimiento({
           </button>
         )}
         {delTipo.length === 0 && !cargando && !fallo && (
-          <p className="ayuda categorias-vacio">No hay categorías de este tipo. Créalas en Ajustes.</p>
+          <p className="ayuda categorias-vacio">
+            No hay categorías de este tipo.{' '}
+            <button type="button" className="enlace" onClick={onAjustes}>
+              Crearlas en Ajustes
+            </button>
+          </p>
         )}
       </div>
 

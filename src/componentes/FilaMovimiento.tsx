@@ -8,10 +8,12 @@ interface Props {
   detalle: string;
   tipo: Tipo;
   centimos: number;
+  /** Solo si pagaste más que tu parte. */
+  pagado?: number | null;
   onClick: () => void;
 }
 
-export function FilaMovimiento({ icono = '', titulo, detalle, tipo, centimos, onClick }: Props) {
+export function FilaMovimiento({ icono = '', titulo, detalle, tipo, centimos, pagado, onClick }: Props) {
   return (
     <button className="movimiento" onClick={onClick}>
       <span className="icono-ficha" aria-hidden="true">
@@ -24,6 +26,7 @@ export function FilaMovimiento({ icono = '', titulo, detalle, tipo, centimos, on
       <span className="movimiento-importe" data-tipo={tipo}>
         {tipo === 'gasto' ? '−' : '+'}
         {formatearEuros(centimos)}
+        {pagado != null && <small>de {formatearEuros(pagado)}</small>}
       </span>
     </button>
   );

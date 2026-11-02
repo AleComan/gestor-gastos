@@ -212,13 +212,13 @@ Ocupa justo la pantalla, sin desplazar la página: tipo y fecha arriba, la pági
 
 **Importes habituales:** al elegir categoría sin haber escrito nada, los dos importes que más se repiten en ella aparecen como accesos de un toque junto a las subcategorías. Solo los que se han repetido, y sin contar recurrentes.
 
-**Sin conexión:** apuntar funciona igual. Lo que falta por subir lleva "Sin subir" en su fila, se sube solo al volver la conexión y se puede corregir o borrar sin esperar. Si el servidor lo rechaza, la fila dice "No se ha podido subir" y sigue ahí para corregirlo. Historial y Resumen avisan en una línea discreta de que muestran lo último guardado.
+**Sin conexión:** apuntar funciona igual. Lo que falta por subir lleva "En el móvil" en su fila mientras no hay conexión (con ella no se dice nada, porque sube al momento), se sube solo al volver y se puede corregir o borrar sin esperar. Si el servidor lo rechaza, la fila dice "No se ha podido subir" y sigue ahí para corregirlo. Historial y Resumen avisan en una línea discreta de que muestran lo último guardado y, si hay apuntes pendientes, de que están en el móvil y se subirán solos.
 
 ### Historial
 Una lista continua agrupada por días, con cada día en una cabecera fina ("Mié 28") y su total solo si tiene varios movimientos. Arriba, el buscador con el filtro por categoría y los totales de lo que se está viendo. Con filtros activos, una lista vacía ofrece quitarlos.
 
 ### Resumen
-Empieza con una frase que cuenta el mes, con los importes en el color de su bolígrafo, sin tarjeta ni cifra gigante. Debajo, "Adónde ha ido": categorías con su barra fina, que abren Historial filtrado; se ven cinco y el resto bajo un enlace. La regla 50/30/20 marca el objetivo con una línea de tinta sobre la barra y avisa en mostaza al salirse. El gráfico de seis meses cambia de mes al tocarlo y tiene su versión en tabla.
+Empieza con una frase que cuenta el mes, con los importes en el color de su bolígrafo, sin tarjeta ni cifra gigante. Debajo, "Adónde ha ido": categorías con una barra fina que mide su porcentaje real del gasto y abren Historial filtrado; se ven cinco y el resto bajo un enlace. La regla 50/30/20 marca el objetivo con una línea de tinta sobre la barra y avisa en mostaza al salirse. El gráfico de seis meses cambia de mes al tocarlo y tiene su versión en tabla.
 
 ### Ajustes
 Un menú corto de filas de 60 px con título y detalle. Categorías y Recurrentes abren su propia pantalla, con volver arriba y respetando la tecla atrás del móvil. Exportar y Cerrar sesión actúan al tocar, sin flecha.
@@ -230,7 +230,7 @@ El login es la tapa de la libreta: fondo verde, una hoja dibujada y el formulari
 Se queda fijo arriba al desplazar, sobre una línea de tinta. Fuera del mes en curso aparece "Este mes" para volver.
 
 ### Filas de movimiento
-Una línea de 44 px con icono de 20 px en lápiz, título, detalle pequeño a continuación e importe alineado a la derecha, separadas por un renglón. El importe de un ingreso va en azul.
+Una línea de 44 px con icono de 20 px en lápiz, título, detalle pequeño a continuación e importe alineado a la derecha, separadas por un renglón. El importe de un ingreso va en azul. En Historial, si pagaste más que tu parte, debajo del importe va lo pagado en pequeño ("de 96,00 €").
 
 ### Iconos
 Un solo trazo de 1,7 px sobre una rejilla de 24. Las categorías eligen del catálogo de `src/lib/iconos.ts`; lo guardado como emoji se traduce a su icono al dibujarlo.
@@ -239,7 +239,7 @@ Un solo trazo de 1,7 px sobre una rejilla de 24. Las categorías eligen del cat�
 Mientras cargan, renglones en blanco sin animación. Una página vacía dice qué pasa con una frase y, si hay algo que hacer, un botón. Si no se ha podido cargar, no dice que está vacía: lo cuenta el aviso de error, que va en el flujo de la página para no tapar controles, con Reintentar. Los fallos puntuales, además, se pueden cerrar. Estar sin conexión no es un error y nunca lo saca.
 
 ### Navigation
-Barra acoplada abajo en la tapa, con cuatro pestañas de icono y etiqueta. La activa tiene fondo de papel y se une a la página de arriba; ese fondo se desliza a la pestaña elegida en 0,3 s.
+Barra acoplada abajo en la tapa, con cuatro pestañas de icono y etiqueta. La activa tiene fondo de papel y se une a la página de arriba; ese fondo se desliza a la pestaña elegida en 0,3 s. En oscuro, una línea fina (`--linea-tapa`) separa la barra de la página y la activa la corta.
 
 ### Hojas inferiores
 Suben desde abajo en 0,3 s sobre un fondo oscurecido, sin desenfoque, con esquinas superiores de 12 px y un botón de cerrar junto al título. Tocar fuera no las cierra, para no perder lo escrito. La confirmación es un diálogo centrado que aparece con un fundido corto; esa sí se cierra al tocar fuera.

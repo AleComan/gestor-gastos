@@ -55,9 +55,18 @@ export function corregirEnCola(cola: Movimiento[], id: string, datos: DatosMovim
   return cola.map((m) => (m.id === id ? { ...m, ...datos } : m));
 }
 
-/** Lo que se cuenta en la fila de cada movimiento de la cola. */
-export function etiquetasCola(cola: Movimiento[], rechazados: string[]): Map<string, string> {
-  return new Map(cola.map((m) => [m.id, rechazados.includes(m.id) ? 'No se ha podido subir' : 'Sin subir']));
+/** Lo que se cuenta en la fila de cada movimiento de la cola. Con conexión no se dice nada: lo normal es que suba al momento. */
+export function etiquetasCola(
+  cola: Movimiento[],
+  rechazados: string[],
+  sinRed: boolean,
+): Map<string, string> {
+  const etiquetas = new Map<string, string>();
+  for (const m of cola) {
+    if (rechazados.includes(m.id)) etiquetas.set(m.id, 'No se ha podido subir');
+    else if (sinRed) etiquetas.set(m.id, 'En el móvil');
+  }
+  return etiquetas;
 }
 
 export function leerDatos(): DatosGuardados {

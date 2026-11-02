@@ -115,7 +115,6 @@ export function Historial({
               const detalle = [
                 titulo !== categoria?.nombre ? categoria?.nombre : null,
                 nombresSub.get(m.subcategoria_id ?? ''),
-                m.pagado_centimos !== null ? `Pagaste ${formatearEuros(m.pagado_centimos)}` : null,
                 m.recurrente_id ? 'Recurrente' : null,
                 pendientes.get(m.id),
               ]
@@ -129,6 +128,7 @@ export function Historial({
                     detalle={detalle}
                     tipo={m.tipo}
                     centimos={m.importe_centimos}
+                    pagado={m.pagado_centimos}
                     onClick={() => onEditar(m)}
                   />
                 </li>

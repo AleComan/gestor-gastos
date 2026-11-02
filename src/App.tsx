@@ -328,7 +328,7 @@ function Principal({ email }: { email: string }) {
       )}
     </>
   );
-  const pendientes = etiquetasCola(cola, rechazados);
+  const pendientes = etiquetasCola(cola, rechazados, sinRed);
 
   return (
     <>
@@ -363,6 +363,7 @@ function Principal({ email }: { email: string }) {
             onApuntar={apuntar}
             onDeshacer={borrar}
             onEditar={abrirEdicion}
+            onAjustes={() => cambiarPestana('ajustes')}
           />
         </div>
 
@@ -375,6 +376,8 @@ function Principal({ email }: { email: string }) {
             {sinRed && (pestana === 'historial' || pestana === 'resumen') && (
               <p className="sin-red" role="status">
                 Sin conexión: ves lo último guardado.
+                {cola.some((m) => !rechazados.includes(m.id)) &&
+                  ' Tus apuntes están guardados en el móvil y se subirán solos.'}
               </p>
             )}
             <div className={cargando ? 'recargando' : undefined}>
@@ -402,6 +405,7 @@ function Principal({ email }: { email: string }) {
                   fallo={error !== null}
                   onMes={setMes}
                   onVerCategoria={verCategoria}
+                  onApuntar={() => cambiarPestana('apuntar')}
                 />
               )}
             </div>

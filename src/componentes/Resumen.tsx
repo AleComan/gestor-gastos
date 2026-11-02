@@ -30,9 +30,19 @@ interface Props {
   fallo: boolean;
   onMes: (mes: string) => void;
   onVerCategoria: (categoriaId: string) => void;
+  onApuntar: () => void;
 }
 
-export function Resumen({ movimientos, categorias, mes, cargando, fallo, onMes, onVerCategoria }: Props) {
+export function Resumen({
+  movimientos,
+  categorias,
+  mes,
+  cargando,
+  fallo,
+  onMes,
+  onVerCategoria,
+  onApuntar,
+}: Props) {
   const totales = totalesMes(movimientos, mes);
   const porCategoria = gastosPorCategoria(movimientos, categorias, mes);
   const reparto = reparto503020(movimientos, mes);
@@ -45,7 +55,13 @@ export function Resumen({ movimientos, categorias, mes, cargando, fallo, onMes, 
 
   return (
     <div className="resumen">
-      {hayAlgo ? <Lectura totales={totales} /> : <Vacio>Este mes aún no hay nada apuntado.</Vacio>}
+      {hayAlgo ? (
+        <Lectura totales={totales} />
+      ) : (
+        <Vacio accion="Apuntar un gasto" onAccion={onApuntar}>
+          Este mes aún no hay nada apuntado.
+        </Vacio>
+      )}
 
       {porCategoria.length > 0 && (
         <section className="tarjeta">
@@ -110,7 +126,6 @@ function Reparto({
   onVer: (categoriaId: string) => void;
 }) {
   const [todas, setTodas] = useState(false);
-  const maximo = filas[0].total;
   const restantes = filas.length - CATEGORIAS_A_LA_VISTA;
   // Enseñar una sola restante tras un botón ocuparía lo mismo que enseñarla.
   const visibles = todas || restantes <= 1 ? filas : filas.slice(0, CATEGORIAS_A_LA_VISTA);
@@ -131,7 +146,7 @@ function Reparto({
                 <span className="reparto-importe">{formatearEuros(valor)}</span>
               </span>
               <span className="barra-pista">
-                <span className="barra" style={{ width: `${Math.max((valor / maximo) * 100, 1)}%` }} />
+                <span className="barra" style={{ width: `${Math.max((valor / total) * 100, 1)}%` }} />
               </span>
             </button>
           </li>
