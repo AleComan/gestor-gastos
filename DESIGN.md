@@ -1,5 +1,5 @@
 ---
-name: Gestor de gastos
+name: Libreta
 description: Libreta de bolsillo para apuntar gastos con una mano, en papel, tapa verde y bolígrafo rojo y azul.
 colors:
   papel: "#f4f1e8"
@@ -98,7 +98,7 @@ components:
     rounded: "{rounded.control}"
 ---
 
-# Design System: Gestor de gastos
+# Design System: Libreta
 
 ## Overview
 
@@ -108,7 +108,7 @@ La app es una libreta que se saca del bolsillo y se usa de pie, con una mano: ap
 
 El color trabaja. El papel es el fondo, la tapa verde es la carcasa de la app y los dos bolígrafos dicen si el dinero sale o entra. En oscuro la libreta se vuelve pizarra y tiza, con los mismos papeles para cada color.
 
-Este documento describe el sistema tras la fase 5 del rediseño: tokens, tipografía, movimiento, componentes, Apuntar, Historial y Resumen ya están aplicados. Faltan Ajustes, el login y el icono, en la fase 6.
+El rediseño tiene todas las pantallas aplicadas; su última fase es la revisión en móviles reales.
 
 **Key Characteristics:**
 - Papel y tapa verde en claro, pizarra y tiza en oscuro.
@@ -217,6 +217,12 @@ Una lista continua agrupada por días, con cada día en una cabecera fina ("Mié
 
 ### Resumen
 Empieza con una frase que cuenta el mes, con los importes en el color de su bolígrafo, sin tarjeta ni cifra gigante. Debajo, "Adónde ha ido": categorías con su barra fina, que abren Historial filtrado; se ven cinco y el resto bajo un enlace. La regla 50/30/20 marca el objetivo con una línea de tinta sobre la barra y avisa en mostaza al salirse. El gráfico de seis meses cambia de mes al tocarlo y tiene su versión en tabla.
+
+### Ajustes
+Un menú corto de filas de 60 px con título y detalle. Categorías y Recurrentes abren su propia pantalla, con volver arriba y respetando la tecla atrás del móvil. Exportar y Cerrar sesión actúan al tocar, sin flecha.
+
+### Login e icono
+El login es la tapa de la libreta: fondo verde, una hoja dibujada y el formulario abajo, al alcance del pulgar. El icono de la app es esa misma hoja, con dos renglones de tinta y uno rojo, en el 60 % central de la tapa.
 
 ### Selector de mes
 Se queda fijo arriba al desplazar, sobre una línea de tinta. Fuera del mes en curso aparece "Este mes" para volver.

@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { cargarMovimientos, supabase } from '../lib/api';
 import { generarCsv } from '../lib/csv';
 import { hoy } from '../lib/fechas';
 import type { Categoria, Subcategoria } from '../lib/tipos';
 import { Categorias } from './Categorias';
+import { IconoAnterior, IconoSiguiente } from './Iconos';
 import { Recurrentes } from './Recurrentes';
 
 interface Props {
@@ -13,9 +14,27 @@ interface Props {
   onCambio: () => void;
 }
 
+type Seccion = 'categorias' | 'recurrentes';
+
+const TITULOS: Record<Seccion, string> = { categorias: 'Categorías', recurrentes: 'Recurrentes' };
+
 export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
+  const [seccion, setSeccion] = useState<Seccion | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [exportando, setExportando] = useState(false);
+
+  // La tecla atrás del móvil vuelve al menú en vez de salir de la app.
+  useEffect(() => {
+    const alRetroceder = () => setSeccion(null);
+    window.addEventListener('popstate', alRetroceder);
+    return () => window.removeEventListener('popstate', alRetroceder);
+  }, []);
+
+  function abrir(nueva: Seccion) {
+    window.history.pushState({ seccion: nueva }, '');
+    window.scrollTo(0, 0);
+    setSeccion(nueva);
+  }
 
   async function exportar() {
     setExportando(true);
@@ -37,34 +56,73 @@ export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
     }
   }
 
-  return (
-    <div className="resumen">
-      <h1>Ajustes</h1>
-
-      <Categorias categorias={categorias} subcategorias={subcategorias} onCambio={onCambio} />
-
-      <Recurrentes categorias={categorias} onCambio={onCambio} />
-
-      <section className="tarjeta">
-        <h2>Tus datos</h2>
-        <p className="ayuda">Descarga una copia de todos tus movimientos para abrirla en Excel.</p>
-        {error && (
-          <p className="aviso aviso-error" role="alert">
-            {error}
-          </p>
+  if (seccion) {
+    return (
+      <div className="ajustes">
+        <div className="ajustes-titulo">
+          <button className="boton-icono" aria-label="Volver a Ajustes" onClick={() => window.history.back()}>
+            <IconoAnterior />
+          </button>
+          <h1>{TITULOS[seccion]}</h1>
+        </div>
+        {seccion === 'categorias' ? (
+          <Categorias categorias={categorias} subcategorias={subcategorias} onCambio={onCambio} />
+        ) : (
+          <Recurrentes categorias={categorias} onCambio={onCambio} />
         )}
-        <button className="boton" disabled={exportando} onClick={exportar}>
-          {exportando ? 'Exportando…' : 'Exportar a CSV'}
-        </button>
-      </section>
+      </div>
+    );
+  }
 
-      <section className="tarjeta">
-        <h2>Cuenta</h2>
-        <p className="ayuda">{email}</p>
-        <button className="boton" onClick={() => supabase.auth.signOut()}>
-          Cerrar sesión
-        </button>
-      </section>
+  const gastos = categorias.filter((c) => c.tipo === 'gasto').length;
+  return (
+    <div className="ajustes">
+      <div className="ajustes-titulo ajustes-titulo-menu">
+        <h1>Ajustes</h1>
+      </div>
+      <ul className="lista lista-filas">
+        <li>
+          <button className="ajuste" onClick={() => abrir('categorias')}>
+            <span className="ajuste-texto">
+              Categorías
+              <small>
+                {gastos} de gastos, {categorias.length - gastos} de ingresos
+              </small>
+            </span>
+            <IconoSiguiente />
+          </button>
+        </li>
+        <li>
+          <button className="ajuste" onClick={() => abrir('recurrentes')}>
+            <span className="ajuste-texto">
+              Recurrentes
+              <small>Lo que se apunta solo cada mes</small>
+            </span>
+            <IconoSiguiente />
+          </button>
+        </li>
+        <li>
+          <button className="ajuste" disabled={exportando} onClick={exportar}>
+            <span className="ajuste-texto">
+              {exportando ? 'Exportando…' : 'Exportar a CSV'}
+              <small>Todos tus movimientos, para abrirlos en Excel</small>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button className="ajuste" onClick={() => supabase.auth.signOut()}>
+            <span className="ajuste-texto">
+              Cerrar sesión
+              <small>{email}</small>
+            </span>
+          </button>
+        </li>
+      </ul>
+      {error && (
+        <p className="aviso aviso-error aviso-arriba" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

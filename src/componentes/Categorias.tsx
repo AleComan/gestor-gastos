@@ -26,7 +26,6 @@ export function Categorias({ categorias, subcategorias, onCambio }: Props) {
 
   return (
     <section className="tarjeta">
-      <h2>Categorías</h2>
       {(['gasto', 'ingreso'] as const).map((t) => (
         <div key={t}>
           <h3>{t === 'gasto' ? 'Gastos' : 'Ingresos'}</h3>

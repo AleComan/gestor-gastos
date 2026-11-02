@@ -200,10 +200,13 @@ body:has(.pagina-login) {
   box-shadow: none;
 }
 
+/* El formulario abajo, al alcance del pulgar. */
 .pagina-login {
   display: grid;
   gap: 32px;
-  padding-top: 12vh;
+  align-content: end;
+  min-height: 100dvh;
+  padding-bottom: calc(32px + env(safe-area-inset-bottom));
 }
 
 .login-cabecera {
@@ -212,7 +215,6 @@ body:has(.pagina-login) {
 }
 .login-cabecera h1 {
   font-size: var(--t-grande);
-  line-height: 0.98;
 }
 
 .recargando {
@@ -1153,7 +1155,57 @@ body:has(.pagina-login) {
   border-top: 0;
 }
 
-/* Ajustes */
+/* Ajustes: un menú corto; cada sección es su propia pantalla. */
+.ajustes-titulo {
+  position: sticky;
+  top: env(safe-area-inset-top);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  margin: -16px -16px 16px;
+  padding-inline: 4px;
+  background: var(--papel);
+  border-bottom: 1.5px solid var(--tinta);
+}
+.ajustes-titulo-menu {
+  padding-inline: 16px;
+  margin-bottom: 0;
+}
+.ajuste {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 0;
+  background: none;
+  border: 0;
+  text-align: left;
+}
+.ajuste-texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-weight: 500;
+}
+.ajuste-texto small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--t-micro);
+  font-weight: 400;
+  color: var(--lapiz);
+}
+.ajuste .icono {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--lapiz);
+}
+
 .tarjeta > .ayuda + .boton,
 .tarjeta > .aviso + .boton {
   margin-top: 12px;
@@ -1163,9 +1215,6 @@ body:has(.pagina-login) {
 }
 .tarjeta h3 {
   margin-bottom: 8px;
-}
-.tarjeta h2 + div h3 {
-  margin-top: 0;
 }
 
 /* `*` no alcanza a los pseudoelementos, y varios de ellos se mueven. */

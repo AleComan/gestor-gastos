@@ -47,7 +47,6 @@ export function Recurrentes({ categorias, onCambio }: Props) {
 
   return (
     <section className="tarjeta">
-      <h2>Recurrentes</h2>
       <p className="ayuda">Se apuntan solos cada mes. Si el mes es más corto, se usa su último día.</p>
       {error && (
         <p className="aviso aviso-error" role="alert">

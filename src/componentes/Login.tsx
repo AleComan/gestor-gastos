@@ -1,4 +1,4 @@
-import { type SyntheticEvent, useState } from 'react';
+import { type SyntheticEvent, useEffect, useState } from 'react';
 import { supabase } from '../lib/api';
 
 export function Login() {
@@ -6,6 +6,15 @@ export function Login() {
   const [contrasena, setContrasena] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+
+  // La barra del sistema sigue a la tapa mientras se ve el login, y vuelve al papel al entrar.
+  useEffect(() => {
+    const metas = [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')];
+    const antes = metas.map((m) => m.content);
+    const tapa = getComputedStyle(document.documentElement).getPropertyValue('--tapa').trim();
+    metas.forEach((m) => (m.content = tapa));
+    return () => metas.forEach((m, i) => (m.content = antes[i]));
+  }, []);
 
   async function entrar(e: SyntheticEvent) {
     e.preventDefault();
@@ -30,8 +39,13 @@ export function Login() {
   return (
     <main className="pagina pagina-login">
       <header className="login-cabecera">
-        <img src="/icon.svg" alt="" width="64" height="64" />
-        <h1>Gestor de gastos</h1>
+        <svg viewBox="26 20 48 60" width="44" height="55" aria-hidden="true">
+          <rect x="26" y="20" width="48" height="60" rx="3" fill="var(--sobre-tapa)" />
+          <rect x="34" y="34" width="32" height="4" rx="2" fill="var(--tapa)" />
+          <rect x="34" y="46" width="32" height="4" rx="2" fill="var(--tapa)" />
+          <rect x="34" y="58" width="20" height="4" rx="2" fill="var(--peligro)" />
+        </svg>
+        <h1>Libreta</h1>
       </header>
       <form className="formulario" onSubmit={entrar}>
         <label className="campo">

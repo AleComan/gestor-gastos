@@ -10,8 +10,8 @@ export default defineConfig({
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       workbox: { globPatterns: ['**/*.{js,css,html,woff2}'] },
       manifest: {
-        name: 'Gestor de gastos',
-        short_name: 'Gastos',
+        name: 'Libreta',
+        short_name: 'Libreta',
         description: 'Apunta y visualiza tus gastos e ingresos',
         lang: 'es',
         start_url: '/',
