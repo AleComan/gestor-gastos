@@ -108,7 +108,7 @@ La app es una libreta que se saca del bolsillo y se usa de pie, con una mano: ap
 
 El color trabaja. El papel es el fondo, la tapa verde es la carcasa de la app y los dos bolígrafos dicen si el dinero sale o entra. En oscuro la libreta se vuelve pizarra y tiza, con los mismos papeles para cada color.
 
-Este documento describe el sistema tras la fase 4 del rediseño: tokens, tipografía, movimiento, componentes, Apuntar e Historial ya están aplicados. El bloque de balance de Resumen es de transición y no forma parte del sistema; desaparece en la fase 5.
+Este documento describe el sistema tras la fase 5 del rediseño: tokens, tipografía, movimiento, componentes, Apuntar, Historial y Resumen ya están aplicados. Faltan Ajustes, el login y el icono, en la fase 6.
 
 **Key Characteristics:**
 - Papel y tapa verde en claro, pizarra y tiza en oscuro.
@@ -152,8 +152,8 @@ Neutros cálidos y verdosos con tres colores de significado, sin marca decorativ
 
 ### Hierarchy
 - **Cifra** (600, clamp(2.75rem, 15vw, 3.5rem)): solo el importe que se está escribiendo; baja a Grande si es muy largo y a peso 300 mientras está vacío.
-- **Grande** (700, 1.75rem): la cifra principal de una pantalla y el título del login.
-- **Título** (700, 1.25rem): título de pantalla, de hoja y cifras destacadas.
+- **Grande** (700, 1.75rem): el importe muy largo y el título del login.
+- **Título** (700, 1.25rem): título de pantalla, de hoja y la frase de Resumen.
 - **Cuerpo** (400, 1rem, 1.4): campos, botones y encabezados de sección en 700. Los campos nunca bajan de este tamaño, para que iOS no acerque la pantalla.
 - **Fila** (500, 0.875rem): filas de lista, etiquetas y ayudas.
 - **Micro** (500, 0.75rem): pestañas, detalles de una fila y ejes de gráficos.
@@ -214,6 +214,9 @@ Ocupa justo la pantalla, sin desplazar la página: tipo y fecha arriba, la pági
 
 ### Historial
 Una lista continua agrupada por días, con cada día en una cabecera fina ("Mié 28") y su total solo si tiene varios movimientos. Arriba, el buscador con el filtro por categoría y los totales de lo que se está viendo. Con filtros activos, una lista vacía ofrece quitarlos.
+
+### Resumen
+Empieza con una frase que cuenta el mes, con los importes en el color de su bolígrafo, sin tarjeta ni cifra gigante. Debajo, "Adónde ha ido": categorías con su barra fina, que abren Historial filtrado; se ven cinco y el resto bajo un enlace. La regla 50/30/20 marca el objetivo con una línea de tinta sobre la barra y avisa en mostaza al salirse. El gráfico de seis meses cambia de mes al tocarlo y tiene su versión en tabla.
 
 ### Selector de mes
 Se queda fijo arriba al desplazar, sobre una línea de tinta. Fuera del mes en curso aparece "Este mes" para volver.

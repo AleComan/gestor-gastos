@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { mesCorto, nombreMes } from '../lib/fechas';
 import { formatearEuros } from '../lib/importes';
 import {
@@ -13,100 +13,137 @@ import {
   techoEje,
   textoPorcentaje,
   totalesMes,
+  type TotalesMes,
 } from '../lib/resumen';
 import type { Categoria, Movimiento } from '../lib/tipos';
 import { Esqueleto, Vacio } from './Estados';
 import { IconoCategoria } from './Iconos';
+
+const CATEGORIAS_A_LA_VISTA = 5;
 
 interface Props {
   movimientos: Movimiento[];
   categorias: Categoria[];
   mes: string;
   cargando: boolean;
+  /** Si no se pudo cargar no se dice que el mes está vacío: el aviso de error ya lo cuenta. */
+  fallo: boolean;
+  onMes: (mes: string) => void;
+  onVerCategoria: (categoriaId: string) => void;
 }
 
-export function Resumen({ movimientos, categorias, mes, cargando }: Props) {
+export function Resumen({ movimientos, categorias, mes, cargando, fallo, onMes, onVerCategoria }: Props) {
   const totales = totalesMes(movimientos, mes);
   const porCategoria = gastosPorCategoria(movimientos, categorias, mes);
   const reparto = reparto503020(movimientos, mes);
   const puntos = evolucion(movimientos, mes, MESES_EVOLUCION);
-  // Mientras llega la primera carga no hay que enseñar un balance de 0 € que no es real.
-  const sinDatos = cargando && movimientos.length === 0;
-  const cifra = (centimos: number) => (sinDatos ? '—' : formatearEuros(centimos));
+  const hayAlgo = totales.gastos > 0 || totales.ingresos > 0;
+
+  // Mientras llega la primera carga no hay que enseñar un mes vacío que no es real.
+  if (cargando && movimientos.length === 0) return <Esqueleto />;
+  if (fallo && movimientos.length === 0) return null;
 
   return (
     <div className="resumen">
-      <section className="tarjeta tarjeta-balance" data-negativo={totales.balance < 0}>
-        <p className="etiqueta">Balance del mes</p>
-        <p className="cifra-principal">{cifra(totales.balance)}</p>
-        <div className="cifras">
-          <div>
-            <p className="etiqueta">Ingresos</p>
-            <p className="cifra">{cifra(totales.ingresos)}</p>
-          </div>
-          <div>
-            <p className="etiqueta">Gastos</p>
-            <p className="cifra">{cifra(totales.gastos)}</p>
-          </div>
-        </div>
-        {totales.adelantado > 0 && (
-          <p className="ayuda">
-            Además adelantaste {formatearEuros(totales.adelantado)} por otras personas, que no cuentan como
-            gasto.
-          </p>
-        )}
-      </section>
+      {hayAlgo ? <Lectura totales={totales} /> : <Vacio>Este mes aún no hay nada apuntado.</Vacio>}
 
-      <section className="tarjeta">
-        <h2>Gastos por categoría</h2>
-        {porCategoria.length > 0 ? (
-          <BarrasCategoria filas={porCategoria} total={totales.gastos} />
-        ) : cargando ? (
-          <Esqueleto filas={3} />
-        ) : (
-          <Vacio>Sin gastos este mes.</Vacio>
-        )}
-      </section>
+      {porCategoria.length > 0 && (
+        <section className="tarjeta">
+          <h2>Adónde ha ido</h2>
+          <Reparto key={mes} filas={porCategoria} total={totales.gastos} onVer={onVerCategoria} />
+        </section>
+      )}
 
       {reparto.ingresos > 0 && reparto.necesidades + reparto.deseos > 0 && <Regla503020 reparto={reparto} />}
 
-      <section className="tarjeta">
-        <h2>Ingresos y gastos</h2>
-        <GraficoEvolucion puntos={puntos} />
-      </section>
+      {puntos.some((p) => p.ingresos > 0 || p.gastos > 0) && (
+        <section className="tarjeta">
+          <h2>Seis meses</h2>
+          <GraficoEvolucion puntos={puntos} mes={mes} onMes={onMes} />
+        </section>
+      )}
     </div>
   );
 }
 
-function BarrasCategoria({ filas, total }: { filas: GastoCategoria[]; total: number }) {
-  const maximo = filas[0].total;
+function Lectura({ totales }: { totales: TotalesMes }) {
+  const salio = <strong data-tipo="gasto">{formatearEuros(totales.gastos)}</strong>;
+  const entro = <strong data-tipo="ingreso">{formatearEuros(totales.ingresos)}</strong>;
+  const diferencia = <strong>{formatearEuros(Math.abs(totales.balance))}</strong>;
   return (
-    <ul className="barras">
-      {filas.map(({ categoria, total: valor }) => (
-        <li key={categoria.id} className="barra-fila">
-          <div className="barra-cabecera">
-            <span className="barra-nombre">
-              <IconoCategoria valor={categoria.icono} />
-              {categoria.nombre}
-            </span>
-            <span className="barra-valor">
-              {formatearEuros(valor)}{' '}
-              <span className="barra-porcentaje">{textoPorcentaje(valor, total)}</span>
-            </span>
-          </div>
-          <div className="barra-pista">
-            <div className="barra" style={{ width: `${Math.max((valor / maximo) * 100, 1)}%` }} />
-          </div>
-        </li>
-      ))}
-    </ul>
+    <div>
+      <p className="lectura">
+        {totales.ingresos === 0 ? (
+          <>Han salido {salio}. Aún no has apuntado ingresos.</>
+        ) : totales.gastos === 0 ? (
+          <>Han entrado {entro}. Aún no has apuntado gastos.</>
+        ) : (
+          <>
+            Han salido {salio} y han entrado {entro}.{' '}
+            {totales.balance === 0 ? (
+              'Cuadra al céntimo.'
+            ) : totales.balance > 0 ? (
+              <>Te sobran {diferencia}.</>
+            ) : (
+              <>Te has pasado {diferencia}.</>
+            )}
+          </>
+        )}
+      </p>
+      {totales.adelantado > 0 && (
+        <p className="ayuda lectura-nota">
+          Además adelantaste {formatearEuros(totales.adelantado)} por otras personas, que no cuentan como
+          gasto.
+        </p>
+      )}
+    </div>
   );
 }
 
-function etiquetaEje(centimos: number): string {
-  const euros = centimos / 100;
-  if (euros >= 1000) return `${(euros / 1000).toLocaleString('es-ES')}K €`;
-  return `${euros.toLocaleString('es-ES')} €`;
+function Reparto({
+  filas,
+  total,
+  onVer,
+}: {
+  filas: GastoCategoria[];
+  total: number;
+  onVer: (categoriaId: string) => void;
+}) {
+  const [todas, setTodas] = useState(false);
+  const maximo = filas[0].total;
+  const restantes = filas.length - CATEGORIAS_A_LA_VISTA;
+  // Enseñar una sola restante tras un botón ocuparía lo mismo que enseñarla.
+  const visibles = todas || restantes <= 1 ? filas : filas.slice(0, CATEGORIAS_A_LA_VISTA);
+  return (
+    <>
+      <ul className="lista lista-filas">
+        {visibles.map(({ categoria, total: valor }) => (
+          <li key={categoria.id}>
+            <button
+              className="reparto"
+              aria-label={`${categoria.nombre}, ${formatearEuros(valor)}. Ver sus movimientos`}
+              onClick={() => onVer(categoria.id)}
+            >
+              <span className="reparto-datos">
+                <IconoCategoria valor={categoria.icono} />
+                <span className="reparto-nombre">{categoria.nombre}</span>
+                <span className="reparto-porcentaje">{textoPorcentaje(valor, total)}</span>
+                <span className="reparto-importe">{formatearEuros(valor)}</span>
+              </span>
+              <span className="barra-pista">
+                <span className="barra" style={{ width: `${Math.max((valor / maximo) * 100, 1)}%` }} />
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {visibles.length < filas.length && (
+        <button className="enlace reparto-mas" onClick={() => setTodas(true)}>
+          Ver las {restantes} restantes
+        </button>
+      )}
+    </>
+  );
 }
 
 function altura(valor: number, techo: number): string {
@@ -114,68 +151,52 @@ function altura(valor: number, techo: number): string {
   return `max(2px, ${(valor / techo) * 100}%)`;
 }
 
-function GraficoEvolucion({ puntos }: { puntos: PuntoEvolucion[] }) {
-  const ultimo = puntos.length - 1;
-  const [activo, setActivo] = useState(ultimo);
-  useEffect(() => setActivo(ultimo), [puntos[ultimo].mes, ultimo]);
-
+function GraficoEvolucion({
+  puntos,
+  mes,
+  onMes,
+}: {
+  puntos: PuntoEvolucion[];
+  mes: string;
+  onMes: (mes: string) => void;
+}) {
   const techo = techoEje(Math.max(...puntos.flatMap((p) => [p.ingresos, p.gastos])));
-  if (techo === 0) return <Vacio>Aún no hay datos en estos meses.</Vacio>;
-
-  const seleccionado = puntos[activo];
   return (
     <>
-      <div className="lectura" aria-live="polite">
-        <span className="lectura-mes">{nombreMes(seleccionado.mes)}</span>
+      <p className="leyenda">
         <span>
-          <i className="muestra muestra-ingresos" /> <strong>{formatearEuros(seleccionado.ingresos)}</strong>{' '}
-          ingresos
+          <i className="muestra muestra-ingresos" /> Entró
         </span>
         <span>
-          <i className="muestra muestra-gastos" /> <strong>{formatearEuros(seleccionado.gastos)}</strong>{' '}
-          gastos
+          <i className="muestra muestra-gastos" /> Salió
         </span>
+      </p>
+      <div className="grafico">
+        {puntos.map((p) => (
+          <button
+            key={p.mes}
+            className="grafico-grupo"
+            aria-label={`${nombreMes(p.mes)}: entró ${formatearEuros(p.ingresos)}, salió ${formatearEuros(p.gastos)}`}
+            aria-pressed={p.mes === mes}
+            onClick={() => onMes(p.mes)}
+          >
+            <span className="columnas">
+              <span className="columna columna-ingresos" style={{ height: altura(p.ingresos, techo) }} />
+              <span className="columna columna-gastos" style={{ height: altura(p.gastos, techo) }} />
+            </span>
+            <span className="grafico-mes">{mesCorto(p.mes)}</span>
+          </button>
+        ))}
       </div>
 
-      <div className="grafico" aria-hidden="true">
-        <div className="grafico-eje">
-          <span>{etiquetaEje(techo)}</span>
-          <span>{etiquetaEje(techo / 2)}</span>
-          <span>0 €</span>
-        </div>
-        <div className="grafico-area">
-          <div className="grafico-rejilla">
-            <i />
-            <i />
-            <i />
-          </div>
-          {puntos.map((p, i) => (
-            <button
-              key={p.mes}
-              tabIndex={-1}
-              className="grafico-grupo"
-              data-activo={i === activo}
-              onPointerEnter={() => setActivo(i)}
-              onClick={() => setActivo(i)}
-            >
-              <span className="columnas">
-                <span className="columna columna-ingresos" style={{ height: altura(p.ingresos, techo) }} />
-                <span className="columna columna-gastos" style={{ height: altura(p.gastos, techo) }} />
-              </span>
-              <span className="grafico-mes">{mesCorto(p.mes)}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <details className="detalle-tabla">
+      <details className="plegable">
         <summary>Ver como tabla</summary>
         <table>
           <thead>
             <tr>
               <th scope="col">Mes</th>
-              <th scope="col">Ingresos</th>
-              <th scope="col">Gastos</th>
+              <th scope="col">Entró</th>
+              <th scope="col">Salió</th>
             </tr>
           </thead>
           <tbody>
@@ -196,7 +217,7 @@ function GraficoEvolucion({ puntos }: { puntos: PuntoEvolucion[] }) {
 function Regla503020({ reparto }: { reparto: Reparto503020 }) {
   const filas = [
     {
-      nombre: 'Necesidades',
+      nombre: 'Necesidades y fijos',
       valor: reparto.necesidades,
       objetivo: OBJETIVO_503020.necesidades,
       limite: true,
@@ -207,27 +228,24 @@ function Regla503020({ reparto }: { reparto: Reparto503020 }) {
   return (
     <section className="tarjeta">
       <h2>Regla 50/30/20</h2>
-      <p className="ayuda">
-        Sobre tus ingresos del mes: gasta como mucho el 50 % en necesidades y el 30 % en deseos, y ahorra al
-        menos el 20 %.
-      </p>
-      <ul className="barras">
+      <ul className="lista lista-filas">
         {filas.map((f) => {
           const porcentaje = (f.valor / reparto.ingresos) * 100;
           const bien = f.limite ? porcentaje <= f.objetivo : porcentaje >= f.objetivo;
           return (
-            <li key={f.nombre} className="barra-fila" data-ahorro={!f.limite}>
-              <div className="barra-cabecera">
+            <li key={f.nombre} className="regla" data-ahorro={!f.limite}>
+              <div className="regla-cabecera">
                 <span>{f.nombre}</span>
-                <span className="barra-valor">
-                  {formatearEuros(f.valor)}{' '}
-                  <span className="barra-porcentaje">
-                    {Math.round(porcentaje)} % de {f.objetivo} % {bien ? '✓' : '⚠'}
-                  </span>
+                <span className="regla-nota" data-mal={!bien}>
+                  {String(Math.round(porcentaje)).replace('-', '−')} % ·{' '}
+                  {bien
+                    ? `${f.limite ? 'máx.' : 'mín.'} ${f.objetivo} %`
+                    : `${f.limite ? 'te pasas de' : 'no llegas a'} ${f.objetivo} %`}
                 </span>
               </div>
-              <div className="barra-pista">
-                <div className="barra" style={{ width: `${Math.min(Math.max(porcentaje, 1), 100)}%` }} />
+              <div className="regla-pista">
+                <div className="barra" style={{ width: `${Math.min(Math.max(porcentaje, 0), 100)}%` }} />
+                <i className="regla-objetivo" style={{ left: `${f.objetivo}%` }} />
               </div>
             </li>
           );
@@ -235,10 +253,17 @@ function Regla503020({ reparto }: { reparto: Reparto503020 }) {
       </ul>
       {reparto.sinClasificar > 0 && (
         <p className="ayuda">
-          Hay {formatearEuros(reparto.sinClasificar)} en gastos sin tipo; no cuentan en necesidades ni en
+          Hay {formatearEuros(reparto.sinClasificar)} en gastos sin tipo: no cuentan en necesidades ni en
           deseos, pero sí restan del ahorro.
         </p>
       )}
+      <details className="plegable">
+        <summary>Cómo se calcula</summary>
+        <p className="ayuda">
+          Sobre tus ingresos del mes: gasta como mucho el 50 % en necesidades y gastos fijos y el 30 % en
+          deseos, y ahorra al menos el 20 %. La marca negra de cada barra es ese objetivo.
+        </p>
+      </details>
     </section>
   );
 }

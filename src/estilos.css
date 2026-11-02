@@ -145,8 +145,7 @@ button:disabled {
   height: 24px;
 }
 
-.icono-ficha .icono,
-.barra-nombre .icono {
+.icono-ficha .icono {
   width: 20px;
   height: 20px;
   flex: none;
@@ -941,85 +940,128 @@ body:has(.pagina-login) {
 .resumen {
   display: grid;
   gap: 28px;
+  padding-top: 16px;
 }
-.etiqueta {
-  font-size: var(--t-fila);
-  font-weight: 500;
-  color: var(--lapiz);
+.lectura {
+  font-size: var(--t-titulo);
+  line-height: 1.35;
 }
-.tarjeta-balance[data-negativo='true'] .cifra-principal {
+.lectura strong {
+  font-weight: 700;
+}
+.lectura strong[data-tipo='gasto'] {
   color: var(--gasto);
 }
-.cifra-principal {
-  font-size: var(--t-grande);
-  font-weight: 700;
-  line-height: 1.05;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+.lectura strong[data-tipo='ingreso'] {
+  color: var(--ingreso);
 }
-.cifras {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin: 16px 0 0;
-}
-.cifra {
-  font-size: var(--t-titulo);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.tarjeta > .ayuda:last-child {
-  margin-top: 4px;
+.lectura-nota {
+  margin-top: 8px;
 }
 
-/* Barras por categoría */
-.barras {
-  list-style: none;
-  display: grid;
-  gap: 14px;
-  margin: 0;
-  padding: 0;
+.reparto {
+  display: block;
+  width: 100%;
+  padding: 8px 0 7px;
+  background: none;
+  border: 0;
+  text-align: left;
 }
-.barra-cabecera {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: var(--t-fila);
-  margin-bottom: 6px;
-}
-.barra-nombre {
+.reparto-datos {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-width: 0;
+  gap: 10px;
 }
-.barra-valor {
+.reparto-datos .icono {
   flex: none;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.barra-porcentaje {
-  font-weight: 400;
+  width: 20px;
+  height: 20px;
   color: var(--lapiz);
 }
-.barra-pista {
-  height: 6px;
-  background: var(--pista);
-  border-radius: var(--r-barra);
+.reparto-nombre {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--t-fila);
+}
+.reparto-porcentaje {
+  flex: none;
+  font-size: var(--t-micro);
+  color: var(--lapiz);
+}
+.reparto-importe {
+  flex: none;
+  min-width: 88px;
+  text-align: right;
+  font-size: var(--t-fila);
+  font-weight: 600;
+}
+.barra-pista {
+  display: block;
+  height: 3px;
+  margin-top: 6px;
+  background: var(--pista);
 }
 .barra {
+  display: block;
   height: 100%;
   background: var(--gasto);
-  border-radius: var(--r-barra);
   transition: width var(--normal) var(--salida);
 }
+.reparto-mas {
+  padding-inline: 0;
+  font-weight: 600;
+}
 
-/* Evolución */
+.regla {
+  padding: 8px 0 12px;
+}
+.regla-cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--t-fila);
+}
+.regla-nota {
+  flex: none;
+  font-size: var(--t-micro);
+  color: var(--lapiz);
+}
+.regla-nota[data-mal='true'] {
+  color: var(--aviso);
+  font-weight: 700;
+}
+.regla-pista {
+  position: relative;
+  height: 8px;
+  margin-top: 8px;
+  background: var(--pista);
+}
+.regla[data-ahorro='true'] .barra {
+  background: var(--ingreso);
+}
+.regla-objetivo {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--tinta);
+}
+
+.leyenda {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 8px;
+  font-size: var(--t-micro);
+  color: var(--lapiz);
+}
 .muestra {
   display: inline-block;
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   margin-right: 2px;
   border-radius: 50%;
 }
@@ -1029,156 +1071,89 @@ body:has(.pagina-login) {
 .muestra-gastos {
   background: var(--gasto);
 }
-
-.lectura {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 16px;
-  min-height: 44px;
-  margin-bottom: 12px;
-  font-size: var(--t-micro);
-  color: var(--lapiz);
-}
-
-.lectura-mes {
-  flex-basis: 100%;
-}
-.lectura strong {
-  color: var(--tinta);
-  font-size: var(--t-fila);
-}
 .grafico {
-  display: flex;
-  gap: 8px;
-}
-
-.grafico-eje {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 160px;
-  flex: none;
-  text-align: right;
-  font-size: var(--t-micro);
-  line-height: 0;
-  color: var(--lapiz);
-  font-variant-numeric: tabular-nums;
-}
-
-.grafico-area {
-  position: relative;
-  flex: 1;
-  min-width: 0;
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
-
-.grafico-rejilla {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 160px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  pointer-events: none;
-}
-
-.grafico-rejilla i {
-  height: 1px;
-  background: var(--renglon);
-}
-.grafico-rejilla i:last-child {
-  background: var(--lapiz);
-}
-
 .grafico-grupo {
-  position: relative;
   display: grid;
+  gap: 4px;
   min-width: 0;
   padding: 0;
   background: none;
   border: 0;
-  border-radius: var(--r-control);
-  transition: background-color var(--rapido);
 }
-
-.grafico-grupo[data-activo='true'] .grafico-mes {
-  color: var(--tinta);
-  font-weight: 700;
-}
-.grafico-grupo[data-activo='true'] {
-  background: var(--pista);
-}
-
 .columnas {
   display: flex;
   align-items: flex-end;
   justify-content: center;
   gap: 3px;
-  height: 160px;
+  height: 96px;
+  border-bottom: 1px solid var(--tinta);
 }
-
 .columna {
-  width: min(40%, 16px);
-  border-radius: var(--r-barra) var(--r-barra) 0 0;
+  width: 9px;
   transition: height var(--normal) var(--salida);
 }
-
 .columna-ingresos {
   background: var(--ingreso);
 }
 .columna-gastos {
   background: var(--gasto);
 }
-
 .grafico-mes {
-  padding: 6px 0 4px;
+  padding-bottom: 8px;
   font-size: var(--t-micro);
   color: var(--lapiz);
 }
+.grafico-grupo[aria-pressed='true'] .grafico-mes {
+  color: var(--tinta);
+  font-weight: 700;
+}
 
-.detalle-tabla {
-  margin-top: 12px;
+.plegable {
+  margin-top: 4px;
   font-size: var(--t-fila);
 }
-.detalle-tabla summary {
+.plegable summary {
+  list-style: none;
   min-height: 44px;
   display: flex;
   align-items: center;
+  gap: 6px;
   cursor: pointer;
   color: var(--lapiz);
 }
-.detalle-tabla table {
+/* Con `display: flex` el navegador quita su triángulo: se dibuja aquí. */
+.plegable summary::before {
+  content: '';
+  border-block: 4px solid transparent;
+  border-left: 6px solid currentColor;
+  transition: rotate var(--rapido);
+}
+.plegable[open] summary::before {
+  rotate: 90deg;
+}
+.plegable table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 8px;
 }
-.detalle-tabla th,
-.detalle-tabla td {
-  padding: 6px 4px;
+.plegable th,
+.plegable td {
+  padding: 6px 0;
   border-top: 1px solid var(--renglon);
   text-align: right;
   font-weight: 400;
 }
-.detalle-tabla td {
-  font-variant-numeric: tabular-nums;
-}
-.detalle-tabla th:first-child {
+.plegable th:first-child {
   text-align: left;
 }
-.detalle-tabla thead th {
+.plegable thead th {
   color: var(--lapiz);
   border-top: 0;
 }
 
 /* Ajustes */
-.tarjeta > .ayuda + .barras {
-  margin-top: 12px;
-}
-.tarjeta > .barras + .ayuda {
-  margin-top: 12px;
-}
 .tarjeta > .ayuda + .boton,
 .tarjeta > .aviso + .boton {
   margin-top: 12px;
@@ -1210,11 +1185,6 @@ body:has(.pagina-login) {
   justify-content: space-between;
   gap: 12px;
   color: var(--tinta);
-}
-
-/* El ahorro no es dinero que sale: no lleva el rojo del gasto. */
-.barra-fila[data-ahorro='true'] .barra {
-  background: var(--ingreso);
 }
 
 /* Avisos de error por encima de todo: en Apuntar no hay página que se desplace. */

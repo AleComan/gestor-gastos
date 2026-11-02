@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-02T04:00:00Z",
+  "generatedAt": "2026-11-02T05:00:00Z",
   "title": "Design System: Gestor de gastos",
   "extensions": {
     "colorMeta": {
@@ -127,11 +127,11 @@
       },
       "grande": {
         "displayName": "Grande",
-        "purpose": "La cifra principal de una pantalla y el título del login."
+        "purpose": "El importe muy largo y el título del login."
       },
       "titulo": {
         "displayName": "Título",
-        "purpose": "Título de pantalla, de hoja y cifras destacadas."
+        "purpose": "Título de pantalla, de hoja y la frase de Resumen."
       },
       "cuerpo": {
         "displayName": "Cuerpo",

@@ -164,6 +164,11 @@ function Principal({ email }: { email: string }) {
     window.scrollTo(0, 0);
   }
 
+  function verCategoria(categoriaId: string) {
+    cambiarPestana('historial');
+    setFiltro(categoriaId);
+  }
+
   return (
     <>
       <main className="pagina">
@@ -223,7 +228,15 @@ function Principal({ email }: { email: string }) {
                 />
               )}
               {pestana === 'resumen' && (
-                <Resumen movimientos={movimientos} categorias={categorias} mes={mes} cargando={cargando} />
+                <Resumen
+                  movimientos={movimientos}
+                  categorias={categorias}
+                  mes={mes}
+                  cargando={cargando}
+                  fallo={error !== null}
+                  onMes={setMes}
+                  onVerCategoria={verCategoria}
+                />
               )}
             </div>
             {pestana === 'ajustes' && (
