@@ -220,7 +220,11 @@ function Principal({ email }: { email: string }) {
     Promise.all([
       cargarCategorias(),
       cargarSubcategorias(),
-      cargarMovimientos(`${sumarMeses(mes, 1 - MESES_EVOLUCION)}-01`, `${sumarMeses(mes, 1)}-01`),
+      // También los meses siguientes: el gráfico de Resumen no se mueve al elegir un mes de los que enseña.
+      cargarMovimientos(
+        `${sumarMeses(mes, 1 - MESES_EVOLUCION)}-01`,
+        `${sumarMeses(mes, MESES_EVOLUCION)}-01`,
+      ),
     ])
       .then(([cats, subs, movs]) => {
         if (!vigente) return;
@@ -266,12 +270,20 @@ function Principal({ email }: { email: string }) {
     guardarCola(restantes);
     setCola(restantes);
     setRechazo((actual) => (actual?.id === id ? null : actual));
+    // Desaparece al momento, con el total ya bajado, sin esperar al servidor.
+    const antes = { recientes, movimientos };
+    setRecientes((lista) => lista.filter((m) => m.id !== id));
+    setMovimientos((lista) => lista.filter((m) => m.id !== id));
     try {
       // Aunque estuviera en la cola, su subida puede haber llegado justo antes de deshacer.
       await borrarMovimiento(id);
     } catch (e) {
       // Si seguía en la cola ya está quitado: lo normal es que nunca llegara al servidor.
-      if (!pendiente) throw e;
+      if (!pendiente) {
+        setRecientes(antes.recientes);
+        setMovimientos(antes.movimientos);
+        throw e;
+      }
     }
     recargar();
   }

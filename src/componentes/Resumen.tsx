@@ -3,6 +3,7 @@ import { mesCorto, nombreMes } from '../lib/fechas';
 import { formatearEuros } from '../lib/importes';
 import {
   evolucion,
+  finVentana,
   gastosPorCategoria,
   type GastoCategoria,
   MESES_EVOLUCION,
@@ -46,7 +47,10 @@ export function Resumen({
   const totales = totalesMes(movimientos, mes);
   const porCategoria = gastosPorCategoria(movimientos, categorias, mes);
   const reparto = reparto503020(movimientos, mes);
-  const puntos = evolucion(movimientos, mes, MESES_EVOLUCION);
+  const [fin, setFin] = useState(mes);
+  const finActual = finVentana(fin, mes, MESES_EVOLUCION);
+  if (finActual !== fin) setFin(finActual);
+  const puntos = evolucion(movimientos, finActual, MESES_EVOLUCION);
   const hayAlgo = totales.gastos > 0 || totales.ingresos > 0;
 
   // Mientras llega la primera carga no hay que enseñar un mes vacío que no es real.
@@ -276,7 +280,7 @@ function Regla503020({ reparto }: { reparto: Reparto503020 }) {
         <summary>Cómo se calcula</summary>
         <p className="ayuda">
           Sobre tus ingresos del mes: gasta como mucho el 50 % en necesidades y gastos fijos y el 30 % en
-          deseos, y ahorra al menos el 20 %. La marca negra de cada barra es ese objetivo.
+          deseos, y ahorra al menos el 20 %. La línea de cada barra es ese objetivo.
         </p>
       </details>
     </section>

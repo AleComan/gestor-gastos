@@ -96,6 +96,12 @@ export function evolucion(movimientos: Movimiento[], mes: string, n: number): Pu
   });
 }
 
+/** El último mes que enseña el gráfico: no se mueve mientras el mes elegido siga dentro, y si sale, lo justo para que entre. */
+export function finVentana(fin: string, mes: string, n: number): string {
+  if (mes > fin) return mes;
+  return mes < sumarMeses(fin, 1 - n) ? sumarMeses(mes, n - 1) : fin;
+}
+
 /** Redondea hacia arriba a un valor limpio para el eje: 1, 2, 2,5, 5 o 10 por una potencia de 10. */
 export function techoEje(valor: number): number {
   if (valor <= 0) return 0;

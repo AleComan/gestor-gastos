@@ -17,6 +17,7 @@ import { diaTrasEditar, fechaEnMes, ocurrenciasPendientes } from './recurrentes'
 import {
   categoriasFrecuentes,
   evolucion,
+  finVentana,
   gastosPorCategoria,
   huecosRejilla,
   importesHabituales,
@@ -501,6 +502,18 @@ describe('diaAnterior', () => {
     expect(diaAnterior('2026-11-01')).toBe('2026-10-31');
     expect(diaAnterior('2026-01-01')).toBe('2025-12-31');
     expect(diaAnterior('2024-03-01')).toBe('2024-02-29');
+  });
+});
+
+describe('finVentana', () => {
+  it('no se mueve mientras el mes siga dentro', () => {
+    expect(finVentana('2026-11', '2026-11', 6)).toBe('2026-11');
+    expect(finVentana('2026-11', '2026-06', 6)).toBe('2026-11');
+  });
+
+  it('se mueve lo justo si el mes sale por delante o por detrás', () => {
+    expect(finVentana('2026-11', '2026-12', 6)).toBe('2026-12');
+    expect(finVentana('2026-11', '2026-05', 6)).toBe('2026-10');
   });
 });
 

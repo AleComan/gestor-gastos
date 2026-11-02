@@ -837,7 +837,7 @@ body:has(.pagina-login) {
   font-size: var(--t-cuerpo);
   appearance: none;
 }
-.buscador input::placeholder {
+::placeholder {
   color: var(--lapiz);
   opacity: 1;
 }
@@ -849,6 +849,8 @@ body:has(.pagina-login) {
 }
 .buscador .boton-icono {
   flex: none;
+}
+.buscador .boton-icono:last-child {
   margin-right: -12px;
 }
 .filtro-activo {

@@ -87,6 +87,9 @@ function FormularioCategoria({
   const [nombre, setNombre] = useState(inicial?.nombre ?? '');
   const [icono, setIcono] = useState<ClaveIcono>(claveIcono(inicial?.icono ?? ''));
   const [tipoGasto, setTipoGasto] = useState<TipoGasto | null>(inicial?.tipo_gasto_defecto ?? null);
+  // Las subcategorías se aplican al guardar, como lo demás: Cancelar no deja nada hecho.
+  const [altas, setAltas] = useState<string[]>([]);
+  const [bajas, setBajas] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
@@ -101,10 +104,21 @@ function FormularioCategoria({
     try {
       if (inicial) await actualizarCategoria(inicial.id, limpio, icono, defecto);
       else await crearCategoria(limpio, tipo, icono, defecto);
+      // Primero las bajas, para poder quitar un nombre y volver a añadirlo. Si algo falla, lo ya hecho sale
+      // de la lista y reintentar no lo repite.
+      for (const id of bajas) {
+        await borrarSubcategoria(id);
+        setBajas((lista) => lista.filter((x) => x !== id));
+      }
+      for (const alta of altas) {
+        await crearSubcategoria(inicial!.id, alta);
+        setAltas((lista) => lista.filter((x) => x !== alta));
+      }
       onGuardado();
     } catch (err) {
       setError((err as Error).message);
       setEnviando(false);
+      onCambio();
     }
   }
 
@@ -158,7 +172,14 @@ function FormularioCategoria({
           </p>
         )}
         {inicial && tipo === 'gasto' && (
-          <Subcategorias categoriaId={inicial.id} lista={subcategorias} onCambio={onCambio} />
+          <Subcategorias
+            lista={subcategorias.filter((s) => !bajas.includes(s.id))}
+            altas={altas}
+            disabled={enviando}
+            onAlta={(nueva) => setAltas((lista) => [...lista, nueva])}
+            onQuitarAlta={(nueva) => setAltas((lista) => lista.filter((x) => x !== nueva))}
+            onBaja={(id) => setBajas((lista) => [...lista, id])}
+          />
         )}
         <div className="fila-botones">
           <button type="button" className="boton" onClick={onCerrar}>
@@ -183,34 +204,28 @@ function FormularioCategoria({
 }
 
 interface PropsSubcategorias {
-  categoriaId: string;
   lista: Subcategoria[];
-  onCambio: () => void;
+  altas: string[];
+  disabled: boolean;
+  onAlta: (nombre: string) => void;
+  onQuitarAlta: (nombre: string) => void;
+  onBaja: (id: string) => void;
 }
 
-/** Cambia al momento, sin esperar a "Guardar": cada alta o baja es una operación suelta. */
-function Subcategorias({ categoriaId, lista, onCambio }: PropsSubcategorias) {
+function Subcategorias({ lista, altas, disabled, onAlta, onQuitarAlta, onBaja }: PropsSubcategorias) {
   const [nombre, setNombre] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [ocupado, setOcupado] = useState(false);
 
-  async function ejecutar(accion: () => Promise<void>) {
-    setOcupado(true);
-    setError(null);
-    try {
-      await accion();
-      onCambio();
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setOcupado(false);
-    }
-  }
-
-  async function anadir() {
+  function anadir() {
     const limpio = nombre.trim();
     if (!limpio) return;
-    await ejecutar(() => crearSubcategoria(categoriaId, limpio));
+    const iguales = (otro: string) => otro.toLowerCase() === limpio.toLowerCase();
+    if (altas.some(iguales) || lista.some((s) => iguales(s.nombre))) {
+      setError('Ya hay una subcategoría con ese nombre.');
+      return;
+    }
+    setError(null);
+    onAlta(limpio);
     setNombre('');
   }
 
@@ -224,17 +239,31 @@ function Subcategorias({ categoriaId, lista, onCambio }: PropsSubcategorias) {
             <BotonBorrar
               className="boton-icono boton-peligro"
               ariaLabel={`Borrar ${s.nombre}`}
-              disabled={ocupado}
+              disabled={disabled}
               titulo={`¿Borrar la subcategoría «${s.nombre}»?`}
-              detalle="Los movimientos se quedan en la categoría, sin subcategoría."
-              onConfirmar={() => ejecutar(() => borrarSubcategoria(s.id))}
+              detalle="Se borrará al guardar. Los movimientos se quedan en la categoría, sin subcategoría."
+              onConfirmar={() => onBaja(s.id)}
             >
               <IconoPapelera />
             </BotonBorrar>
           </li>
         ))}
+        {altas.map((alta) => (
+          <li key={alta} className="fila-subcategoria">
+            <span>{alta}</span>
+            <button
+              type="button"
+              className="boton-icono boton-peligro"
+              aria-label={`Quitar ${alta}`}
+              disabled={disabled}
+              onClick={() => onQuitarAlta(alta)}
+            >
+              <IconoPapelera />
+            </button>
+          </li>
+        ))}
       </ul>
-      {lista.length === 0 && <p className="ayuda">Aún no tiene subcategorías.</p>}
+      {lista.length === 0 && altas.length === 0 && <p className="ayuda">Aún no tiene subcategorías.</p>}
       <div className="fila-campos">
         <input
           aria-label="Nueva subcategoría"
@@ -249,7 +278,7 @@ function Subcategorias({ categoriaId, lista, onCambio }: PropsSubcategorias) {
             }
           }}
         />
-        <button type="button" className="boton" disabled={ocupado || !nombre.trim()} onClick={anadir}>
+        <button type="button" className="boton" disabled={disabled || !nombre.trim()} onClick={anadir}>
           Añadir
         </button>
       </div>

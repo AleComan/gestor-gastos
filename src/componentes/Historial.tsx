@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { diaCorto } from '../lib/fechas';
 import { agruparPorDia, filtrarHistorial } from '../lib/historial';
 import { formatearEuros } from '../lib/importes';
@@ -39,6 +39,7 @@ export function Historial({
 }: Props) {
   const [busqueda, setBusqueda] = useState('');
   const [eligiendo, setEligiendo] = useState(false);
+  const refBusqueda = useRef<HTMLInputElement>(null);
 
   const porId = new Map(categorias.map((c) => [c.id, c]));
   const nombresSub = new Map(subcategorias.map((s) => [s.id, s.nombre]));
@@ -64,6 +65,7 @@ export function Historial({
       <div className="buscador">
         <IconoBuscar />
         <input
+          ref={refBusqueda}
           type="search"
           aria-label="Buscar en este mes"
           placeholder="Buscar en este mes"
@@ -72,6 +74,19 @@ export function Historial({
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
         />
+        {busqueda && (
+          <button
+            type="button"
+            className="boton-icono"
+            aria-label="Vaciar la búsqueda"
+            onClick={() => {
+              setBusqueda('');
+              refBusqueda.current?.focus();
+            }}
+          >
+            <IconoCerrar />
+          </button>
+        )}
         {filtro ? (
           <button
             type="button"
