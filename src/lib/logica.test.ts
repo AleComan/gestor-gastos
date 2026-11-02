@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { corregirEnCola, crearId, etiquetasCola, fusionarCola } from './cola';
+import { corregirEnCola, crearId, describirApunte, etiquetasCola, fusionarCola } from './cola';
 import { generarCsv } from './csv';
 import { esSinConexion, mensajeError } from './errores';
 import { diaAnterior, diaCorto, fechaCorta, hoy, sumarMeses } from './fechas';
@@ -18,6 +18,7 @@ import {
   categoriasFrecuentes,
   evolucion,
   gastosPorCategoria,
+  huecosRejilla,
   importesHabituales,
   ordenarCategorias,
   reparto503020,
@@ -500,6 +501,46 @@ describe('diaAnterior', () => {
     expect(diaAnterior('2026-11-01')).toBe('2026-10-31');
     expect(diaAnterior('2026-01-01')).toBe('2025-12-31');
     expect(diaAnterior('2024-03-01')).toBe('2024-02-29');
+  });
+});
+
+describe('huecosRejilla', () => {
+  const usos = (id: string, n: number) => Array.from({ length: n }, () => mov({ categoria_id: id }));
+  const todas = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+  const anterior = ['a', 'b', 'c'];
+
+  it('la primera vez elige las más usadas, en el orden de siempre', () => {
+    expect(huecosRejilla([], [...usos('g', 5), ...usos('c', 3)], 'gasto', todas, 3)).toEqual(['a', 'c', 'g']);
+  });
+
+  it('conserva cada categoría en su hueco si nada se usa bastante más', () => {
+    const movs = [...usos('a', 2), ...usos('b', 3), ...usos('c', 1), ...usos('g', 2)];
+    expect(huecosRejilla(anterior, movs, 'gasto', todas, 3)).toEqual(anterior);
+  });
+
+  it('una nueva ocupa solo el hueco de la menos usada', () => {
+    const movs = [...usos('a', 5), ...usos('b', 1), ...usos('c', 4), ...usos('g', 3)];
+    expect(huecosRejilla(anterior, movs, 'gasto', todas, 3)).toEqual(['a', 'g', 'c']);
+  });
+
+  it('una categoría borrada deja su hueco a la más usada de fuera', () => {
+    const movs = [...usos('a', 2), ...usos('c', 2), ...usos('f', 2)];
+    expect(huecosRejilla(anterior, movs, 'gasto', ['a', 'c', 'd', 'e', 'f'], 3)).toEqual(['a', 'f', 'c']);
+  });
+
+  it('no repite categorías aunque cambien varias a la vez', () => {
+    const movs = [...usos('e', 9), ...usos('f', 8), ...usos('g', 7)];
+    const huecos = huecosRejilla(anterior, movs, 'gasto', todas, 3);
+    expect(new Set(huecos).size).toBe(3);
+    expect([...huecos].sort()).toEqual(['e', 'f', 'g']);
+  });
+});
+
+describe('describirApunte', () => {
+  it('usa la nota o, si no hay, la categoría', () => {
+    const texto = (m: Movimiento) => describirApunte(m, [comida]).replace(/\s/g, ' ');
+    expect(texto(mov({ categoria_id: 'c1', importe_centimos: 240 }))).toBe('Restaurantes, 2,40 €');
+    expect(texto(mov({ descripcion: 'Cena', importe_centimos: 240 }))).toBe('Cena, 2,40 €');
   });
 });
 

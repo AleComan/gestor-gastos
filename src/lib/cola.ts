@@ -1,7 +1,9 @@
-import type { Categoria, DatosMovimiento, Movimiento, Subcategoria } from './tipos';
+import { formatearEuros } from './importes';
+import type { Categoria, DatosMovimiento, Movimiento, Subcategoria, Tipo } from './tipos';
 
 const CLAVE_COLA = 'libreta.cola';
 const CLAVE_DATOS = 'libreta.datos';
+const CLAVE_REJILLA = 'libreta.rejilla';
 
 export interface DatosGuardados {
   categorias: Categoria[];
@@ -67,6 +69,21 @@ export function etiquetasCola(
     else if (sinRed) etiquetas.set(m.id, 'En el móvil');
   }
   return etiquetas;
+}
+
+/** Cómo nombrar un apunte en un aviso: "Cafés, 2,40 €". */
+export function describirApunte(m: Movimiento, categorias: Categoria[]): string {
+  const nombre = m.descripcion || categorias.find((c) => c.id === m.categoria_id)?.nombre || 'Un movimiento';
+  return `${nombre}, ${formatearEuros(m.importe_centimos)}`;
+}
+
+/** Qué categoría ocupa cada hueco de la rejilla. Se queda en el móvil: cada uno aprende la suya. */
+export function leerRejilla(tipo: Tipo): string[] {
+  return leer<Partial<Record<Tipo, string[]>>>(CLAVE_REJILLA, {})[tipo] ?? [];
+}
+
+export function guardarRejilla(tipo: Tipo, huecos: string[]): void {
+  escribir(CLAVE_REJILLA, { ...leer<Partial<Record<Tipo, string[]>>>(CLAVE_REJILLA, {}), [tipo]: huecos });
 }
 
 export function leerDatos(): DatosGuardados {

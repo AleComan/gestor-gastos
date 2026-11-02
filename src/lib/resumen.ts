@@ -115,17 +115,65 @@ const USOS_MINIMOS = 2;
 
 /** Ids de las categorías más usadas en los últimos movimientos del tipo dado, de más a menos. Pide al menos dos usos. */
 export function categoriasFrecuentes(movimientos: Movimiento[], tipo: Tipo, cuantas = 4): string[] {
+  return [...usosRecientes(movimientos, tipo)]
+    .filter(([, n]) => n >= USOS_MINIMOS)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, cuantas)
+    .map(([id]) => id);
+}
+
+function usosRecientes(movimientos: Movimiento[], tipo: Tipo): Map<string, number> {
   const usos = new Map<string, number>();
   movimientos
     .filter((m) => m.tipo === tipo)
     .sort((a, b) => b.fecha.localeCompare(a.fecha))
     .slice(0, MOVIMIENTOS_RECIENTES)
     .forEach((m) => usos.set(m.categoria_id, (usos.get(m.categoria_id) ?? 0) + 1));
-  return [...usos]
-    .filter(([, n]) => n >= USOS_MINIMOS)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, cuantas)
-    .map(([id]) => id);
+  return usos;
+}
+
+/** Cuántos usos más necesita una categoría para quitarle el hueco a otra: un gasto suelto no mueve la rejilla. */
+const MARGEN_CAMBIO_HUECO = 2;
+
+/**
+ * Las categorías de la rejilla, hueco a hueco. Cada una conserva su sitio para que el pulgar lo aprenda:
+ * una nueva solo entra si se usa bastante más que la menos usada, y ocupa exactamente su hueco.
+ */
+export function huecosRejilla(
+  anterior: string[],
+  movimientos: Movimiento[],
+  tipo: Tipo,
+  disponibles: string[],
+  huecos: number,
+): string[] {
+  const validos = anterior.filter((id) => disponibles.includes(id));
+  if (validos.length === 0) {
+    const elegidas = categoriasFrecuentes(movimientos, tipo, huecos);
+    for (const id of disponibles) {
+      if (elegidas.length >= huecos) break;
+      if (!elegidas.includes(id)) elegidas.push(id);
+    }
+    return disponibles.filter((id) => elegidas.includes(id));
+  }
+
+  const usos = usosRecientes(movimientos, tipo);
+  const uso = (id: string) => usos.get(id) ?? 0;
+  const fuera = disponibles.filter((id) => !validos.includes(id)).sort((a, b) => uso(b) - uso(a));
+  // Una categoría borrada deja su hueco a la más usada de las que están fuera.
+  const celdas = anterior
+    .slice(0, huecos)
+    .map((id) => (disponibles.includes(id) ? id : fuera.shift()))
+    .filter((id) => id !== undefined);
+  while (celdas.length < huecos && fuera.length > 0) celdas.push(fuera.shift()!);
+
+  while (fuera.length > 0) {
+    const menosUsada = celdas.reduce((min, id) => (uso(id) < uso(min) ? id : min));
+    if (uso(fuera[0]) - uso(menosUsada) < MARGEN_CAMBIO_HUECO) break;
+    celdas[celdas.indexOf(menosUsada)] = fuera.shift()!;
+    fuera.push(menosUsada);
+    fuera.sort((a, b) => uso(b) - uso(a));
+  }
+  return celdas;
 }
 
 /** Lo que más se repite en una categoría, en céntimos: a igualdad, lo más reciente. Sin recurrentes ni gastos con parte, porque ahí el importe no es lo que se teclea. */

@@ -8,7 +8,8 @@ import {
   primeraTeclaAlEditar,
   teclearImporte,
 } from '../lib/importes';
-import { categoriasFrecuentes, importesHabituales } from '../lib/resumen';
+import { describirApunte, guardarRejilla, leerRejilla } from '../lib/cola';
+import { huecosRejilla, importesHabituales } from '../lib/resumen';
 import {
   type Categoria,
   type DatosMovimiento,
@@ -39,6 +40,7 @@ const CELDAS_CATEGORIA = 6;
 const TECLAS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', 'borrar'];
 const LARGO_CIFRA_NORMAL = 8;
 const SIN_TOQUE_DESHACER_MS = 500;
+const AUSENCIA_VUELVE_A_HOY_MS = 5 * 60 * 1000;
 
 interface Props {
   categorias: Categoria[];
@@ -114,6 +116,18 @@ export function FormularioMovimiento({
     refDia.current = dia;
   }, [dia, inicial]);
 
+  // Otro día elegido sirve para una tanda seguida; tras un rato fuera, el gasto siguiente ya es de hoy.
+  useEffect(() => {
+    if (inicial) return;
+    let salidaEn = 0;
+    function alCambiarVisibilidad() {
+      if (document.visibilityState === 'hidden') salidaEn = Date.now();
+      else if (salidaEn && Date.now() - salidaEn >= AUSENCIA_VUELVE_A_HOY_MS) setFecha(hoy());
+    }
+    document.addEventListener('visibilitychange', alCambiarVisibilidad);
+    return () => document.removeEventListener('visibilitychange', alCambiarVisibilidad);
+  }, [inicial]);
+
   useEffect(() => {
     if (!ultimo) return;
     const temporizador = setTimeout(() => setUltimo(null), DURACION_DESHACER_MS);
@@ -133,29 +147,34 @@ export function FormularioMovimiento({
         .reverse();
   const gastadoDia = renglones.reduce((s, m) => s + (m.tipo === 'gasto' ? m.importe_centimos : 0), 0);
 
-  // Lo último queda abajo, justo encima del importe que se va a escribir.
+  // Lo último queda abajo, justo encima del importe que se va a escribir. Un aviso encoge la lista.
   useLayoutEffect(() => {
     const lista = refRenglones.current;
     if (lista) lista.scrollTop = lista.scrollHeight;
-  }, [renglones.length, fecha]);
+  }, [renglones.length, fecha, Boolean(avisos), Boolean(error)]);
 
   const delTipo = categorias.filter((c) => c.tipo === tipo);
   const subsDeCategoria = subcategorias.filter((s) => s.categoria_id === categoriaId);
   const cabenTodas = delTipo.length <= CELDAS_CATEGORIA;
-  // En su orden de siempre, no por uso: cada una se queda en su sitio y se encuentra sin mirar.
-  const enRejilla = (() => {
-    if (cabenTodas) return delTipo;
-    const huecos = CELDAS_CATEGORIA - 1;
-    const elegidas = categoriasFrecuentes(movimientos, tipo, huecos);
-    for (const c of delTipo) {
-      if (elegidas.length >= huecos) break;
-      if (!elegidas.includes(c.id)) elegidas.push(c.id);
-    }
-    if (categoriaId && !elegidas.includes(categoriaId) && porId.get(categoriaId)?.tipo === tipo) {
-      elegidas[huecos - 1] = categoriaId;
-    }
-    return delTipo.filter((c) => elegidas.includes(c.id));
-  })();
+  // Cada una se queda en su hueco y se encuentra sin mirar.
+  const enRejilla = cabenTodas
+    ? delTipo
+    : huecosRejilla(
+        leerRejilla(tipo),
+        movimientos,
+        tipo,
+        delTipo.map((c) => c.id),
+        CELDAS_CATEGORIA - 1,
+      ).map((id) => porId.get(id)!);
+  const claveRejilla = enRejilla.map((c) => c.id).join();
+  // Elegir una categoría de fuera no la mete en la rejilla: se enseña en la celda de Todas.
+  const elegidaFuera = enRejilla.some((c) => c.id === categoriaId)
+    ? undefined
+    : delTipo.find((c) => c.id === categoriaId);
+
+  useEffect(() => {
+    if (!inicial && !cargando && !cabenTodas) guardarRejilla(tipo, claveRejilla.split(','));
+  }, [inicial, cargando, cabenTodas, tipo, claveRejilla]);
 
   const habituales = !inicial && !total && categoriaId ? importesHabituales(movimientos, categoriaId) : [];
   const totalCentimos = parsearImporte(total) ?? 0;
@@ -305,7 +324,7 @@ export function FormularioMovimiento({
             className="boton-icono boton-peligro"
             ariaLabel="Borrar movimiento"
             disabled={enviando}
-            titulo={`¿Borrar ${inicial.descripcion || porId.get(inicial.categoria_id)?.nombre}, ${formatearEuros(inicial.importe_centimos)}?`}
+            titulo={`¿Borrar ${describirApunte(inicial, categorias)}?`}
             detalle="No se puede deshacer."
             onConfirmar={borrar}
           >
@@ -415,9 +434,14 @@ export function FormularioMovimiento({
       <div className="categorias" role="group" aria-label="Categoría">
         {enRejilla.map(celda)}
         {!cabenTodas && (
-          <button type="button" className="categoria" onClick={() => setHoja('categorias')}>
-            <IconoTodas />
-            <span className="categoria-nombre">Todas</span>
+          <button
+            type="button"
+            className="categoria"
+            aria-pressed={Boolean(elegidaFuera)}
+            onClick={() => setHoja('categorias')}
+          >
+            {elegidaFuera ? <IconoCategoria valor={elegidaFuera.icono} /> : <IconoTodas />}
+            <span className="categoria-nombre">{elegidaFuera?.nombre ?? 'Todas'}</span>
           </button>
         )}
         {delTipo.length === 0 && !cargando && !fallo && (

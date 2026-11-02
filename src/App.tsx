@@ -22,6 +22,7 @@ import {
 import {
   corregirEnCola,
   crearId,
+  describirApunte,
   etiquetasCola,
   fusionarCola,
   guardarCola,
@@ -82,6 +83,7 @@ function Principal({ email }: { email: string }) {
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [rechazados, setRechazados] = useState<string[]>([]);
+  const [rechazo, setRechazo] = useState<{ id: string; texto: string } | null>(null);
   const [editando, setEditando] = useState<Movimiento | null>(null);
   const [filtro, setFiltro] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
@@ -115,6 +117,7 @@ function Principal({ email }: { email: string }) {
         guardarCola(restantes);
         setCola(restantes);
         setRechazados((lista) => lista.filter((id) => id !== siguiente.id));
+        setRechazo((actual) => (actual?.id === siguiente.id ? null : actual));
         // Sale de la cola antes de que llegue la recarga: así no desaparece de la lista entretanto.
         if (actual) {
           setRecientes((lista) => [actual, ...lista]);
@@ -128,7 +131,10 @@ function Principal({ email }: { email: string }) {
         }
         setRechazados((lista) => [...lista.filter((id) => id !== siguiente.id), siguiente.id]);
         console.error(e);
-        setAviso('No se ha podido subir un movimiento. Tócalo en la lista para corregirlo o borrarlo.');
+        setRechazo({
+          id: siguiente.id,
+          texto: `No se ha podido subir ${describirApunte(siguiente, leerDatos().categorias)}. Tócalo para corregirlo o borrarlo.`,
+        });
       }
     }
     refSubiendo.current = false;
@@ -259,7 +265,7 @@ function Principal({ email }: { email: string }) {
     const restantes = leerCola().filter((m) => m.id !== id);
     guardarCola(restantes);
     setCola(restantes);
-    setAviso(null);
+    setRechazo((actual) => (actual?.id === id ? null : actual));
     try {
       // Aunque estuviera en la cola, su subida puede haber llegado justo antes de deshacer.
       await borrarMovimiento(id);
@@ -276,7 +282,7 @@ function Principal({ email }: { email: string }) {
       const nueva = corregirEnCola(enCola, id, datos);
       guardarCola(nueva);
       setCola(nueva);
-      setAviso(null);
+      setRechazo((actual) => (actual?.id === id ? null : actual));
       subirCola();
       return;
     }
@@ -318,9 +324,11 @@ function Principal({ email }: { email: string }) {
     setFiltro(categoriaId);
   }
 
-  const avisos = (
+  const errorCarga = error && <AvisoError onReintentar={reintentar}>{error}</AvisoError>;
+  const avisos = (error || rechazo || aviso) && (
     <>
-      {error && <AvisoError onReintentar={reintentar}>{error}</AvisoError>}
+      {errorCarga}
+      {rechazo && <AvisoError onCerrar={() => setRechazo(null)}>{rechazo.texto}</AvisoError>}
       {aviso && (
         <AvisoError onReintentar={reintentar} onCerrar={() => setAviso(null)}>
           {aviso}
@@ -341,7 +349,7 @@ function Principal({ email }: { email: string }) {
             movimientos={fusionarCola(recientes, cola)}
             dia={dia}
             inicial={editando}
-            avisos={avisos}
+            avisos={errorCarga}
             onGuardado={terminarEdicion}
             onActualizar={actualizar}
             onBorrar={borrar}
