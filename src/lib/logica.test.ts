@@ -5,7 +5,14 @@ import { esSinConexion, mensajeError } from './errores';
 import { diaAnterior, diaCorto, fechaCorta, hoy, sumarMeses } from './fechas';
 import { agruparPorDia, filtrarHistorial } from './historial';
 import { claveIcono } from './iconos';
-import { centimosATexto, formatearEuros, importeParaVer, parsearImporte, teclearImporte } from './importes';
+import {
+  centimosATexto,
+  formatearEuros,
+  importeParaVer,
+  parsearImporte,
+  primeraTeclaAlEditar,
+  teclearImporte,
+} from './importes';
 import { diaTrasEditar, fechaEnMes, ocurrenciasPendientes } from './recurrentes';
 import {
   categoriasFrecuentes,
@@ -169,6 +176,17 @@ describe('teclearImporte', () => {
   it('borra de una en una', () => {
     expect(teclear(['borrar'], '12,5')).toBe('12,');
     expect(teclear(['borrar'], '')).toBe('');
+  });
+});
+
+describe('primeraTeclaAlEditar', () => {
+  it('empieza un importe nuevo con una cifra o la coma', () => {
+    expect(primeraTeclaAlEditar('7,00', '5')).toBe('5');
+    expect(primeraTeclaAlEditar('7,00', ',')).toBe('0,');
+  });
+
+  it('con borrar corrige el importe que había', () => {
+    expect(primeraTeclaAlEditar('7,00', 'borrar')).toBe('7,0');
   });
 });
 

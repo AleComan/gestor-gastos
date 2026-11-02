@@ -5,6 +5,7 @@ import {
   formatearEuros,
   importeParaVer,
   parsearImporte,
+  primeraTeclaAlEditar,
   teclearImporte,
 } from '../lib/importes';
 import { categoriasFrecuentes, importesHabituales } from '../lib/resumen';
@@ -87,6 +88,8 @@ export function FormularioMovimiento({
   const [total, setTotal] = useState(() =>
     inicial ? centimosATexto(inicial.pagado_centimos ?? inicial.importe_centimos) : '',
   );
+  // Al editar, el importe abre con los decimales llenos: si la primera cifra se añadiera, se ignoraría.
+  const [importeIntacto, setImporteIntacto] = useState(Boolean(inicial));
   const [dividido, setDividido] = useState(inicial?.pagado_centimos != null);
   const [miParte, setMiParte] = useState(() =>
     inicial?.pagado_centimos != null ? centimosATexto(inicial.importe_centimos) : '',
@@ -462,7 +465,10 @@ export function FormularioMovimiento({
             type="button"
             aria-label={tecla === 'borrar' ? 'Borrar' : tecla === ',' ? 'Coma' : undefined}
             onClick={() => {
-              setTotal((actual) => teclearImporte(actual, tecla));
+              setTotal((actual) =>
+                importeIntacto ? primeraTeclaAlEditar(actual, tecla) : teclearImporte(actual, tecla),
+              );
+              setImporteIntacto(false);
               setError(null);
             }}
           >

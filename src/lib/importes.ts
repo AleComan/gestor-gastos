@@ -41,6 +41,11 @@ export function teclearImporte(texto: string, tecla: string): string {
   return entera.length < MAX_CIFRAS_ENTERAS ? texto + tecla : texto;
 }
 
+/** La primera tecla al editar: una cifra o la coma empiezan un importe nuevo y borrar corrige el que había. */
+export function primeraTeclaAlEditar(texto: string, tecla: string): string {
+  return teclearImporte(tecla === 'borrar' ? texto : '', tecla);
+}
+
 /** El importe escrito tal como se lee, con los miles separados: "1250,5" -> "1.250,5". */
 export function importeParaVer(texto: string): string {
   const [entera, ...resto] = texto.split(',');

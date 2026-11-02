@@ -206,7 +206,7 @@ Opciones excluyentes dentro de una línea de tinta de 1 px y 44 px de alto. Un �
 Tres columnas de celdas, porque los nombres reales son largos, separadas por renglones, con icono encima y nombre debajo en hasta dos líneas. Una línea de tinta abre la rejilla. El selector de iconos sigue la misma idea, con celdas de 44 px y la elegida rellena de acción.
 
 ### Apuntar
-Ocupa justo la pantalla, sin desplazar la página: tipo y fecha arriba, la página del día en el espacio que sobre, el importe, seis celdas de categoría, teclado numérico propio y un botón que dice qué va a apuntar o qué falta. Editar usa la misma pantalla, con cerrar y borrar arriba. En pantallas de menos de 640 px de alto la página del día se queda en su último renglón, para que apuntar quepa entero y guardar se siga viendo y se pueda deshacer.
+Ocupa justo la pantalla, sin desplazar la página: tipo y fecha arriba, la página del día en el espacio que sobre, el importe, seis celdas de categoría, teclado numérico propio y un botón que dice qué va a apuntar o qué falta. Editar usa la misma pantalla, con cerrar y borrar arriba; la primera cifra que se teclea sustituye el importe, y borrar lo corrige. En pantallas de menos de 640 px de alto la página del día se queda en su último renglón, para que apuntar quepa entero y guardar se siga viendo y se pueda deshacer.
 
 **El gesto propio de la app:** al guardar no sale un aviso, sino que el renglón se escribe de izquierda a derecha en 0,5 s en la página del día, con Deshacer al lado durante 8 s. Mientras no se escribe otro importe, Deshacer también está junto al botón principal, al alcance del pulgar.
 
