@@ -1858,6 +1858,10 @@ body:has(.pagina-login) {
 :root[data-transicion='abrir']::view-transition-old(login-hoja) {
   animation: hoja-se-va var(--normal) cubic-bezier(0.55, 0, 1, 0.45) both;
 }
+:root[data-transicion='abrir']::view-transition-image-pair(root) {
+  /* La vista está delante del centro de la pantalla, como quien sostiene la libreta. */
+  perspective: 1000px;
+}
 :root[data-transicion='abrir']::view-transition-old(root) {
   z-index: 1;
   transform-origin: left center;
@@ -1874,7 +1878,8 @@ body:has(.pagina-login) {
 }
 @keyframes tapa-se-abre {
   to {
-    transform: perspective(1600px) rotateY(88deg);
+    /* Negativo: el borde derecho sale de la pantalla hacia quien mira, y la tapa se pierde al pasar de canto. */
+    transform: rotateY(-100deg);
     filter: brightness(0.75);
   }
 }
