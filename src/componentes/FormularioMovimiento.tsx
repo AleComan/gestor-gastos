@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react';
 import { flushSync } from 'react-dom';
+import { sinMovimiento } from '../lib/transicion';
 import { diaAnterior, fechaCorta, hoy } from '../lib/fechas';
 import {
   centimosATexto,
@@ -51,8 +52,6 @@ const SIN_TOQUE_DESHACER_MS = 500;
 const AUSENCIA_VUELVE_A_HOY_MS = 5 * 60 * 1000;
 // Lo que dura el tachado al deshacer, igual que `--normal`.
 const TACHAR_MS = 300;
-
-const sinMovimiento = () => document.documentElement.dataset.movimiento === 'reducido';
 
 interface Props {
   categorias: Categoria[];

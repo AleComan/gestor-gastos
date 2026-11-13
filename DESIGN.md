@@ -267,7 +267,7 @@ Mientras cargan, renglones en blanco sin animación. Una página vacía dice qu�
 
 ### Navigation
 
-Barra acoplada abajo en la tapa, con cuatro pestañas de icono y etiqueta. La activa tiene fondo de papel y se une a la página de arriba; ese fondo se desliza a la pestaña elegida en 0,3 s. En oscuro, una línea fina (`--linea-tapa`) separa la barra de la página y la activa la corta.
+Barra acoplada abajo en la tapa, con cuatro pestañas de icono y etiqueta. La activa tiene fondo de papel y se une a la página de arriba; ese fondo se desliza a la pestaña elegida en 0,3 s. A la vez la página se desliza 24 px hacia el lado de la pestaña elegida: la que se va desaparece en 0,15 s y la nueva entra en 0,3 s. La barra y el selector de mes, si las dos pestañas lo tienen, se quedan quietos. En oscuro, una línea fina (`--linea-tapa`) separa la barra de la página y la activa la corta.
 
 ### Hojas inferiores
 

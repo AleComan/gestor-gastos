@@ -1739,6 +1739,40 @@ body:has(.pagina-login) {
   animation-duration: var(--normal);
   animation-timing-function: var(--salida);
 }
+/* Al cambiar de pestaña la página se desliza hacia el lado de la elegida; la barra de abajo no se mueve. */
+:root[data-direccion] .pagina {
+  view-transition-name: pagina;
+}
+/* Historial y Resumen comparten el mes de arriba: se queda quieto. */
+:root[data-direccion] .selector-mes {
+  view-transition-name: selector-mes;
+}
+:root[data-direccion='atras'] {
+  --sentido: -1;
+}
+:root[data-direccion]::view-transition-old(root),
+:root[data-direccion]::view-transition-new(root),
+:root[data-direccion]::view-transition-group(pagina) {
+  animation: none;
+}
+:root[data-direccion]::view-transition-old(pagina) {
+  animation: salir-pagina var(--rapido) var(--salida) both;
+}
+:root[data-direccion]::view-transition-new(pagina) {
+  animation: entrar-pagina var(--normal) var(--salida) both;
+}
+@keyframes salir-pagina {
+  to {
+    opacity: 0;
+    translate: calc(var(--sentido, 1) * -24px) 0;
+  }
+}
+@keyframes entrar-pagina {
+  from {
+    opacity: 0;
+    translate: calc(var(--sentido, 1) * 24px) 0;
+  }
+}
 /* Mientras dura, los toques llegan a la página y no a la animación: se puede seguir tecleando. */
 :root::view-transition {
   pointer-events: none;

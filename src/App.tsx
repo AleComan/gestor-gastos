@@ -35,6 +35,7 @@ import { esSinConexion } from './lib/errores';
 import { hoy, mesDe, sumarMeses } from './lib/fechas';
 import { MESES_EVOLUCION, ordenarCategorias } from './lib/resumen';
 import type { Categoria, DatosMovimiento, Movimiento, Subcategoria } from './lib/tipos';
+import { conTransicion } from './lib/transicion';
 
 type Pestana = 'apuntar' | 'historial' | 'resumen' | 'ajustes';
 
@@ -345,16 +346,22 @@ function Principal({ email }: { email: string }) {
     recargar();
   }
 
-  function cambiarPestana(nueva: Pestana) {
-    setPestana(nueva);
-    setFiltro(null);
-    refScroll.current = 0;
-    window.scrollTo(0, 0);
+  function cambiarPestana(nueva: Pestana, filtroNuevo: string | null = null) {
+    function cambiar() {
+      setPestana(nueva);
+      setFiltro(filtroNuevo);
+      refScroll.current = 0;
+      window.scrollTo(0, 0);
+    }
+    const antes = PESTANAS.findIndex((p) => p.id === pestana);
+    const despues = PESTANAS.findIndex((p) => p.id === nueva);
+    // La página se desliza hacia el lado de la pestaña elegida.
+    if (antes === despues) cambiar();
+    else conTransicion(cambiar, despues > antes ? 'adelante' : 'atras');
   }
 
   function verCategoria(categoriaId: string) {
-    cambiarPestana('historial');
-    setFiltro(categoriaId);
+    cambiarPestana('historial', categoriaId);
   }
 
   const errorCarga = error && <AvisoError onReintentar={reintentar}>{error}</AvisoError>;
