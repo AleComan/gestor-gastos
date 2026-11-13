@@ -15,7 +15,7 @@ import { diaAnterior, diaCorto, fechaCorta, hoy, sumarMeses } from './fechas';
 import { agruparPorDia, filtrarHistorial } from './historial';
 import { claveIcono } from './iconos';
 import { centimosATexto, formatearEuros, importeParaVer, parsearImporte, teclearImporte } from './importes';
-import { diaTrasEditar, fechaEnMes, ocurrenciasPendientes } from './recurrentes';
+import { diaTrasEditar, fechaEnMes, movimientosDeRegla, ocurrenciasPendientes } from './recurrentes';
 import {
   categoriasFrecuentes,
   evolucion,
@@ -689,5 +689,26 @@ describe('mensajeRegistro', () => {
     ).toMatch(/no está invitado/);
     expect(mensajeRegistro({ message: 'Failed to fetch' })).toMatch(/Sin conexión/);
     expect(mensajeRegistro({ message: 'Otra cosa' })).toBe('No se pudo crear la cuenta. Otra cosa');
+  });
+});
+
+describe('movimientosDeRegla', () => {
+  it('copia la regla en cada fecha, subcategoría incluida', () => {
+    const regla = {
+      id: 'r1',
+      tipo: 'gasto',
+      categoria_id: 'c1',
+      subcategoria_id: 's1',
+      importe_centimos: 65000,
+      descripcion: 'Alquiler',
+      tipo_gasto: 'fijo',
+      dia_del_mes: 1,
+      proxima: '2026-11-01',
+      activa: true,
+    } as const;
+    expect(movimientosDeRegla(regla, ['2026-11-01', '2026-12-01'])).toEqual([
+      expect.objectContaining({ fecha: '2026-11-01', subcategoria_id: 's1', recurrente_id: 'r1' }),
+      expect.objectContaining({ fecha: '2026-12-01', subcategoria_id: 's1', importe_centimos: 65000 }),
+    ]);
   });
 });

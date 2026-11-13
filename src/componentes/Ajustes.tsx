@@ -76,7 +76,7 @@ export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
         {seccion === 'categorias' ? (
           <Categorias categorias={categorias} subcategorias={subcategorias} onCambio={onCambio} />
         ) : seccion === 'recurrentes' ? (
-          <Recurrentes categorias={categorias} onCambio={onCambio} />
+          <Recurrentes categorias={categorias} subcategorias={subcategorias} onCambio={onCambio} />
         ) : (
           <Personalizacion />
         )}

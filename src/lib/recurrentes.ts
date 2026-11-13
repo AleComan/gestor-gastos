@@ -1,4 +1,5 @@
 import { mesDe, sumarMeses } from './fechas';
+import type { Recurrente } from './tipos';
 
 /** Tope por pasada, para no crear cientos de filas de golpe si la fecha de inicio es muy antigua. */
 const MAX_OCURRENCIAS = 120;
@@ -39,4 +40,19 @@ export function ocurrenciasPendientes(
     fecha = fechaEnMes(mes, dia);
   }
   return { fechas, siguiente: fecha };
+}
+
+/** Los movimientos que crea una regla en esas fechas: copian todo lo suyo, subcategoría incluida. */
+export function movimientosDeRegla(regla: Recurrente, fechas: string[]) {
+  return fechas.map((fecha) => ({
+    tipo: regla.tipo,
+    categoria_id: regla.categoria_id,
+    subcategoria_id: regla.subcategoria_id,
+    importe_centimos: regla.importe_centimos,
+    pagado_centimos: null,
+    fecha,
+    descripcion: regla.descripcion,
+    tipo_gasto: regla.tipo_gasto,
+    recurrente_id: regla.id,
+  }));
 }

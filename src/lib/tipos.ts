@@ -50,6 +50,7 @@ export interface Recurrente {
   importe_centimos: number;
   descripcion: string | null;
   tipo_gasto: TipoGasto | null;
+  subcategoria_id: string | null;
   dia_del_mes: number;
   /** Fecha de la próxima ocurrencia que aún no se ha creado. */
   proxima: string;

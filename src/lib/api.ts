@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { mensajeError } from './errores';
 import { hoy } from './fechas';
-import { ocurrenciasPendientes } from './recurrentes';
+import { movimientosDeRegla, ocurrenciasPendientes } from './recurrentes';
 import type {
   Categoria,
   DatosMovimiento,
@@ -25,7 +25,7 @@ const TAM_PAGINA = 1000;
 const COLUMNAS_MOV =
   'id,tipo,categoria_id,importe_centimos,pagado_centimos,fecha,descripcion,tipo_gasto,subcategoria_id,recurrente_id';
 const COLUMNAS_REC =
-  'id,tipo,categoria_id,importe_centimos,descripcion,tipo_gasto,dia_del_mes,proxima,activa';
+  'id,tipo,categoria_id,importe_centimos,descripcion,tipo_gasto,subcategoria_id,dia_del_mes,proxima,activa';
 
 function comprobar(error: { code?: string; message: string } | null): void {
   if (error) throw new Error(mensajeError(error));
@@ -133,19 +133,12 @@ export async function generarRecurrentes(): Promise<number> {
   for (const regla of data as Recurrente[]) {
     const { fechas, siguiente } = ocurrenciasPendientes(regla.proxima, regla.dia_del_mes, hoy());
     if (fechas.length === 0) continue;
-    const filas = fechas.map((fecha) => ({
-      tipo: regla.tipo,
-      categoria_id: regla.categoria_id,
-      importe_centimos: regla.importe_centimos,
-      pagado_centimos: null,
-      fecha,
-      descripcion: regla.descripcion,
-      tipo_gasto: regla.tipo_gasto,
-      recurrente_id: regla.id,
-    }));
     const { error: errorMov } = await supabase
       .from('movimientos')
-      .upsert(filas, { onConflict: 'recurrente_id,fecha', ignoreDuplicates: true });
+      .upsert(movimientosDeRegla(regla, fechas), {
+        onConflict: 'recurrente_id,fecha',
+        ignoreDuplicates: true,
+      });
     comprobar(errorMov);
     const { error: errorRegla } = await supabase
       .from('recurrentes')

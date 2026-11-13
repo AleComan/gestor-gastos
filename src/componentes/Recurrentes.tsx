@@ -10,7 +10,7 @@ import {
 import { fechaCorta, hoy } from '../lib/fechas';
 import { centimosATexto, parsearImporte } from '../lib/importes';
 import { diaTrasEditar } from '../lib/recurrentes';
-import type { Categoria, Recurrente, Tipo, TipoGasto } from '../lib/tipos';
+import type { Categoria, Recurrente, Subcategoria, Tipo, TipoGasto } from '../lib/tipos';
 import { BotonBorrar } from './BotonBorrar';
 import { Esqueleto, Vacio } from './Estados';
 import { FilaMovimiento } from './FilaMovimiento';
@@ -19,10 +19,11 @@ import { SelectorTipoGasto } from './SelectorTipoGasto';
 
 interface Props {
   categorias: Categoria[];
+  subcategorias: Subcategoria[];
   onCambio: () => void;
 }
 
-export function Recurrentes({ categorias, onCambio }: Props) {
+export function Recurrentes({ categorias, subcategorias, onCambio }: Props) {
   const [reglas, setReglas] = useState<Recurrente[]>([]);
   const [cargando, setCargando] = useState(true);
   const [abierta, setAbierta] = useState<Recurrente | 'nueva' | null>(null);
@@ -44,6 +45,7 @@ export function Recurrentes({ categorias, onCambio }: Props) {
   }, [recargar]);
 
   const porId = new Map(categorias.map((c) => [c.id, c]));
+  const nombresSub = new Map(subcategorias.map((s) => [s.id, s.nombre]));
 
   return (
     <section className="tarjeta">
@@ -63,11 +65,14 @@ export function Recurrentes({ categorias, onCambio }: Props) {
               <FilaMovimiento
                 icono={categoria?.icono}
                 titulo={titulo}
-                detalle={
+                detalle={[
+                  nombresSub.get(r.subcategoria_id ?? ''),
                   r.activa
                     ? `Día ${r.dia_del_mes} · próximo ${fechaCorta(r.proxima)}`
-                    : `En pausa · día ${r.dia_del_mes}`
-                }
+                    : `En pausa · día ${r.dia_del_mes}`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
                 tipo={r.tipo}
                 centimos={r.importe_centimos}
                 onClick={() => setAbierta(r)}
@@ -86,6 +91,7 @@ export function Recurrentes({ categorias, onCambio }: Props) {
       {abierta && (
         <FormularioRecurrente
           categorias={categorias}
+          subcategorias={subcategorias}
           inicial={abierta === 'nueva' ? undefined : abierta}
           onCerrar={() => setAbierta(null)}
           onGuardado={async () => {
@@ -101,14 +107,16 @@ export function Recurrentes({ categorias, onCambio }: Props) {
 
 interface PropsFormulario {
   categorias: Categoria[];
+  subcategorias: Subcategoria[];
   inicial?: Recurrente;
   onCerrar: () => void;
   onGuardado: () => Promise<void>;
 }
 
-function FormularioRecurrente({ categorias, inicial, onCerrar, onGuardado }: PropsFormulario) {
+function FormularioRecurrente({ categorias, subcategorias, inicial, onCerrar, onGuardado }: PropsFormulario) {
   const [tipo, setTipo] = useState<Tipo>(inicial?.tipo ?? 'gasto');
   const [categoriaId, setCategoriaId] = useState(inicial?.categoria_id ?? '');
+  const [subcategoriaId, setSubcategoriaId] = useState(inicial?.subcategoria_id ?? '');
   const [importe, setImporte] = useState(inicial ? centimosATexto(inicial.importe_centimos) : '');
   const [fecha, setFecha] = useState(inicial?.proxima ?? hoy());
   const [descripcion, setDescripcion] = useState(inicial?.descripcion ?? '');
@@ -117,6 +125,7 @@ function FormularioRecurrente({ categorias, inicial, onCerrar, onGuardado }: Pro
   const [enviando, setEnviando] = useState(false);
 
   const delTipo = categorias.filter((c) => c.tipo === tipo);
+  const deLaCategoria = subcategorias.filter((s) => s.categoria_id === categoriaId);
 
   /** Ejecuta una acción sobre la regla; si falla, deja la ventana abierta con el error. */
   async function ejecutar(accion: () => Promise<void>, prefijo = '') {
@@ -147,6 +156,7 @@ function FormularioRecurrente({ categorias, inicial, onCerrar, onGuardado }: Pro
       importe_centimos: centimos,
       descripcion: descripcion.trim() || null,
       tipo_gasto: tipo === 'gasto' ? tipoGasto : null,
+      subcategoria_id: subcategoriaId || null,
       dia_del_mes: inicial ? diaTrasEditar(inicial, fecha) : Number(fecha.slice(8, 10)),
       proxima: fecha,
     };
@@ -177,7 +187,10 @@ function FormularioRecurrente({ categorias, inicial, onCerrar, onGuardado }: Pro
               type="button"
               aria-pressed={tipo === t}
               onClick={() => {
-                if (t !== tipo) setCategoriaId('');
+                if (t !== tipo) {
+                  setCategoriaId('');
+                  setSubcategoriaId('');
+                }
                 setTipo(t);
               }}
             >
@@ -188,7 +201,15 @@ function FormularioRecurrente({ categorias, inicial, onCerrar, onGuardado }: Pro
         {tipo === 'gasto' && <SelectorTipoGasto valor={tipoGasto} onCambio={setTipoGasto} />}
         <label className="campo">
           Categoría
-          <select required value={categoriaId} onChange={(e) => setCategoriaId(e.target.value)}>
+          <select
+            required
+            value={categoriaId}
+            onChange={(e) => {
+              setCategoriaId(e.target.value);
+              // La subcategoría es de una categoría concreta: al cambiarla ya no vale.
+              setSubcategoriaId('');
+            }}
+          >
             <option value="" disabled>
               Elige una
             </option>
@@ -199,6 +220,19 @@ function FormularioRecurrente({ categorias, inicial, onCerrar, onGuardado }: Pro
             ))}
           </select>
         </label>
+        {deLaCategoria.length > 0 && (
+          <label className="campo">
+            Subcategoría (opcional)
+            <select value={subcategoriaId} onChange={(e) => setSubcategoriaId(e.target.value)}>
+              <option value="">Ninguna</option>
+              {deLaCategoria.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.nombre}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <div className="fila-campos">
           <label className="campo">
             Importe (€)
