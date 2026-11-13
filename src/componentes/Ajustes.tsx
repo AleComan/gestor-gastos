@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { cargarMovimientos, supabase } from '../lib/api';
-import { olvidarDatos } from '../lib/cola';
+import { guardarTema, leerTema, olvidarDatos, type Tema } from '../lib/cola';
 import { generarCsv } from '../lib/csv';
 import { hoy } from '../lib/fechas';
 import type { Categoria, Subcategoria } from '../lib/tipos';
@@ -19,10 +19,30 @@ type Seccion = 'categorias' | 'recurrentes';
 
 const TITULOS: Record<Seccion, string> = { categorias: 'Categorías', recurrentes: 'Recurrentes' };
 
+const MODOS: { valor: Tema['modo']; etiqueta: string }[] = [
+  { valor: 'sistema', etiqueta: 'Sistema' },
+  { valor: 'claro', etiqueta: 'Claro' },
+  { valor: 'oscuro', etiqueta: 'Oscuro' },
+];
+
+const PALETAS: { valor: Tema['paleta']; etiqueta: string }[] = [
+  { valor: 'verde', etiqueta: 'Verde' },
+  { valor: 'ciruela', etiqueta: 'Ciruela' },
+  { valor: 'grafito', etiqueta: 'Grafito' },
+  { valor: 'cafe', etiqueta: 'Café' },
+];
+
 export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
   const [seccion, setSeccion] = useState<Seccion | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [exportando, setExportando] = useState(false);
+  const [tema, setTema] = useState(leerTema);
+
+  function cambiarTema(cambio: Partial<Tema>) {
+    const nuevo = { ...tema, ...cambio };
+    guardarTema(nuevo);
+    setTema(nuevo);
+  }
 
   // La tecla atrás del móvil vuelve al menú en vez de salir de la app.
   useEffect(() => {
@@ -101,6 +121,38 @@ export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
             </span>
             <IconoSiguiente />
           </button>
+        </li>
+        <li className="ajuste-tema">
+          <div className="campo">
+            Tema
+            <div className="segmentado segmentado-3" role="group" aria-label="Tema">
+              {MODOS.map((m) => (
+                <button
+                  key={m.valor}
+                  type="button"
+                  aria-pressed={tema.modo === m.valor}
+                  onClick={() => cambiarTema({ modo: m.valor })}
+                >
+                  {m.etiqueta}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="campo">
+            Color de la tapa
+            <div className="segmentado segmentado-4" role="group" aria-label="Color de la tapa">
+              {PALETAS.map((p) => (
+                <button
+                  key={p.valor}
+                  type="button"
+                  aria-pressed={tema.paleta === p.valor}
+                  onClick={() => cambiarTema({ paleta: p.valor })}
+                >
+                  {p.etiqueta}
+                </button>
+              ))}
+            </div>
+          </div>
         </li>
         <li>
           <button className="ajuste" disabled={exportando} onClick={exportar}>

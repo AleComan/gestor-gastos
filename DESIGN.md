@@ -108,6 +108,8 @@ La app es una libreta que se saca del bolsillo y se usa de pie, con una mano: ap
 
 El color trabaja. El papel es el fondo, la tapa verde es la carcasa de la app y los dos bolígrafos dicen si el dinero sale o entra. En oscuro la libreta se vuelve pizarra y tiza, con los mismos papeles para cada color.
 
+En Ajustes se elige el tema (Sistema, Claro u Oscuro) y el color de la tapa: verde, ciruela, grafito o café. La paleta solo cambia la tapa, la acción y el tinte de los neutros en oscuro; los bolígrafos y el aviso son los mismos en todas, y ninguna tapa es roja, azul ni mostaza para no chocar con su significado. Se guarda en el dispositivo (`libreta.tema`) y lo aplica `index.html` antes de pintar.
+
 **Key Characteristics:**
 - Papel y tapa verde en claro, pizarra y tiza en oscuro.
 - Un color por significado.
