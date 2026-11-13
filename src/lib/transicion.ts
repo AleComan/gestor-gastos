@@ -54,8 +54,8 @@ export const nombreTransicion = (nombre: string, animar = true) =>
 export function conTransicion(
   cambio: () => void,
   tipo: 'adelante' | 'atras' | 'abrir' | 'tema' | '' = '',
-): void {
-  if (!document.startViewTransition || sinMovimiento()) return cambio();
+): ViewTransition | undefined {
+  if (!document.startViewTransition || sinMovimiento()) return void cambio();
   const raiz = document.documentElement;
   raiz.dataset.transicion = tipo;
   if (tipo === 'adelante' || tipo === 'atras') raiz.dataset.direccion = tipo;
@@ -68,4 +68,5 @@ export function conTransicion(
     delete raiz.dataset.transicion;
     delete raiz.dataset.direccion;
   });
+  return transicion;
 }

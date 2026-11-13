@@ -63,14 +63,21 @@ export function Personalizacion() {
     };
     // El círculo es para los colores: el modo y el color principal. Lo demás cambia sin más.
     if (!('modo' in cambio || 'paleta' in cambio)) return aplicar();
-    conTransicion(() => {
+    // La barra del sistema no se puede animar: toma el color nuevo cuando el círculo ya lo cubre todo.
+    const barra = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!;
+    const barraAntes = barra.content;
+    let barraNueva = barraAntes;
+    const transicion = conTransicion(() => {
       aplicar();
+      barraNueva = barra.content;
+      barra.content = barraAntes;
       // Aplicar el tema borra los estilos en línea de la raíz: el punto y el radio se ponen después.
       const raiz = document.documentElement.style;
       raiz.setProperty('--x', `${x}px`);
       raiz.setProperty('--y', `${y}px`);
       raiz.setProperty('--radio', `${Math.hypot(Math.max(x, ancho - x), Math.max(y, alto - y))}px`);
     }, 'tema');
+    (transicion?.finished ?? Promise.resolve()).finally(() => (barra.content = barraNueva));
   }
 
   const comun = { tema, onCambio: cambiar };

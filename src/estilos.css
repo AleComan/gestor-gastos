@@ -55,6 +55,7 @@
   );
   --rapido: 0.2s;
   --normal: 0.4s;
+  --lento: 0.6s;
 }
 @supports not (transition-timing-function: linear(0, 1)) {
   :root {
@@ -1731,7 +1732,7 @@ body:has(.pagina-login) {
 }
 /* El gesto propio de la app: el renglón se escribe de izquierda a derecha. */
 .renglon[data-nuevo='true'] .movimiento {
-  animation: escribir 0.6s var(--salida);
+  animation: escribir var(--lento) var(--salida);
 }
 /* Deshacer tacha el renglón de izquierda a derecha antes de quitarlo. */
 .renglon[data-tachado='true'] {
@@ -1863,20 +1864,38 @@ body:has(.pagina-login) {
   }
 }
 
-/* El tema nuevo se abre en círculo desde donde se ha tocado. */
+/*
+ * El tema nuevo se abre en círculo desde donde se ha tocado, con el borde difuminado para que los dos temas se
+ * fundan en vez de cortarse. El radio es una propiedad registrada para que se anime de forma continua.
+ */
+@property --revelado {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
 :root[data-transicion='tema']::view-transition-old(root) {
   animation: none;
 }
 :root[data-transicion='tema']::view-transition-new(root) {
-  animation: revelar var(--normal) ease-in-out;
+  --borde: 72px;
+  mask-image: radial-gradient(
+    circle at var(--x) var(--y),
+    #000 calc(var(--revelado) - var(--borde)),
+    transparent var(--revelado)
+  );
+  animation: revelar var(--lento) cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 @keyframes revelar {
-  from {
-    clip-path: circle(0 at var(--x) var(--y));
-  }
   to {
-    clip-path: circle(var(--radio) at var(--x) var(--y));
+    --revelado: calc(var(--radio) + var(--borde));
   }
+}
+/* Dentro del círculo la página ya está acabada: sus propios fundidos de color irían a destiempo con el círculo. */
+:root[data-transicion='tema'] *,
+:root[data-transicion='tema'] ::before,
+:root[data-transicion='tema'] ::after {
+  transition: none !important;
+  animation: none !important;
 }
 
 /* Mientras dura, los toques llegan a la página y no a la animación: se puede seguir tecleando. */
