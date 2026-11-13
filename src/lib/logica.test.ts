@@ -10,7 +10,7 @@ import {
   usarUsuario,
 } from './cola';
 import { generarCsv } from './csv';
-import { esSinConexion, mensajeError } from './errores';
+import { esSinConexion, mensajeError, mensajeRegistro } from './errores';
 import { diaAnterior, diaCorto, fechaCorta, hoy, sumarMeses } from './fechas';
 import { agruparPorDia, filtrarHistorial } from './historial';
 import { claveIcono } from './iconos';
@@ -675,5 +675,19 @@ describe('usarUsuario', () => {
     usarUsuario('ana');
     expect(leerCola()).toEqual([pendiente]);
     vi.unstubAllGlobals();
+  });
+});
+
+describe('mensajeRegistro', () => {
+  it('explica por qué no se pudo crear la cuenta', () => {
+    expect(mensajeRegistro({ code: 'user_already_exists', message: 'User already registered' })).toMatch(
+      /Ya hay una cuenta/,
+    );
+    // Lo que devuelve Supabase cuando el trigger `solo_invitados` rechaza el email.
+    expect(
+      mensajeRegistro({ code: 'unexpected_failure', message: 'Database error saving new user' }),
+    ).toMatch(/no está invitado/);
+    expect(mensajeRegistro({ message: 'Failed to fetch' })).toMatch(/Sin conexión/);
+    expect(mensajeRegistro({ message: 'Otra cosa' })).toBe('No se pudo crear la cuenta. Otra cosa');
   });
 });

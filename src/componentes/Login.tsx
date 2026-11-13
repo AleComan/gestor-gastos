@@ -1,9 +1,12 @@
 import { type SyntheticEvent, useEffect, useState } from 'react';
 import { supabase } from '../lib/api';
+import { mensajeRegistro } from '../lib/errores';
 
 export function Login() {
   const [email, setEmail] = useState('');
   const [contrasena, setContrasena] = useState('');
+  const [repetida, setRepetida] = useState('');
+  const [creando, setCreando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
@@ -16,11 +19,20 @@ export function Login() {
     return () => metas.forEach((m, i) => (m.content = antes[i]));
   }, []);
 
+  async function crearCuenta() {
+    if (contrasena !== repetida) return setError('Las dos contraseñas no coinciden.');
+    const { data, error } = await supabase.auth.signUp({ email: email.trim(), password: contrasena });
+    if (error) setError(mensajeRegistro(error));
+    // Solo pasa si en Supabase sigue activo "Confirm email", y ese email no llega: la confirma quien administra la app.
+    else if (!data.session) setError('Cuenta creada, pero falta confirmarla. Avisa a quien te pasó la app.');
+  }
+
   async function entrar(e: SyntheticEvent) {
     e.preventDefault();
     setEnviando(true);
     setError(null);
     try {
+      if (creando) return await crearCuenta();
       const { error } = await supabase.auth.signInWithPassword({ email, password: contrasena });
       if (error) {
         setError(
@@ -62,19 +74,47 @@ export function Login() {
           Contraseña
           <input
             type="password"
-            autoComplete="current-password"
+            autoComplete={creando ? 'new-password' : 'current-password'}
             required
+            minLength={creando ? 8 : undefined}
             value={contrasena}
             onChange={(e) => setContrasena(e.target.value)}
           />
         </label>
+        {creando && (
+          <>
+            <label className="campo">
+              Repítela
+              <input
+                type="password"
+                autoComplete="new-password"
+                required
+                minLength={8}
+                value={repetida}
+                onChange={(e) => setRepetida(e.target.value)}
+              />
+            </label>
+            <p className="ayuda">Al menos 8 caracteres. Solo con un email invitado.</p>
+          </>
+        )}
         {error && (
           <p className="aviso aviso-error" role="alert">
             {error}
           </p>
         )}
         <button className="boton boton-principal" disabled={enviando}>
-          {enviando ? 'Entrando…' : 'Entrar'}
+          {creando ? (enviando ? 'Creando…' : 'Crear cuenta') : enviando ? 'Entrando…' : 'Entrar'}
+        </button>
+        <button
+          type="button"
+          className="enlace"
+          onClick={() => {
+            setCreando(!creando);
+            setRepetida('');
+            setError(null);
+          }}
+        >
+          {creando ? '¿Ya tienes cuenta? Entra' : '¿No tienes cuenta? Créala'}
         </button>
       </form>
     </main>

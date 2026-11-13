@@ -7,7 +7,7 @@
 web
 
 ## Users
-El autor y algunos amigos suyos, cada uno con su cuenta y sus datos, que usan la app desde el móvil (PWA) para apuntar gastos a mano en el momento en que los hace. No hay registro público: las cuentas se crean a mano en Supabase.
+El autor y algunos amigos suyos, cada uno con su cuenta y sus datos, que usan la app desde el móvil (PWA) para apuntar gastos a mano en el momento en que los hace. Cada uno crea su cuenta desde la app, pero solo si su email está en la lista de invitados, que se rellena a mano en Supabase.
 
 ## Product Purpose
 Gestor de gastos personal para apuntar a mano cada gasto y ver adónde va el dinero: resumen mensual, historial, categorías y subcategorías, tipo de gasto (regla 50/30/20), gastos recurrentes y exportación a CSV. El éxito es que apuntar un gasto sea tan rápido que se haga siempre.

@@ -246,7 +246,7 @@ Un menú corto de filas de 60 px con título y detalle. Categorías y Recurrente
 
 ### Login e icono
 
-El login es la tapa de la libreta: fondo verde, una hoja dibujada y el formulario abajo, al alcance del pulgar. El icono de la app es esa misma hoja, con dos renglones de tinta y uno rojo, en el 60 % central de la tapa.
+El login es la tapa de la libreta: fondo verde, una hoja dibujada y el formulario abajo, al alcance del pulgar. Un enlace bajo el botón cambia a Crear cuenta, que pide la contraseña dos veces y avisa de que hace falta un email invitado. El icono de la app es esa misma hoja, con dos renglones de tinta y uno rojo, en el 60 % central de la tapa.
 
 ### Selector de mes
 
