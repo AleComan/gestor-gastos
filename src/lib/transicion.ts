@@ -48,7 +48,7 @@ export const nombreTransicion = (nombre: string, animar = true) =>
 
 /**
  * Hace el cambio con una transición de vista. Con `adelante` o `atras` la página se desliza hacia ese lado; con
- * `abrir` la página sube desde la hoja del login; con `tema` el tema nuevo se abre en círculo; sin tipo, lo que
+ * `abrir` se abre la tapa del login; con `tema` el tema nuevo se abre en círculo; sin tipo, lo que
  * lleva `nombreTransicion` se recoloca. Sin soporte o con movimiento reducido, lo hace sin más.
  */
 export function conTransicion(

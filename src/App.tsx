@@ -72,10 +72,18 @@ export default function App() {
         if (evento === 'SIGNED_OUT' || nueva) setSinRenovar(false);
       };
       if (!entra) return aplicar();
-      // Al entrar desde el login, la página sube desde el borde de la hoja y la llena.
-      const hoja = document.querySelector('.login-hoja')?.getBoundingClientRect().top ?? 0;
-      document.documentElement.style.setProperty('--desde', `${hoja}px`);
-      conTransicion(aplicar, 'abrir');
+      // Al entrar se abre la libreta. La barra del sistema no se anima: sigue verde mientras se ve la tapa.
+      const barra = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!;
+      const tapa = barra.content;
+      const transicion = conTransicion(aplicar, 'abrir');
+      if (!transicion) return;
+      // Al acabar de pintar la app, el login ya ha devuelto la barra al papel: se guarda y se deja en verde.
+      let papel = tapa;
+      transicion.updateCallbackDone.finally(() => {
+        papel = barra.content;
+        barra.content = tapa;
+      });
+      transicion.finished.finally(() => (barra.content = papel));
     });
     return () => data.subscription.unsubscribe();
   }, []);

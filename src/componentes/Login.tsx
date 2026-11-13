@@ -1,4 +1,4 @@
-import { type SyntheticEvent, useEffect, useState } from 'react';
+import { type SyntheticEvent, useLayoutEffect, useState } from 'react';
 import { supabase } from '../lib/api';
 import { mensajeRegistro } from '../lib/errores';
 
@@ -10,8 +10,9 @@ export function Login() {
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
-  // La barra del sistema sigue a la tapa mientras se ve el login, y vuelve al papel al entrar.
-  useEffect(() => {
+  // La barra del sistema sigue a la tapa mientras se ve el login, y vuelve al papel al entrar. Al desmontarse lo
+  // hace en el mismo momento, para que la tapa que se abre pueda dejarla verde hasta el final.
+  useLayoutEffect(() => {
     const metas = [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')];
     const antes = metas.map((m) => m.content);
     const tapa = getComputedStyle(document.documentElement).getPropertyValue('--tapa').trim();

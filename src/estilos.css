@@ -1848,19 +1848,40 @@ body:has(.pagina-login) {
   animation-timing-function: var(--salida);
 }
 
-/* Al entrar, la página sube desde el borde de la hoja del login y la llena. */
+/*
+ * Al entrar se abre la libreta: la hoja del formulario baja y se va, y la tapa gira sobre su lomo, a la izquierda,
+ * hacia quien la mira, descubriendo debajo la primera página, que se acerca desde un poco más atrás.
+ */
+:root[data-transicion='abrir'] .login-hoja {
+  view-transition-name: login-hoja;
+}
+:root[data-transicion='abrir']::view-transition-old(login-hoja) {
+  animation: hoja-se-va var(--normal) cubic-bezier(0.55, 0, 1, 0.45) both;
+}
 :root[data-transicion='abrir']::view-transition-old(root) {
-  animation: none;
+  z-index: 1;
+  transform-origin: left center;
+  backface-visibility: hidden;
+  animation: tapa-se-abre var(--lento) cubic-bezier(0.65, 0, 0.35, 1) 0.15s both;
 }
 :root[data-transicion='abrir']::view-transition-new(root) {
-  animation: abrir var(--normal) var(--salida);
+  animation: pagina-se-acerca calc(var(--lento) + 0.15s) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-@keyframes abrir {
-  from {
-    clip-path: inset(var(--desde, 50%) 0 0 round var(--r-hoja) var(--r-hoja) 0 0);
-  }
+@keyframes hoja-se-va {
   to {
-    clip-path: inset(0 round 0);
+    translate: 0 100%;
+  }
+}
+@keyframes tapa-se-abre {
+  to {
+    transform: perspective(1600px) rotateY(88deg);
+    filter: brightness(0.75);
+  }
+}
+@keyframes pagina-se-acerca {
+  from {
+    scale: 0.94;
+    filter: brightness(0.85);
   }
 }
 
