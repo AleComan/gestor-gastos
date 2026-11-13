@@ -5,6 +5,7 @@ import { generarCsv } from '../lib/csv';
 import { hoy } from '../lib/fechas';
 import { leerTema, nombreDelTema } from '../lib/tema';
 import type { Categoria, Subcategoria } from '../lib/tipos';
+import { CambiarContrasena } from './CambiarContrasena';
 import { Categorias } from './Categorias';
 import { IconoAnterior, IconoSiguiente } from './Iconos';
 import { Personalizacion } from './Personalizacion';
@@ -29,6 +30,7 @@ export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
   const [seccion, setSeccion] = useState<Seccion | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [exportando, setExportando] = useState(false);
+  const [contrasena, setContrasena] = useState<'cerrada' | 'abierta' | 'cambiada'>('cerrada');
   // La tecla atrás del móvil vuelve al menú en vez de salir de la app.
   useEffect(() => {
     const alRetroceder = () => setSeccion(null);
@@ -127,6 +129,14 @@ export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
           </button>
         </li>
         <li>
+          <button className="ajuste" onClick={() => setContrasena('abierta')}>
+            <span className="ajuste-texto">
+              Cambiar contraseña
+              <small>{contrasena === 'cambiada' ? 'Cambiada' : 'La que usas para entrar'}</small>
+            </span>
+          </button>
+        </li>
+        <li>
           <button
             className="ajuste"
             onClick={() => {
@@ -145,6 +155,13 @@ export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
         <p className="aviso aviso-error aviso-arriba" role="alert">
           {error}
         </p>
+      )}
+      {contrasena === 'abierta' && (
+        <CambiarContrasena
+          email={email}
+          onCerrar={() => setContrasena('cerrada')}
+          onCambiada={() => setContrasena('cambiada')}
+        />
       )}
     </div>
   );

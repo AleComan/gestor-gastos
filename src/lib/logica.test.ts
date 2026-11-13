@@ -1,5 +1,14 @@
-import { describe, expect, it } from 'vitest';
-import { corregirEnCola, crearId, describirApunte, etiquetasCola, fusionarCola } from './cola';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  corregirEnCola,
+  crearId,
+  describirApunte,
+  etiquetasCola,
+  fusionarCola,
+  guardarCola,
+  leerCola,
+  usarUsuario,
+} from './cola';
 import { generarCsv } from './csv';
 import { esSinConexion, mensajeError } from './errores';
 import { diaAnterior, diaCorto, fechaCorta, hoy, sumarMeses } from './fechas';
@@ -637,5 +646,34 @@ describe('tema', () => {
       '--hoja': '#1a2d26',
       '--accion': '#c8e4d9',
     });
+  });
+});
+
+describe('usarUsuario', () => {
+  it('separa lo guardado en el móvil por usuario y da lo antiguo al primero que entra', () => {
+    const guardado = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => guardado.get(k) ?? null,
+      setItem: (k: string, v: string) => guardado.set(k, v),
+      removeItem: (k: string) => guardado.delete(k),
+    });
+    const pendiente = { id: 'a1' } as Movimiento;
+    guardado.set('libreta.cola', JSON.stringify([pendiente]));
+
+    usarUsuario('ana');
+    expect(leerCola()).toEqual([pendiente]);
+    expect(guardado.has('libreta.cola')).toBe(false);
+
+    usarUsuario('luis');
+    expect(leerCola()).toEqual([]);
+    guardarCola([{ id: 'l1' } as Movimiento]);
+
+    // Sesión caducada y sin red: sigue el último que entró.
+    usarUsuario(undefined);
+    expect(leerCola()).toEqual([{ id: 'l1' }]);
+
+    usarUsuario('ana');
+    expect(leerCola()).toEqual([pendiente]);
+    vi.unstubAllGlobals();
   });
 });

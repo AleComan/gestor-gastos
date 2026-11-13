@@ -27,6 +27,8 @@ React 19, TypeScript y Vite. Supabase (Postgres, login y RLS), sin backend propi
 ## Base de datos
 Cada cambio es un archivo nuevo en `supabase/migrations/`. No hay CLI enlazada: el usuario lo ejecuta en el SQL Editor. Las tablas nuevas necesitan RLS, políticas por `user_id` y `grant` solo a `authenticated`.
 
+Hay varios usuarios (el autor y algunos amigos, con cuentas creadas a mano en Supabase). Una migración que cambie datos debe filtrar por el usuario al que va dirigida (`where user_id = (select id from auth.users where email = '...')`), nunca recorrer `auth.users` entero: tocaría los datos de todos.
+
 ## Límites
 - Sin importación del banco ni saldos de cuentas: los apuntes no reflejan el banco a propósito.
 - Nunca uses ni pidas la `secret key` de Supabase.

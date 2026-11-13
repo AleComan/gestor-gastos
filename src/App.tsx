@@ -29,6 +29,7 @@ import {
   guardarDatos,
   leerCola,
   leerDatos,
+  usarUsuario,
 } from './lib/cola';
 import { esSinConexion } from './lib/errores';
 import { hoy, mesDe, sumarMeses } from './lib/fechas';
@@ -51,12 +52,15 @@ export default function App() {
   const [sinRenovar, setSinRenovar] = useState(false);
 
   useEffect(() => {
+    // Antes de pintar la app: lo que lee del móvil depende de quién ha entrado.
     supabase.auth.getSession().then(({ data, error }) => {
+      usarUsuario(data.session?.user.id);
       setSesion(data.session);
       setSinRenovar(!data.session && isAuthRetryableFetchError(error));
       setListo(true);
     });
     const { data } = supabase.auth.onAuthStateChange((evento, nueva) => {
+      usarUsuario(nueva?.user.id);
       setSesion(nueva);
       if (evento === 'SIGNED_OUT' || nueva) setSinRenovar(false);
     });

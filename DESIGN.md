@@ -242,7 +242,7 @@ Empieza con una frase que cuenta el mes, con los importes en el color de su bol�
 
 ### Ajustes
 
-Un menú corto de filas de 60 px con título y detalle. Categorías y Recurrentes abren su propia pantalla, con volver arriba y respetando la tecla atrás del móvil. Exportar y Cerrar sesión actúan al tocar, sin flecha.
+Un menú corto de filas de 60 px con título y detalle. Categorías y Recurrentes abren su propia pantalla, con volver arriba y respetando la tecla atrás del móvil. Cambiar contraseña abre una hoja. Exportar y Cerrar sesión actúan al tocar, sin flecha.
 
 ### Login e icono
 

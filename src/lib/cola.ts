@@ -4,6 +4,33 @@ import type { Categoria, DatosMovimiento, Movimiento, Subcategoria, Tipo } from 
 const CLAVE_COLA = 'libreta.cola';
 const CLAVE_DATOS = 'libreta.datos';
 const CLAVE_REJILLA = 'libreta.rejilla';
+const CLAVE_USUARIO = 'libreta.usuario';
+
+let usuario = '';
+
+/** Lo de cada usuario va en su propia clave, para que quien comparta móvil no vea lo pendiente de otro. */
+function clave(base: string): string {
+  return usuario ? `${base}.${usuario}` : base;
+}
+
+/** Sin id (sesión caducada y sin red) sigue el último que entró, que es el dueño de esa sesión guardada. */
+export function usarUsuario(id: string | undefined): void {
+  usuario = id ?? leer<string>(CLAVE_USUARIO, '');
+  if (!usuario) return;
+  escribir(CLAVE_USUARIO, usuario);
+  // Lo guardado antes de separar por usuario era del único que había: pasa a ser del primero que entra.
+  for (const base of [CLAVE_COLA, CLAVE_DATOS, CLAVE_REJILLA]) {
+    try {
+      const antiguo = localStorage.getItem(base);
+      if (antiguo !== null && localStorage.getItem(clave(base)) === null) {
+        localStorage.setItem(clave(base), antiguo);
+        localStorage.removeItem(base);
+      }
+    } catch {
+      // Sin almacenamiento no hay nada que mover.
+    }
+  }
+}
 
 export interface DatosGuardados {
   categorias: Categoria[];
@@ -38,11 +65,11 @@ export function crearId(): string {
 }
 
 export function leerCola(): Movimiento[] {
-  return leer<Movimiento[]>(CLAVE_COLA, []);
+  return leer<Movimiento[]>(clave(CLAVE_COLA), []);
 }
 
 export function guardarCola(cola: Movimiento[]): void {
-  escribir(CLAVE_COLA, cola);
+  escribir(clave(CLAVE_COLA), cola);
 }
 
 /** Los movimientos cargados más los que aún no se han subido, con la fecha más reciente primero. Si está en los dos sitios manda la cola: puede estar corregido. */
@@ -79,25 +106,28 @@ export function describirApunte(m: Movimiento, categorias: Categoria[]): string 
 
 /** Qué categoría ocupa cada hueco de la rejilla. Se queda en el móvil: cada uno aprende la suya. */
 export function leerRejilla(tipo: Tipo): string[] {
-  return leer<Partial<Record<Tipo, string[]>>>(CLAVE_REJILLA, {})[tipo] ?? [];
+  return leer<Partial<Record<Tipo, string[]>>>(clave(CLAVE_REJILLA), {})[tipo] ?? [];
 }
 
 export function guardarRejilla(tipo: Tipo, huecos: string[]): void {
-  escribir(CLAVE_REJILLA, { ...leer<Partial<Record<Tipo, string[]>>>(CLAVE_REJILLA, {}), [tipo]: huecos });
+  escribir(clave(CLAVE_REJILLA), {
+    ...leer<Partial<Record<Tipo, string[]>>>(clave(CLAVE_REJILLA), {}),
+    [tipo]: huecos,
+  });
 }
 
 export function leerDatos(): DatosGuardados {
-  return leer<DatosGuardados>(CLAVE_DATOS, { categorias: [], subcategorias: [], recientes: [] });
+  return leer<DatosGuardados>(clave(CLAVE_DATOS), { categorias: [], subcategorias: [], recientes: [] });
 }
 
 export function guardarDatos(cambios: Partial<DatosGuardados>): void {
-  escribir(CLAVE_DATOS, { ...leerDatos(), ...cambios });
+  escribir(clave(CLAVE_DATOS), { ...leerDatos(), ...cambios });
 }
 
 /** Al cerrar sesión se olvidan los datos, pero no lo que falta por subir. */
 export function olvidarDatos(): void {
   try {
-    localStorage.removeItem(CLAVE_DATOS);
+    localStorage.removeItem(clave(CLAVE_DATOS));
   } catch {
     // Sin almacenamiento no hay nada que olvidar.
   }

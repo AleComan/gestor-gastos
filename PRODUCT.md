@@ -7,7 +7,7 @@
 web
 
 ## Users
-Una sola persona, el propio autor, que usa la app desde el móvil (PWA) para apuntar gastos a mano en el momento en que los hace. Uso personal, sin otros usuarios por ahora.
+El autor y algunos amigos suyos, cada uno con su cuenta y sus datos, que usan la app desde el móvil (PWA) para apuntar gastos a mano en el momento en que los hace. No hay registro público: las cuentas se crean a mano en Supabase.
 
 ## Product Purpose
 Gestor de gastos personal para apuntar a mano cada gasto y ver adónde va el dinero: resumen mensual, historial, categorías y subcategorías, tipo de gasto (regla 50/30/20), gastos recurrentes y exportación a CSV. El éxito es que apuntar un gasto sea tan rápido que se haga siempre.
@@ -28,7 +28,7 @@ Móvil, a menudo de pie o en la calle, con una mano. Sesión iniciada con login 
 - Colores desde variables de `src/estilos.css`, con tema claro y oscuro.
 
 ## Evidence on Hand
-Aplicación ya construida y publicada (fase 1). No hay testimonios, métricas ni usuarios externos: no inventar ninguno.
+Aplicación ya construida y publicada (fase 1). No hay testimonios ni métricas: no inventar ninguno.
 
 ## Product Principles
 - Apuntar un gasto en pocos toques es lo primero; todo lo demás es secundario.
