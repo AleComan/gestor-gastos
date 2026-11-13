@@ -824,7 +824,7 @@ body:has(.pagina-login) {
 }
 
 /* Los botones sueltos se encogen al pulsarlos y vuelven con el muelle, para que se note aunque el toque sea corto. */
-:is(.boton-icono, .habituales button, .subcategorias button, .abrir-detalles) {
+:is(.boton-icono, .abrir-detalles) {
   transition: scale var(--normal) var(--muelle);
 }
 :is(.boton, .boton-icono, .habituales button, .subcategorias button, .abrir-detalles):active:not(:disabled) {
@@ -1704,6 +1704,45 @@ body:has(.pagina-login) {
 .renglon[data-nuevo='true'] .movimiento {
   animation: escribir 0.5s var(--salida);
 }
+/* Deshacer tacha el renglón de izquierda a derecha antes de quitarlo. */
+.renglon[data-tachado='true'] {
+  pointer-events: none;
+}
+.renglon[data-tachado='true'] .movimiento {
+  position: relative;
+}
+.renglon[data-tachado='true'] .movimiento::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1.5px;
+  background: var(--tinta);
+  transform-origin: left;
+  animation: tachar var(--normal) var(--salida);
+}
+@keyframes tachar {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* Al apuntar, la cifra vuela a su renglón; el resto de la página cambia sin fundido. */
+:root[data-vuelo='cifra'] .importe output,
+:root[data-vuelo='renglon'] .renglon[data-nuevo='true'] .movimiento-importe {
+  view-transition-name: vuelo;
+}
+:root[data-vuelo]::view-transition-old(root),
+:root[data-vuelo]::view-transition-new(root) {
+  animation: none;
+}
+:root[data-vuelo]::view-transition-group(vuelo) {
+  animation-duration: var(--normal);
+  animation-timing-function: var(--salida);
+}
+/* Mientras dura, los toques llegan a la página y no a la animación: se puede seguir tecleando. */
+:root::view-transition {
+  pointer-events: none;
+}
 @keyframes escribir {
   from {
     clip-path: inset(0 100% 0 0);
@@ -1723,6 +1762,11 @@ body:has(.pagina-login) {
   font-weight: 600;
   line-height: 1.1;
 }
+.importe {
+  transition:
+    color var(--rapido),
+    font-weight var(--rapido);
+}
 .importe[data-tipo='ingreso'] {
   color: var(--ingreso);
 }
@@ -1732,6 +1776,18 @@ body:has(.pagina-login) {
 }
 .importe output {
   font-size: var(--t-cifra);
+  transition: font-size var(--rapido);
+}
+/* Solo la cifra recién tecleada sube a su sitio: el importe es siempre el de verdad. */
+.cifra-nueva {
+  display: inline-block;
+  animation: teclear var(--rapido) var(--salida);
+}
+@keyframes teclear {
+  from {
+    opacity: 0;
+    translate: 0 0.12em;
+  }
 }
 .importe[data-largo='true'] output {
   font-size: var(--t-grande);
@@ -1809,6 +1865,26 @@ body:has(.pagina-login) {
   color: var(--lapiz);
   font-size: var(--t-fila);
 }
+/* Aparecen al elegir la categoría, una tras otra. */
+:is(.habituales, .subcategorias) button {
+  transition:
+    opacity var(--rapido) var(--retraso, 0s),
+    translate var(--normal) var(--salida) var(--retraso, 0s),
+    scale var(--normal) var(--muelle);
+  @starting-style {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+:is(.habituales, .subcategorias) button:nth-child(2) {
+  --retraso: 30ms;
+}
+:is(.habituales, .subcategorias) button:nth-child(3) {
+  --retraso: 60ms;
+}
+:is(.habituales, .subcategorias) button:nth-child(n + 4) {
+  --retraso: 90ms;
+}
 .subcategorias button[aria-pressed='true'] {
   color: var(--tinta);
   font-weight: 700;
@@ -1880,11 +1956,30 @@ body:has(.pagina-login) {
   padding-inline: 8px;
   white-space: nowrap;
 }
-.apuntar-accion .boton-principal:disabled {
+/* Con algo por rellenar sigue pudiéndose tocar: dice lo que falta y lo sacude. */
+.apuntar-accion .boton-principal:is(:disabled, [aria-disabled='true']) {
   background: var(--pista);
   border-color: var(--pista);
   color: var(--lapiz);
   opacity: 1;
+  cursor: default;
+}
+[data-sacudir='true'] {
+  animation: sacudir var(--normal) var(--salida);
+}
+@keyframes sacudir {
+  20% {
+    translate: -4px;
+  }
+  40% {
+    translate: 4px;
+  }
+  60% {
+    translate: -3px;
+  }
+  80% {
+    translate: 2px;
+  }
 }
 
 /* En pantallas bajas la página del día se queda en su último renglón, para que guardar se vea y se pueda deshacer. */

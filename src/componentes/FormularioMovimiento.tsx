@@ -1,4 +1,13 @@
-import { type KeyboardEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type AnimationEvent,
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import { flushSync } from 'react-dom';
 import { diaAnterior, fechaCorta, hoy } from '../lib/fechas';
 import {
   centimosATexto,
@@ -40,6 +49,10 @@ const TECLAS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', 'borrar']
 const LARGO_CIFRA_NORMAL = 8;
 const SIN_TOQUE_DESHACER_MS = 500;
 const AUSENCIA_VUELVE_A_HOY_MS = 5 * 60 * 1000;
+// Lo que dura el tachado al deshacer, igual que `--normal`.
+const TACHAR_MS = 300;
+
+const sinMovimiento = () => document.documentElement.dataset.movimiento === 'reducido';
 
 interface Props {
   categorias: Categoria[];
@@ -103,6 +116,11 @@ export function FormularioMovimiento({
   const [enviando, setEnviando] = useState(false);
   const [ultimo, setUltimo] = useState<string | null>(null);
   const [anuncio, setAnuncio] = useState('');
+  // Cuenta las teclas que escriben: solo la cifra recién tecleada entra con animación, al borrar no se mueve nada.
+  const [tecleo, setTecleo] = useState(0);
+  const [tachado, setTachado] = useState<string | null>(null);
+  const [sacudir, setSacudir] = useState<'importe' | 'categorias' | 'detalles' | null>(null);
+  const refVolando = useRef(false);
   const refRenglones = useRef<HTMLUListElement>(null);
   const refDia = useRef(dia);
   const refApuntadoEn = useRef(0);
@@ -140,7 +158,7 @@ export function FormularioMovimiento({
     ? []
     : movimientos
         .filter((m) => m.fecha === fecha)
-        .sort((a, b) => Number(b.id === ultimo) - Number(a.id === ultimo))
+        .sort((a, b) => Number(b.id === (ultimo ?? tachado)) - Number(a.id === (ultimo ?? tachado)))
         .reverse();
   const gastadoDia = renglones.reduce((s, m) => s + (m.tipo === 'gasto' ? m.importe_centimos : 0), 0);
 
@@ -232,7 +250,7 @@ export function FormularioMovimiento({
   }
 
   async function guardar() {
-    if (falta || enviando) return;
+    if (falta || enviando || refVolando.current) return;
     setError(null);
     const datos = {
       tipo,
@@ -245,18 +263,33 @@ export function FormularioMovimiento({
       subcategoria_id: subcategoriaId || null,
     };
     if (!inicial) {
-      setUltimo(onApuntar!(datos).id);
+      // Se apunta ya: la animación solo retrasa lo que se ve, nunca lo que se guarda.
+      const id = onApuntar!(datos).id;
       refApuntadoEn.current = Date.now();
       setAnuncio(`Apuntado: ${formatearEuros(importe)} en ${nombreCategoria}`);
-      setTotal('');
-      setMiParte('');
-      setDividido(false);
-      setCategoriaId('');
-      setSubcategoriaId('');
-      setDescripcion('');
-      setTipoGasto(null);
-      // Lo normal es un gasto: un ingreso se elige cada vez, para que el siguiente no se apunte como tal sin querer.
-      setTipo('gasto');
+      const vaciar = () => {
+        refVolando.current = false;
+        setUltimo(id);
+        setTotal('');
+        setMiParte('');
+        setDividido(false);
+        setCategoriaId('');
+        setSubcategoriaId('');
+        setDescripcion('');
+        setTipoGasto(null);
+        // Lo normal es un gasto: un ingreso se elige cada vez, para que el siguiente no se apunte como tal sin querer.
+        setTipo('gasto');
+      };
+      if (!document.startViewTransition || sinMovimiento()) return vaciar();
+      // La cifra vuela a su renglón. Hasta que se vacía, otro toque no puede apuntarla dos veces.
+      refVolando.current = true;
+      const raiz = document.documentElement;
+      raiz.dataset.vuelo = 'cifra';
+      const vuelo = document.startViewTransition(() => {
+        raiz.dataset.vuelo = 'renglon';
+        flushSync(vaciar);
+      });
+      vuelo.finished.finally(() => delete raiz.dataset.vuelo);
       return;
     }
     setEnviando(true);
@@ -273,12 +306,30 @@ export function FormularioMovimiento({
 
   async function deshacer(id: string) {
     setUltimo(null);
+    // El renglón se tacha antes de irse.
+    if (!sinMovimiento()) {
+      setTachado(id);
+      await new Promise((r) => setTimeout(r, TACHAR_MS));
+    }
     try {
       await onDeshacer!(id);
       setAnuncio('Deshecho');
     } catch (err) {
       setError(`No se ha podido deshacer: ${(err as Error).message}`);
+    } finally {
+      setTachado(null);
     }
+  }
+
+  /** El botón dice lo que falta; tocarlo sacude lo que hay que rellenar. */
+  function avisarFalta() {
+    setSacudir(
+      falta === 'Escribe el importe' ? 'importe' : falta === 'Elige la categoría' ? 'categorias' : 'detalles',
+    );
+  }
+
+  function pararSacudida(e: AnimationEvent) {
+    if (e.target === e.currentTarget) setSacudir(null);
   }
 
   async function borrar() {
@@ -399,7 +450,12 @@ export function FormularioMovimiento({
                 .filter(Boolean)
                 .join(' · ');
               return (
-                <li key={m.id} className="renglon" data-nuevo={m.id === ultimo}>
+                <li
+                  key={m.id}
+                  className="renglon"
+                  data-nuevo={m.id === ultimo}
+                  data-tachado={m.id === tachado}
+                >
                   <FilaMovimiento
                     icono={categoria?.icono}
                     titulo={titulo}
@@ -425,17 +481,34 @@ export function FormularioMovimiento({
         data-tipo={tipo}
         data-vacio={!total}
         data-largo={total.length > LARGO_CIFRA_NORMAL}
+        data-sacudir={sacudir === 'importe'}
+        onAnimationEnd={pararSacudida}
       >
         {dividido && <span className="importe-etiqueta">Lo que pagaste</span>}
         <output aria-label={dividido ? 'Lo que pagaste, en euros' : 'Importe en euros'}>
-          {total ? importeParaVer(total) : '0,00'}
+          {total ? (
+            <>
+              {importeParaVer(total).slice(0, -1)}
+              <span key={tecleo} className="cifra-nueva">
+                {importeParaVer(total).slice(-1)}
+              </span>
+            </>
+          ) : (
+            '0,00'
+          )}
         </output>
         <span className="importe-moneda" aria-hidden="true">
           €
         </span>
       </div>
 
-      <div className="categorias" role="group" aria-label="Categoría">
+      <div
+        className="categorias"
+        role="group"
+        aria-label="Categoría"
+        data-sacudir={sacudir === 'categorias'}
+        onAnimationEnd={pararSacudida}
+      >
         {enRejilla.map(celda)}
         {!cabenTodas && (
           <button
@@ -480,7 +553,13 @@ export function FormularioMovimiento({
             </button>
           ))}
         </div>
-        <button type="button" className="abrir-detalles" onClick={() => setHoja('detalles')}>
+        <button
+          type="button"
+          className="abrir-detalles"
+          data-sacudir={sacudir === 'detalles'}
+          onAnimationEnd={pararSacudida}
+          onClick={() => setHoja('detalles')}
+        >
           {resumenDetalles ? `${resumenDetalles[0].toUpperCase()}${resumenDetalles.slice(1)}` : 'Detalles'}
           <IconoSiguiente />
         </button>
@@ -494,6 +573,7 @@ export function FormularioMovimiento({
             aria-label={tecla === 'borrar' ? 'Borrar' : tecla === ',' ? 'Coma' : undefined}
             onClick={() => {
               setTotal((actual) => teclearImporte(actual, tecla));
+              if (tecla !== 'borrar') setTecleo((n) => n + 1);
               setError(null);
             }}
           >
@@ -506,8 +586,9 @@ export function FormularioMovimiento({
         <button
           type="button"
           className="boton boton-principal"
-          disabled={Boolean(falta) || enviando}
-          onClick={guardar}
+          disabled={enviando}
+          aria-disabled={Boolean(falta)}
+          onClick={falta ? avisarFalta : guardar}
         >
           {textoBoton}
         </button>
