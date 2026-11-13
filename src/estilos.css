@@ -77,8 +77,13 @@
 :root[data-letra='enorme'] {
   font-size: 125%;
 }
-:root[data-trazo='recta'] {
-  --casl: 0;
+/* CASL 0 apenas se distingue de CASL 1 en Recursive: "Recta" cambia de familia para que se note. */
+:root[data-trazo='recta'] body {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
 }
 :root[data-esquinas='rectas'] {
   --r-barra: 0;
@@ -118,7 +123,7 @@ body {
     'Segoe UI',
     sans-serif;
   /* Después de `font`, que los reinicia. */
-  font-variation-settings: 'CASL' var(--casl, 1);
+  font-variation-settings: 'CASL' 1;
   font-variant-numeric: tabular-nums;
 }
 
