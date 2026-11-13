@@ -4,6 +4,7 @@ import { olvidarDatos } from '../lib/cola';
 import { generarCsv } from '../lib/csv';
 import { hoy } from '../lib/fechas';
 import { leerTema, nombreDelTema } from '../lib/tema';
+import { conTransicion } from '../lib/transicion';
 import type { Categoria, Subcategoria } from '../lib/tipos';
 import { CambiarContrasena } from './CambiarContrasena';
 import { Categorias } from './Categorias';
@@ -34,15 +35,22 @@ export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
   const [cambiada, setCambiada] = useState(false);
   // La tecla atrás del móvil vuelve al menú en vez de salir de la app.
   useEffect(() => {
-    const alRetroceder = () => setSeccion(null);
+    if (!seccion) return;
+    const alRetroceder = (e: PopStateEvent) => {
+      // El gesto atrás de iOS ya anima la vuelta: otra animación encima se vería doble.
+      if (e.hasUAVisualTransition) setSeccion(null);
+      else conTransicion(() => setSeccion(null), 'atras');
+    };
     window.addEventListener('popstate', alRetroceder);
     return () => window.removeEventListener('popstate', alRetroceder);
-  }, []);
+  }, [seccion]);
 
   function abrir(nueva: Seccion) {
     window.history.pushState({ seccion: nueva }, '');
-    window.scrollTo(0, 0);
-    setSeccion(nueva);
+    conTransicion(() => {
+      window.scrollTo(0, 0);
+      setSeccion(nueva);
+    }, 'adelante');
   }
 
   async function exportar() {
