@@ -109,7 +109,7 @@ La app es una libreta que se saca del bolsillo y se usa de pie, con una mano: ap
 
 El color trabaja. El papel es el fondo, la tapa verde es la carcasa de la app y los dos bolígrafos dicen si el dinero sale o entra. En oscuro la libreta se vuelve pizarra y tiza, con los mismos papeles para cada color.
 
-Ajustes > Personalización deja elegir modo (Sistema, Claro, Oscuro), color de la tapa (nueve paletas), bolígrafos (rojo y azul, rojo y verde, naranja y azul), tamaño y trazo de la letra, esquinas y animaciones. Ninguna paleta es roja, azul ni mostaza, para no chocar con su significado. `src/lib/tema.ts` calcula los colores: la tapa contrasta al menos 7:1 con el papel y todo el texto 4,5:1, con tests. En oscuro, la pizarra y la acción toman el tono de la paleta, para que se note cuál es. Se guarda en el dispositivo (`libreta.tema`) junto a lo calculado, e `index.html` lo aplica en línea sobre `:root` antes de pintar.
+Ajustes > Personalización deja elegir modo (Sistema, Claro, Oscuro), color principal (nueve paletas, que tiñen la barra de abajo, los botones y lo elegido), bolígrafos (rojo y azul, rojo y verde, naranja y azul), tamaño y trazo de la letra, esquinas y animaciones. Ninguna paleta es roja, azul ni mostaza, para no chocar con su significado. `src/lib/tema.ts` calcula los colores: la tapa contrasta al menos 7:1 con el papel y todo el texto 4,5:1, con tests. En oscuro, la pizarra y la acción toman el tono de la paleta, para que se note cuál es. Se guarda en el dispositivo (`libreta.tema`) junto a lo calculado, e `index.html` lo aplica en línea sobre `:root` antes de pintar.
 
 **Key Characteristics:**
 

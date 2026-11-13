@@ -74,8 +74,8 @@ export function Personalizacion() {
       </section>
 
       <section className="tarjeta">
-        <h2>Color de la tapa</h2>
-        <div className="categorias muestras" role="group" aria-label="Color de la tapa">
+        <h2>Color principal</h2>
+        <div className="categorias muestras" role="group" aria-label="Color principal">
           {PALETAS.map((p) => (
             <button
               key={p.id}
