@@ -9,7 +9,6 @@ export interface Tema {
   paleta: string;
   boligrafos: 'rojo-azul' | 'rojo-verde' | 'naranja-azul';
   letra: 'normal' | 'grande' | 'enorme';
-  trazo: 'mano' | 'recta';
   esquinas: 'rectas' | 'suaves' | 'redondas';
   movimiento: 'sistema' | 'reducido';
 }
@@ -19,7 +18,6 @@ export const TEMA_INICIAL: Tema = {
   paleta: 'verde',
   boligrafos: 'rojo-azul',
   letra: 'normal',
-  trazo: 'mano',
   esquinas: 'suaves',
   movimiento: 'sistema',
 };

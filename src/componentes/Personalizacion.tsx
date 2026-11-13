@@ -1,7 +1,7 @@
 import { type CSSProperties, useState } from 'react';
 import { guardarTema, leerTema, PALETAS, TEMA_INICIAL, type Tema } from '../lib/tema';
 
-type Campo = 'modo' | 'letra' | 'trazo' | 'esquinas' | 'movimiento';
+type Campo = 'modo' | 'letra' | 'esquinas' | 'movimiento';
 
 interface PropsOpciones<K extends Campo> {
   titulo: string;
@@ -124,15 +124,6 @@ export function Personalizacion() {
             ['normal', 'Normal'],
             ['grande', 'Grande'],
             ['enorme', 'Muy grande'],
-          ]}
-          {...comun}
-        />
-        <Opciones
-          titulo="Letra"
-          campo="trazo"
-          opciones={[
-            ['mano', 'A mano'],
-            ['recta', 'Recta'],
           ]}
           {...comun}
         />

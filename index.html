@@ -21,7 +21,7 @@
           var modo = t.modo === 'claro' || t.modo === 'oscuro' ? t.modo : oscuro.matches ? 'oscuro' : 'claro';
           raiz.dataset.tema = modo;
           raiz.dataset.movimiento = t.movimiento === 'reducido' || reducido.matches ? 'reducido' : 'normal';
-          ['boligrafos', 'letra', 'trazo', 'esquinas'].forEach(function (k) {
+          ['boligrafos', 'letra', 'esquinas'].forEach(function (k) {
             raiz.dataset[k] = t[k] || '';
           });
           raiz.removeAttribute('style');

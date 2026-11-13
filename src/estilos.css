@@ -77,14 +77,6 @@
 :root[data-letra='enorme'] {
   font-size: 125%;
 }
-/* CASL 0 apenas se distingue de CASL 1 en Recursive: "Recta" cambia de familia para que se note. */
-:root[data-trazo='recta'] body {
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    sans-serif;
-}
 :root[data-esquinas='rectas'] {
   --r-barra: 0;
   --r-control: 2px;
