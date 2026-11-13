@@ -123,6 +123,12 @@ describe('cola de movimientos', () => {
     expect(fusion[0]).toMatchObject({ id: 'a', importe_centimos: 700 });
   });
 
+  it('esconde lo borrado sin red aunque siga cargado', () => {
+    const cargados = [mov({ id: 'a' }), mov({ id: 'b' })];
+    const fusion = fusionarCola(cargados, [{ ...mov({ id: 'a' }), borrado: true }]);
+    expect(fusion.map((m) => m.id)).toEqual(['b']);
+  });
+
   it('solo corrige el movimiento indicado y conserva su id', () => {
     const cola = [mov({ id: 'a', importe_centimos: 100 }), mov({ id: 'b', importe_centimos: 200 })];
     const { id: _, recurrente_id: __, ...datos } = mov({ importe_centimos: 999 });

@@ -32,6 +32,9 @@ export function usarUsuario(id: string | undefined): void {
   }
 }
 
+/** Lo que espera a subirse. Con `borrado` es un borrado hecho sin red: se borra en el servidor al volver. */
+export type Pendiente = Movimiento & { borrado?: true };
+
 export interface DatosGuardados {
   categorias: Categoria[];
   subcategorias: Subcategoria[];
@@ -64,23 +67,24 @@ export function crearId(): string {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
-export function leerCola(): Movimiento[] {
-  return leer<Movimiento[]>(clave(CLAVE_COLA), []);
+export function leerCola(): Pendiente[] {
+  return leer<Pendiente[]>(clave(CLAVE_COLA), []);
 }
 
-export function guardarCola(cola: Movimiento[]): void {
+export function guardarCola(cola: Pendiente[]): void {
   escribir(clave(CLAVE_COLA), cola);
 }
 
-/** Los movimientos cargados más los que aún no se han subido, con la fecha más reciente primero. Si está en los dos sitios manda la cola: puede estar corregido. */
-export function fusionarCola(movimientos: Movimiento[], cola: Movimiento[]): Movimiento[] {
+/** Los movimientos cargados más los que aún no se han subido, con la fecha más reciente primero. Si está en los dos sitios manda la cola: puede estar corregido o borrado. */
+export function fusionarCola(movimientos: Movimiento[], cola: Pendiente[]): Movimiento[] {
   const enCola = new Set(cola.map((m) => m.id));
-  return [...[...cola].reverse(), ...movimientos.filter((m) => !enCola.has(m.id))].sort((a, b) =>
-    b.fecha.localeCompare(a.fecha),
-  );
+  return [
+    ...[...cola].reverse().filter((m) => !m.borrado),
+    ...movimientos.filter((m) => !enCola.has(m.id)),
+  ].sort((a, b) => b.fecha.localeCompare(a.fecha));
 }
 
-export function corregirEnCola(cola: Movimiento[], id: string, datos: DatosMovimiento): Movimiento[] {
+export function corregirEnCola(cola: Pendiente[], id: string, datos: DatosMovimiento): Pendiente[] {
   return cola.map((m) => (m.id === id ? { ...m, ...datos } : m));
 }
 

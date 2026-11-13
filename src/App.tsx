@@ -110,7 +110,7 @@ function Principal({ email }: { email: string }) {
       if (!siguiente) break;
       probados.add(siguiente.id);
       try {
-        await subirMovimiento(siguiente);
+        await (siguiente.borrado ? borrarMovimiento(siguiente.id) : subirMovimiento(siguiente));
         const actual = leerCola().find((m) => m.id === siguiente.id);
         // Si se ha corregido mientras subía, lo que manda es la corrección.
         if (actual && JSON.stringify(actual) !== JSON.stringify(siguiente)) {
@@ -122,11 +122,13 @@ function Principal({ email }: { email: string }) {
         setCola(restantes);
         setRechazados((lista) => lista.filter((id) => id !== siguiente.id));
         setRechazo((actual) => (actual?.id === siguiente.id ? null : actual));
-        // Sale de la cola antes de que llegue la recarga: así no desaparece de la lista entretanto.
-        if (actual) {
-          setRecientes((lista) => [actual, ...lista]);
-          setMovimientos((lista) => [actual, ...lista]);
-        }
+        // Sale de la cola antes de que llegue la recarga: así no desaparece (ni vuelve, si era un borrado) entretanto.
+        const alDia = (lista: Movimiento[]) => {
+          const resto = lista.filter((m) => m.id !== siguiente.id);
+          return actual && !actual.borrado ? [actual, ...resto] : resto;
+        };
+        setRecientes(alDia);
+        setMovimientos(alDia);
         subidos++;
       } catch (e) {
         if (esSinConexion(e as Error)) {
@@ -137,7 +139,7 @@ function Principal({ email }: { email: string }) {
         console.error(e);
         setRechazo({
           id: siguiente.id,
-          texto: `No se ha podido subir ${describirApunte(siguiente, leerDatos().categorias)}.`,
+          texto: `No se ha podido ${siguiente.borrado ? 'borrar' : 'subir'} ${describirApunte(siguiente, leerDatos().categorias)}.`,
         });
       }
     }
@@ -269,7 +271,9 @@ function Principal({ email }: { email: string }) {
   }
 
   async function borrar(id: string) {
-    const pendiente = leerCola().some((m) => m.id === id);
+    const enCola = leerCola().find((m) => m.id === id);
+    const pendiente = enCola !== undefined;
+    const original = enCola ?? movimientos.find((m) => m.id === id) ?? recientes.find((m) => m.id === id);
     const restantes = leerCola().filter((m) => m.id !== id);
     guardarCola(restantes);
     setCola(restantes);
@@ -282,8 +286,14 @@ function Principal({ email }: { email: string }) {
       // Aunque estuviera en la cola, su subida puede haber llegado justo antes de deshacer.
       await borrarMovimiento(id);
     } catch (e) {
-      // Si seguía en la cola ya está quitado: lo normal es que nunca llegara al servidor.
-      if (!pendiente) {
+      if (esSinConexion(e as Error) && original) {
+        // Sin red se apunta el borrado en la cola; si nunca llegó al servidor, borrarlo luego no hace nada.
+        const nueva = [...leerCola(), { ...original, borrado: true as const }];
+        guardarCola(nueva);
+        setCola(nueva);
+        setSinRed(true);
+      } else if (!pendiente) {
+        // Si seguía en la cola ya está quitado: lo normal es que nunca llegara al servidor.
         setRecientes(antes.recientes);
         setMovimientos(antes.movimientos);
         throw e;
@@ -293,16 +303,23 @@ function Principal({ email }: { email: string }) {
   }
 
   async function actualizar(datos: DatosMovimiento, id: string) {
-    const enCola = leerCola();
-    if (enCola.some((m) => m.id === id)) {
-      const nueva = corregirEnCola(enCola, id, datos);
-      guardarCola(nueva);
-      setCola(nueva);
-      setRechazo((actual) => (actual?.id === id ? null : actual));
-      subirCola();
-      return;
+    if (!leerCola().some((m) => m.id === id)) {
+      try {
+        await actualizarMovimiento(datos, id);
+        return;
+      } catch (e) {
+        const original = movimientos.find((m) => m.id === id) ?? recientes.find((m) => m.id === id);
+        if (!esSinConexion(e as Error) || !original) throw e;
+        // Sin red entra entero en la cola: al subirlo, el `upsert` por id sobrescribe el que había.
+        guardarCola([...leerCola(), original]);
+        setSinRed(true);
+      }
     }
-    await actualizarMovimiento(datos, id);
+    const nueva = corregirEnCola(leerCola(), id, datos);
+    guardarCola(nueva);
+    setCola(nueva);
+    setRechazo((actual) => (actual?.id === id ? null : actual));
+    subirCola();
   }
 
   function reintentar() {
