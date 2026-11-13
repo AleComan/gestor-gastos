@@ -204,7 +204,7 @@ Precisos y sobrios: el carácter viene de la letra y del color, no de los efecto
 - **Junto a otro botón:** ambos miden 48 px; manda el color, no el tamaño.
 - **Destructivo:** texto rojo mientras solo abre la confirmación; relleno de rojo en el botón que borra de verdad.
 - **Icono:** 48 px, sin caja ni fondo.
-- **Hover / Focus / Active:** con ratón, el borde pasa a tinta; al tocar, baja a 0,62 de opacidad; el foco es un contorno de 2 px.
+- **Hover / Focus / Active:** con ratón, el borde pasa a tinta, y las filas, celdas y teclas que se pueden pulsar toman el fondo de pista; al tocar, baja a 0,62 de opacidad; el foco es un contorno de 2 px.
 
 ### Inputs / Fields
 
@@ -270,7 +270,14 @@ Barra acoplada abajo en la tapa, con cuatro pestañas de icono y etiqueta. La ac
 
 ### Hojas inferiores
 
-Suben desde abajo en 0,3 s sobre un fondo oscurecido, sin desenfoque, con esquinas superiores de 12 px y un botón de cerrar junto al título. Tocar fuera no las cierra, para no perder lo escrito. La confirmación es un diálogo centrado que aparece con un fundido corto; esa sí se cierra al tocar fuera.
+Suben desde abajo en 0,3 s sobre un fondo oscurecido, sin desenfoque, con esquinas superiores de 12 px y un botón de cerrar junto al título, y bajan igual al cerrarse, las cierre quien las cierre. Hay dos clases:
+
+- **Ligeras** (elegir categoría, filtrar, Detalles): no tienen nada escrito que perder. Llevan un asa arriba y se cierran también arrastrándolas hacia abajo, con el fondo aclarándose a la vez, o tocando fuera.
+- **De formulario** (categoría, recurrente, contraseña): sin asa. Siguen al dedo y vuelven a su sitio, y tocar fuera no las cierra, para no perder lo escrito.
+
+La confirmación es un diálogo centrado que aparece y se va con un fundido corto; esa sí se cierra al tocar fuera. Todas se cierran con Escape y con la tecla atrás, y al abrirse el foco va a la ventana y no a su primer campo, para que el móvil no saque el teclado sin pedirlo.
+
+`Hoja` las construye sobre Base UI (`@base-ui/react`), que pone el foco, el bloqueo de la página y el gesto. Es la única librería de interfaz y no trae estilos: el aspecto sigue saliendo de `src/estilos.css`.
 
 ## Do's and Don'ts
 

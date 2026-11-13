@@ -35,26 +35,24 @@ export function BotonBorrar({
       >
         {children}
       </button>
-      {abierto && (
-        <Hoja titulo={titulo} clase="confirmacion" onCerrar={() => setAbierto(false)}>
-          {detalle && <p className="ayuda">{detalle}</p>}
-          <div className="fila-botones">
-            <button type="button" className="boton" onClick={() => setAbierto(false)}>
-              Cancelar
-            </button>
-            <button
-              type="button"
-              className="boton boton-peligro-lleno"
-              onClick={() => {
-                setAbierto(false);
-                onConfirmar();
-              }}
-            >
-              Borrar
-            </button>
-          </div>
-        </Hoja>
-      )}
+      <Hoja titulo={titulo} clase="confirmacion" abierta={abierto} onCerrar={() => setAbierto(false)}>
+        {detalle && <p className="ayuda">{detalle}</p>}
+        <div className="fila-botones">
+          <button type="button" className="boton" onClick={() => setAbierto(false)}>
+            Cancelar
+          </button>
+          <button
+            type="button"
+            className="boton boton-peligro-lleno"
+            onClick={() => {
+              setAbierto(false);
+              onConfirmar();
+            }}
+          >
+            Borrar
+          </button>
+        </div>
+      </Hoja>
     </>
   );
 }

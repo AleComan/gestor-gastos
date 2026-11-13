@@ -98,7 +98,6 @@ export function Recurrentes({ categorias, subcategorias, onCambio }: Props) {
           onCerrar={() => setAbierta(null)}
           onGuardado={async () => {
             await recargar();
-            setAbierta(null);
             onCambio();
           }}
         />
@@ -125,6 +124,8 @@ function FormularioRecurrente({ categorias, subcategorias, inicial, onCerrar, on
   const [tipoGasto, setTipoGasto] = useState<TipoGasto | null>(inicial?.tipo_gasto ?? null);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  // Al guardar o cancelar la hoja baja primero; `onCerrar` llega cuando ha terminado.
+  const [visible, setVisible] = useState(true);
 
   const delTipo = categorias.filter((c) => c.tipo === tipo);
   const deLaCategoria = subcategorias.filter((s) => s.categoria_id === categoriaId);
@@ -136,6 +137,7 @@ function FormularioRecurrente({ categorias, subcategorias, inicial, onCerrar, on
     try {
       await accion();
       await onGuardado();
+      setVisible(false);
     } catch (err) {
       setError(`${prefijo}${(err as Error).message}`);
       setEnviando(false);
@@ -180,7 +182,7 @@ function FormularioRecurrente({ categorias, subcategorias, inicial, onCerrar, on
   }
 
   return (
-    <Hoja titulo={inicial ? 'Editar recurrente' : 'Nuevo recurrente'} onCerrar={onCerrar}>
+    <Hoja titulo={inicial ? 'Editar recurrente' : 'Nuevo recurrente'} abierta={visible} onCerrar={onCerrar}>
       <form className="formulario" onSubmit={guardar}>
         <div className="segmentado" role="group" aria-label="Tipo de movimiento">
           {(['gasto', 'ingreso'] as const).map((t) => (
@@ -268,7 +270,7 @@ function FormularioRecurrente({ categorias, subcategorias, inicial, onCerrar, on
           </p>
         )}
         <div className="fila-botones">
-          <button type="button" className="boton" onClick={onCerrar}>
+          <button type="button" className="boton" onClick={() => setVisible(false)}>
             Cancelar
           </button>
           <button className="boton boton-principal" disabled={enviando}>

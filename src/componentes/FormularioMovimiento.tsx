@@ -293,6 +293,11 @@ export function FormularioMovimiento({
     }
   }
 
+  /** Avisa al acabar de cerrarse: si entretanto se ha abierto la otra hoja, no la toca. */
+  function cerrarHoja(cual: 'categorias' | 'detalles') {
+    setHoja((actual) => (actual === cual ? null : actual));
+  }
+
   function cerrarConEnter(e: KeyboardEvent<HTMLInputElement>) {
     if (e.key === 'Enter') e.currentTarget.blur();
   }
@@ -524,66 +529,66 @@ export function FormularioMovimiento({
         {anuncio}
       </p>
 
-      {hoja === 'categorias' && (
-        <Hoja titulo="Categoría" onCerrar={() => setHoja(null)}>
-          <div className="categorias">{delTipo.map(celda)}</div>
-        </Hoja>
-      )}
+      <Hoja
+        titulo="Categoría"
+        ligera
+        abierta={hoja === 'categorias'}
+        onCerrar={() => cerrarHoja('categorias')}
+      >
+        <div className="categorias">{delTipo.map(celda)}</div>
+      </Hoja>
 
-      {hoja === 'detalles' && (
-        <Hoja titulo="Detalles" onCerrar={() => setHoja(null)}>
-          <div className="formulario">
-            <label className="campo">
-              Nota (opcional)
-              <input
-                value={descripcion}
-                maxLength={200}
-                enterKeyHint="done"
-                onKeyDown={cerrarConEnter}
-                onChange={(e) => setDescripcion(e.target.value)}
-              />
-            </label>
-            {tipo === 'gasto' && <SelectorTipoGasto valor={tipoGasto} onCambio={setTipoGasto} />}
-            {tipo === 'gasto' && (
-              <div className="bloque-parte">
-                <label className="casilla">
-                  <input type="checkbox" checked={dividido} onChange={(e) => setDividido(e.target.checked)} />
-                  Pagué de más y me devuelven parte
-                </label>
-                {dividido && (
-                  <label className="campo">
-                    Mi parte en euros
-                    <input
-                      aria-invalid={parteMayor}
-                      inputMode="decimal"
-                      enterKeyHint="done"
-                      onKeyDown={cerrarConEnter}
-                      placeholder="0,00"
-                      autoComplete="off"
-                      value={miParte}
-                      onChange={(e) => setMiParte(e.target.value)}
-                    />
-                    {parteMayor ? (
-                      <span className="ayuda ayuda-error">
-                        Tu parte no puede ser mayor que lo que pagaste.
+      {/* Lo que se escribe aquí vive en esta pantalla: cerrarla no pierde nada. */}
+      <Hoja titulo="Detalles" ligera abierta={hoja === 'detalles'} onCerrar={() => cerrarHoja('detalles')}>
+        <div className="formulario">
+          <label className="campo">
+            Nota (opcional)
+            <input
+              value={descripcion}
+              maxLength={200}
+              enterKeyHint="done"
+              onKeyDown={cerrarConEnter}
+              onChange={(e) => setDescripcion(e.target.value)}
+            />
+          </label>
+          {tipo === 'gasto' && <SelectorTipoGasto valor={tipoGasto} onCambio={setTipoGasto} />}
+          {tipo === 'gasto' && (
+            <div className="bloque-parte">
+              <label className="casilla">
+                <input type="checkbox" checked={dividido} onChange={(e) => setDividido(e.target.checked)} />
+                Pagué de más y me devuelven parte
+              </label>
+              {dividido && (
+                <label className="campo">
+                  Mi parte en euros
+                  <input
+                    aria-invalid={parteMayor}
+                    inputMode="decimal"
+                    enterKeyHint="done"
+                    onKeyDown={cerrarConEnter}
+                    placeholder="0,00"
+                    autoComplete="off"
+                    value={miParte}
+                    onChange={(e) => setMiParte(e.target.value)}
+                  />
+                  {parteMayor ? (
+                    <span className="ayuda ayuda-error">Tu parte no puede ser mayor que lo que pagaste.</span>
+                  ) : (
+                    parteCentimos !== null && (
+                      <span className="ayuda">
+                        Te devuelven {formatearEuros(totalCentimos - parteCentimos)}. Solo cuenta tu parte.
                       </span>
-                    ) : (
-                      parteCentimos !== null && (
-                        <span className="ayuda">
-                          Te devuelven {formatearEuros(totalCentimos - parteCentimos)}. Solo cuenta tu parte.
-                        </span>
-                      )
-                    )}
-                  </label>
-                )}
-              </div>
-            )}
-            <button type="button" className="boton boton-principal" onClick={() => setHoja(null)}>
-              Listo
-            </button>
-          </div>
-        </Hoja>
-      )}
+                    )
+                  )}
+                </label>
+              )}
+            </div>
+          )}
+          <button type="button" className="boton boton-principal" onClick={() => setHoja(null)}>
+            Listo
+          </button>
+        </div>
+      </Hoja>
     </div>
   );
 }

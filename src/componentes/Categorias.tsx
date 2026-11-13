@@ -61,10 +61,6 @@ export function Categorias({ categorias, subcategorias, onCambio }: Props) {
           subcategorias={subcategorias.filter((s) => s.categoria_id === abierta.inicial?.id)}
           onCambio={onCambio}
           onCerrar={() => setAbierta(null)}
-          onGuardado={() => {
-            setAbierta(null);
-            onCambio();
-          }}
         />
       )}
     </section>
@@ -77,13 +73,13 @@ function FormularioCategoria({
   subcategorias,
   onCambio,
   onCerrar,
-  onGuardado,
 }: Abierta & {
   subcategorias: Subcategoria[];
   onCambio: () => void;
   onCerrar: () => void;
-  onGuardado: () => void;
 }) {
+  // Al guardar o cancelar la hoja baja primero; `onCerrar` llega cuando ha terminado.
+  const [visible, setVisible] = useState(true);
   const [nombre, setNombre] = useState(inicial?.nombre ?? '');
   const [icono, setIcono] = useState<ClaveIcono>(claveIcono(inicial?.icono ?? ''));
   const [tipoGasto, setTipoGasto] = useState<TipoGasto | null>(inicial?.tipo_gasto_defecto ?? null);
@@ -114,7 +110,8 @@ function FormularioCategoria({
         await crearSubcategoria(inicial!.id, alta);
         setAltas((lista) => lista.filter((x) => x !== alta));
       }
-      onGuardado();
+      onCambio();
+      setVisible(false);
     } catch (err) {
       setError((err as Error).message);
       setEnviando(false);
@@ -128,7 +125,8 @@ function FormularioCategoria({
     setError(null);
     try {
       await borrarCategoria(inicial.id);
-      onGuardado();
+      onCambio();
+      setVisible(false);
     } catch (err) {
       setError((err as Error).message);
       setEnviando(false);
@@ -137,7 +135,11 @@ function FormularioCategoria({
 
   const delTipo = tipo === 'gasto' ? 'de gastos' : 'de ingresos';
   return (
-    <Hoja titulo={inicial ? 'Editar categoría' : `Nueva categoría ${delTipo}`} onCerrar={onCerrar}>
+    <Hoja
+      titulo={inicial ? 'Editar categoría' : `Nueva categoría ${delTipo}`}
+      abierta={visible}
+      onCerrar={onCerrar}
+    >
       <form className="formulario" onSubmit={guardar}>
         <label className="campo">
           Nombre
@@ -182,7 +184,7 @@ function FormularioCategoria({
           />
         )}
         <div className="fila-botones">
-          <button type="button" className="boton" onClick={onCerrar}>
+          <button type="button" className="boton" onClick={() => setVisible(false)}>
             Cancelar
           </button>
           <button className="boton boton-principal" disabled={enviando}>

@@ -166,33 +166,31 @@ export function Historial({
           </Vacio>
         ))}
 
-      {eligiendo && (
-        <Hoja titulo="Filtrar por categoría" onCerrar={() => setEligiendo(false)}>
-          {(['gasto', 'ingreso'] as const).map((tipo) => (
-            <div key={tipo}>
-              <h3>{tipo === 'gasto' ? 'Gastos' : 'Ingresos'}</h3>
-              <div className="categorias">
-                {categorias
-                  .filter((c) => c.tipo === tipo)
-                  .map((c) => (
-                    <button
-                      key={c.id}
-                      type="button"
-                      className="categoria"
-                      onClick={() => {
-                        onFiltro(c.id);
-                        setEligiendo(false);
-                      }}
-                    >
-                      <IconoCategoria valor={c.icono} />
-                      <span className="categoria-nombre">{c.nombre}</span>
-                    </button>
-                  ))}
-              </div>
+      <Hoja titulo="Filtrar por categoría" ligera abierta={eligiendo} onCerrar={() => setEligiendo(false)}>
+        {(['gasto', 'ingreso'] as const).map((tipo) => (
+          <div key={tipo}>
+            <h3>{tipo === 'gasto' ? 'Gastos' : 'Ingresos'}</h3>
+            <div className="categorias">
+              {categorias
+                .filter((c) => c.tipo === tipo)
+                .map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className="categoria"
+                    onClick={() => {
+                      onFiltro(c.id);
+                      setEligiendo(false);
+                    }}
+                  >
+                    <IconoCategoria valor={c.icono} />
+                    <span className="categoria-nombre">{c.nombre}</span>
+                  </button>
+                ))}
             </div>
-          ))}
-        </Hoja>
-      )}
+          </div>
+        ))}
+      </Hoja>
     </div>
   );
 }

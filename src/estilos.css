@@ -98,10 +98,9 @@
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
-}
-
-body:has(dialog[open]) {
-  overflow: hidden;
+  /* Lo que pone el navegador también sigue al tema: la barra de desplazamiento y el cursor de texto. */
+  scrollbar-color: var(--renglon) transparent;
+  caret-color: var(--accion);
 }
 
 [hidden] {
@@ -464,22 +463,77 @@ body:has(.pagina-login) {
   gap: 12px;
 }
 
-/* Ventanas. El padding va en el contenido para que un clic en el dialog sea un clic en el fondo. */
+/* Ventanas (Base UI). Se pintan fuera de #root, que se aísla para que nada suyo quede por encima. */
+#root {
+  isolation: isolate;
+}
+.hoja-fondo {
+  position: fixed;
+  inset: 0;
+  min-height: 100dvh;
+  background: rgb(15 25 21 / 0.45);
+  /* Al arrastrar la hoja hacia abajo, el fondo se aclara con ella. */
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity var(--normal) var(--salida);
+}
+.hoja-fondo-breve {
+  transition-duration: var(--rapido);
+}
+.hoja-fondo[data-starting-style],
+.hoja-fondo[data-ending-style] {
+  opacity: 0;
+}
+.hoja-marco {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.hoja-marco-centro {
+  align-items: center;
+  padding: 16px;
+}
 .hoja,
 .confirmacion {
-  padding: 0;
   background: var(--hoja);
   color: var(--tinta);
-  border: 0;
-}
-.hoja::backdrop,
-.confirmacion::backdrop {
-  background: rgba(15, 25, 21, 0.45);
-  animation: aparecer var(--rapido) ease-out;
-}
-.hoja:focus,
-.confirmacion:focus {
   outline: 0;
+}
+.hoja {
+  /* Lo que asoma por debajo si se tira de la hoja hacia arriba: sin ello se vería un hueco. */
+  --sangre: 48px;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(90dvh + var(--sangre));
+  margin-bottom: calc(-1 * var(--sangre));
+  padding-bottom: var(--sangre);
+  border-radius: var(--r-hoja) var(--r-hoja) 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: translateY(var(--drawer-swipe-movement-y, 0px));
+  transition: transform var(--normal) var(--salida);
+}
+.hoja[data-starting-style],
+.hoja[data-ending-style] {
+  transform: translateY(100%);
+}
+/* Soltada con impulso baja más deprisa; mientras sigue al dedo no hay transición. */
+.hoja[data-ending-style],
+.hoja-fondo[data-ending-style] {
+  transition-duration: calc(var(--drawer-swipe-strength, 1) * var(--normal));
+}
+.hoja[data-swiping],
+.hoja-fondo[data-swiping] {
+  transition-duration: 0s;
+}
+/* Solo en las hojas que se cierran arrastrando. */
+.hoja-asa {
+  width: 36px;
+  height: 4px;
+  margin: 8px auto 0;
+  background: color-mix(in srgb, var(--lapiz) 45%, transparent);
+  border-radius: var(--r-barra);
 }
 .hoja-contenido {
   padding: 4px 16px calc(24px + env(safe-area-inset-bottom));
@@ -488,6 +542,7 @@ body:has(.pagina-login) {
   margin: 0;
   font-size: var(--t-titulo);
   font-weight: 700;
+  text-wrap: balance;
 }
 .hoja-cabecera {
   display: flex;
@@ -501,29 +556,35 @@ body:has(.pagina-login) {
   flex: none;
   margin-right: -12px;
 }
-.hoja {
-  width: 100%;
-  max-width: 560px;
-  max-height: 90dvh;
-  margin: auto auto 0;
-  border-radius: var(--r-hoja) var(--r-hoja) 0 0;
-  animation: subir var(--normal) var(--salida);
-}
-@keyframes subir {
-  from {
-    transform: translateY(100%);
-  }
-}
 @media (min-width: 600px) {
+  .hoja-marco {
+    align-items: center;
+  }
   .hoja {
-    margin: auto;
+    --sangre: 0px;
     border-radius: var(--r-hoja);
+    transition-property: transform, opacity;
+  }
+  .hoja[data-starting-style],
+  .hoja[data-ending-style] {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  .hoja-asa {
+    display: none;
   }
 }
 .confirmacion {
-  width: min(360px, calc(100vw - 32px));
-  margin: auto;
+  width: min(360px, 100%);
   border-radius: var(--r-hoja);
+  transition:
+    opacity var(--rapido),
+    transform var(--rapido) var(--salida);
+}
+.confirmacion[data-starting-style],
+.confirmacion[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.97);
 }
 .confirmacion .hoja-contenido {
   padding: 12px 24px 24px;
@@ -714,6 +775,21 @@ body:has(.pagina-login) {
   }
 }
 
+/* Con ratón, las filas y celdas que se pueden pulsar lo dicen al pasar por encima. */
+@media (hover: hover) {
+  :is(.movimiento, .ajuste, .reparto, .categoria, .teclado button, .selector-icono button) {
+    transition:
+      background-color var(--rapido),
+      color var(--rapido);
+  }
+  :is(.movimiento, .ajuste, .reparto, .categoria, .teclado button, .selector-icono button):hover:not(
+      :disabled,
+      [aria-pressed='true']
+    ) {
+    background-color: var(--pista);
+  }
+}
+
 .boton-anadir {
   width: 100%;
   margin-top: 12px;
@@ -771,6 +847,7 @@ body:has(.pagina-login) {
   border-radius: var(--r-control);
   font-size: var(--t-fila);
   font-weight: 500;
+  animation: aparecer var(--rapido) ease-out;
 }
 .aviso-error {
   color: var(--peligro);

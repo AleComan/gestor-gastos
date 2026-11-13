@@ -30,6 +30,7 @@ React 19, TypeScript y Vite. Supabase (Postgres, login y RLS), sin backend propi
 - Apuntar nunca espera a la red: lo nuevo entra en la cola de `src/lib/cola.ts` con un id creado en el cliente y se sube después.
 - La lógica va en funciones puras en `src/lib/`, con tests en `logica.test.ts`.
 - Los gráficos son HTML y CSS propios, sin librerías.
+- Las ventanas (hojas y confirmaciones) usan `Hoja`, hecha sobre Base UI (`@base-ui/react`): es la única librería de interfaz y no trae estilos.
 - Los colores salen de las variables de `src/estilos.css`, con tema claro y oscuro.
 
 ## Base de datos

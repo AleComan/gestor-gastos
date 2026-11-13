@@ -20,6 +20,8 @@ export function CambiarContrasena({ email, onCerrar, onCambiada }: Props) {
   const [repetida, setRepetida] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  // Al cambiarla o cancelar la hoja baja primero; `onCerrar` llega cuando ha terminado.
+  const [visible, setVisible] = useState(true);
 
   async function guardar(e: SyntheticEvent) {
     e.preventDefault();
@@ -30,6 +32,7 @@ export function CambiarContrasena({ email, onCerrar, onCambiada }: Props) {
       const { error } = await supabase.auth.updateUser({ password: nueva });
       if (error) throw error;
       onCambiada();
+      setVisible(false);
     } catch (err) {
       const fallo = err as Error & { code?: string };
       setError(MENSAJES[fallo.code ?? ''] ?? `No se pudo cambiar. ${mensajeError(fallo)}`);
@@ -38,7 +41,7 @@ export function CambiarContrasena({ email, onCerrar, onCambiada }: Props) {
   }
 
   return (
-    <Hoja titulo="Cambiar contraseña" onCerrar={onCerrar}>
+    <Hoja titulo="Cambiar contraseña" abierta={visible} onCerrar={onCerrar}>
       <form className="formulario" onSubmit={guardar}>
         {/* Para que el gestor de contraseñas sepa de qué cuenta es. */}
         <input type="email" autoComplete="username" value={email} readOnly hidden />
@@ -71,7 +74,7 @@ export function CambiarContrasena({ email, onCerrar, onCambiada }: Props) {
           </p>
         )}
         <div className="fila-botones">
-          <button type="button" className="boton" onClick={onCerrar}>
+          <button type="button" className="boton" onClick={() => setVisible(false)}>
             Cancelar
           </button>
           <button className="boton boton-principal" disabled={enviando}>

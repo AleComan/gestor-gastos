@@ -30,7 +30,8 @@ export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
   const [seccion, setSeccion] = useState<Seccion | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [exportando, setExportando] = useState(false);
-  const [contrasena, setContrasena] = useState<'cerrada' | 'abierta' | 'cambiada'>('cerrada');
+  const [cambiando, setCambiando] = useState(false);
+  const [cambiada, setCambiada] = useState(false);
   // La tecla atrás del móvil vuelve al menú en vez de salir de la app.
   useEffect(() => {
     const alRetroceder = () => setSeccion(null);
@@ -129,10 +130,10 @@ export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
           </button>
         </li>
         <li>
-          <button className="ajuste" onClick={() => setContrasena('abierta')}>
+          <button className="ajuste" onClick={() => setCambiando(true)}>
             <span className="ajuste-texto">
               Cambiar contraseña
-              <small>{contrasena === 'cambiada' ? 'Cambiada' : 'La que usas para entrar'}</small>
+              <small>{cambiada ? 'Cambiada' : 'La que usas para entrar'}</small>
             </span>
           </button>
         </li>
@@ -156,11 +157,11 @@ export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
           {error}
         </p>
       )}
-      {contrasena === 'abierta' && (
+      {cambiando && (
         <CambiarContrasena
           email={email}
-          onCerrar={() => setContrasena('cerrada')}
-          onCambiada={() => setContrasena('cambiada')}
+          onCerrar={() => setCambiando(false)}
+          onCambiada={() => setCambiada(true)}
         />
       )}
     </div>
