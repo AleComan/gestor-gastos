@@ -53,8 +53,8 @@
     1.001 93%,
     1
   );
-  --rapido: 0.15s;
-  --normal: 0.3s;
+  --rapido: 0.2s;
+  --normal: 0.4s;
 }
 @supports not (transition-timing-function: linear(0, 1)) {
   :root {
@@ -1731,7 +1731,7 @@ body:has(.pagina-login) {
 }
 /* El gesto propio de la app: el renglón se escribe de izquierda a derecha. */
 .renglon[data-nuevo='true'] .movimiento {
-  animation: escribir 0.5s var(--salida);
+  animation: escribir 0.6s var(--salida);
 }
 /* Deshacer tacha el renglón de izquierda a derecha antes de quitarlo. */
 .renglon[data-tachado='true'] {
@@ -1779,6 +1779,20 @@ body:has(.pagina-login) {
 :root[data-direccion]::view-transition-group(filtro) {
   animation-duration: var(--normal);
   animation-timing-function: var(--salida);
+}
+/*
+ * La barra de abajo va aparte y encima: si no, la página que se desliza o las filas que se recolocan se pintarían
+ * sobre ella. Se ve tal cual, con su fondo de papel deslizándose a la pestaña elegida.
+ */
+:root:is([data-direccion], [data-transicion='']) .pestanas {
+  view-transition-name: pestanas;
+}
+:root::view-transition-group(pestanas),
+:root::view-transition-new(pestanas) {
+  animation: none;
+}
+:root::view-transition-old(pestanas) {
+  display: none;
 }
 /* Historial y Resumen comparten el mes de arriba: se queda quieto. */
 :root[data-direccion] .selector-mes {

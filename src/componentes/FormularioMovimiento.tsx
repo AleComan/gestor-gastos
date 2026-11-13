@@ -51,7 +51,7 @@ const LARGO_CIFRA_NORMAL = 8;
 const SIN_TOQUE_DESHACER_MS = 500;
 const AUSENCIA_VUELVE_A_HOY_MS = 5 * 60 * 1000;
 // Lo que dura el tachado al deshacer, igual que `--normal`.
-const TACHAR_MS = 300;
+const TACHAR_MS = 400;
 
 interface Props {
   categorias: Categoria[];

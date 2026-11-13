@@ -86,6 +86,7 @@ export default function App() {
 
 function Principal({ email }: { email: string }) {
   const [pestana, setPestana] = useState<Pestana>('apuntar');
+  const refPestana = useRef(pestana);
   const [dia, setDia] = useState(hoy);
   const [mes, setMes] = useState(() => mesDe(hoy()));
   // Se empieza con lo último guardado: sin conexión la app sirve igual y con ella abre al instante.
@@ -365,8 +366,10 @@ function Principal({ email }: { email: string }) {
       refScroll.current = 0;
       window.scrollTo(0, 0);
     }
-    const antes = PESTANAS.findIndex((p) => p.id === pestana);
+    // Con toques seguidos el estado aún no ha cambiado: la pestaña de partida es la última pedida.
+    const antes = PESTANAS.findIndex((p) => p.id === refPestana.current);
     const despues = PESTANAS.findIndex((p) => p.id === nueva);
+    refPestana.current = nueva;
     // La página se desliza hacia el lado de la pestaña elegida.
     if (antes === despues) cambiar();
     else conTransicion(cambiar, despues > antes ? 'adelante' : 'atras');

@@ -109,7 +109,7 @@ La app es una libreta que se saca del bolsillo y se usa de pie, con una mano: ap
 
 El color trabaja. El papel es el fondo, la tapa verde es la carcasa de la app y los dos bolígrafos dicen si el dinero sale o entra. En oscuro la libreta se vuelve pizarra y tiza, con los mismos papeles para cada color.
 
-Ajustes > Personalización deja elegir modo (Sistema, Claro, Oscuro), color principal (nueve paletas, que tiñen la barra de abajo, los botones y lo elegido), bolígrafos (rojo y azul, rojo y verde, naranja y azul), tamaño y trazo de la letra, esquinas y animaciones. Cada cambio se ve abrirse en círculo desde donde se ha tocado, en 0,3 s. Ninguna paleta es roja, azul ni mostaza, para no chocar con su significado. `src/lib/tema.ts` calcula los colores: la tapa contrasta al menos 7:1 con el papel y todo el texto 4,5:1, con tests. En oscuro, la pizarra y la acción toman el tono de la paleta, para que se note cuál es. Se guarda en el dispositivo (`libreta.tema`) junto a lo calculado, e `index.html` lo aplica en línea sobre `:root` antes de pintar.
+Ajustes > Personalización deja elegir modo (Sistema, Claro, Oscuro), color principal (nueve paletas, que tiñen la barra de abajo, los botones y lo elegido), bolígrafos (rojo y azul, rojo y verde, naranja y azul), tamaño y trazo de la letra, esquinas y animaciones. Cada cambio se ve abrirse en círculo desde donde se ha tocado, en 0,4 s. Ninguna paleta es roja, azul ni mostaza, para no chocar con su significado. `src/lib/tema.ts` calcula los colores: la tapa contrasta al menos 7:1 con el papel y todo el texto 4,5:1, con tests. En oscuro, la pizarra y la acción toman el tono de la paleta, para que se note cuál es. Se guarda en el dispositivo (`libreta.tema`) junto a lo calculado, e `index.html` lo aplica en línea sobre `:root` antes de pintar.
 
 **Key Characteristics:**
 
@@ -215,7 +215,7 @@ Precisos y sobrios: el carácter viene de la letra y del color, no de los efecto
 
 ### Segmentados
 
-Opciones excluyentes dentro de una línea de tinta de 1 px y 44 px de alto. Un único fondo de acción se desliza a la opción elegida en 0,3 s.
+Opciones excluyentes dentro de una línea de tinta de 1 px y 44 px de alto. Un único fondo de acción se desliza a la opción elegida en 0,4 s.
 
 ### Rejilla de categorías
 
@@ -225,9 +225,9 @@ Tres columnas de celdas, porque los nombres reales son largos, separadas por ren
 
 Ocupa justo la pantalla, sin desplazar la página: tipo y fecha arriba, la página del día en el espacio que sobre, el importe, seis celdas de categoría, teclado numérico propio y un botón que dice qué va a apuntar o qué falta. Editar usa la misma pantalla, con cerrar y borrar arriba. Un importe con dos decimales está completo: otra cifra empieza uno nuevo y borrar lo corrige. Tras guardar un ingreso, el tipo vuelve a Gasto. La fecha elegida se mantiene durante una tanda y vuelve a Hoy tras 5 minutos fuera de la app. En pantallas de menos de 640 px de alto la página del día se queda en su último renglón, para que apuntar quepa entero y guardar se siga viendo y se pueda deshacer. Si hay un aviso, ocupa el sitio de ese renglón y el importe baja a Grande; el botón principal nunca sale de la pantalla.
 
-**El gesto propio de la app:** al guardar no sale un aviso, sino que el renglón se escribe de izquierda a derecha en 0,5 s en la página del día, con Deshacer al lado durante 8 s. Mientras no se escribe otro importe, Deshacer también está junto al botón principal, al alcance del pulgar. El importe vuela de la cifra a su renglón en 0,3 s mientras el resto de la pantalla ya está vacío para el siguiente, y se puede seguir tecleando durante el vuelo. Deshacer tacha el renglón de izquierda a derecha en 0,3 s antes de quitarlo.
+**El gesto propio de la app:** al guardar no sale un aviso, sino que el renglón se escribe de izquierda a derecha en 0,6 s en la página del día, con Deshacer al lado durante 8 s. Mientras no se escribe otro importe, Deshacer también está junto al botón principal, al alcance del pulgar. El importe vuela de la cifra a su renglón en 0,4 s mientras el resto de la pantalla ya está vacío para el siguiente, y se puede seguir tecleando durante el vuelo. Deshacer tacha el renglón de izquierda a derecha en 0,4 s antes de quitarlo.
 
-**Escribir:** solo la cifra recién tecleada sube a su sitio en 0,15 s; borrar no mueve nada y el importe nunca enseña un valor que no sea el escrito. Pasar de gasto a ingreso cambia el color con un fundido. Mientras falta algo, el botón principal dice qué y, al tocarlo, sacude lo que hay que rellenar: la cifra, la rejilla o Detalles. Los habituales y las subcategorías aparecen al elegir la categoría, uno tras otro con 30 ms de diferencia.
+**Escribir:** solo la cifra recién tecleada sube a su sitio en 0,2 s; borrar no mueve nada y el importe nunca enseña un valor que no sea el escrito. Pasar de gasto a ingreso cambia el color con un fundido. Mientras falta algo, el botón principal dice qué y, al tocarlo, sacude lo que hay que rellenar: la cifra, la rejilla o Detalles. Los habituales y las subcategorías aparecen al elegir la categoría, uno tras otro con 30 ms de diferencia.
 
 **Importes habituales:** al elegir categoría sin haber escrito nada, los dos importes que más se repiten en ella aparecen como accesos de un toque junto a las subcategorías. Solo los que se han repetido, y sin contar recurrentes. Una línea los separa de las subcategorías.
 
@@ -235,11 +235,11 @@ Ocupa justo la pantalla, sin desplazar la página: tipo y fecha arriba, la pági
 
 ### Historial
 
-Una lista continua agrupada por días, con cada día en una cabecera fina ("Mié 28") y su total solo si tiene varios movimientos. Arriba, el buscador, que se vacía de un toque, con el filtro por categoría y los totales de lo que se está viendo. Con filtros activos, una lista vacía ofrece quitarlos. Al poner o quitar el filtro de categoría, las filas y los días que siguen se recolocan en 0,3 s, los que sobran se desvanecen y los nuevos aparecen; el filtro se aplica cuando la hoja ha terminado de bajar, para que las filas no pasen por encima. Con más de 80 filas la lista cambia sin más, y escribir en el buscador nunca anima.
+Una lista continua agrupada por días, con cada día en una cabecera fina ("Mié 28") y su total solo si tiene varios movimientos. Arriba, el buscador, que se vacía de un toque, con el filtro por categoría y los totales de lo que se está viendo. Con filtros activos, una lista vacía ofrece quitarlos. Al poner o quitar el filtro de categoría, las filas y los días que siguen se recolocan en 0,4 s, los que sobran se desvanecen y los nuevos aparecen; el filtro se aplica cuando la hoja ha terminado de bajar, para que las filas no pasen por encima. Con más de 80 filas la lista cambia sin más, y escribir en el buscador nunca anima.
 
 ### Resumen
 
-Empieza con una frase que cuenta el mes, con los importes en el color de su bolígrafo, sin tarjeta ni cifra gigante. Debajo, "Adónde ha ido": categorías con una barra fina que mide su porcentaje real del gasto y abren Historial filtrado; se ven cinco y el resto bajo un enlace. La regla 50/30/20 marca el objetivo con una línea de tinta sobre la barra y avisa en mostaza al salirse. El gráfico de seis meses cambia de mes al tocarlo sin desplazarse, y tiene su versión en tabla. Al tocar un mes del gráfico la página no se desliza, para no mover el gráfico bajo el dedo: la frase cambia con un fundido de 0,15 s, las secciones se recolocan y lo que aparece o desaparece se funde. "Ver las restantes" hace aparecer las categorías que faltan y baja lo de debajo, y los plegables se abren y cierran en altura en 0,3 s donde el navegador lo permite. Al tocar una categoría, su nombre se convierte en el filtro de Historial.
+Empieza con una frase que cuenta el mes, con los importes en el color de su bolígrafo, sin tarjeta ni cifra gigante. Debajo, "Adónde ha ido": categorías con una barra fina que mide su porcentaje real del gasto y abren Historial filtrado; se ven cinco y el resto bajo un enlace. La regla 50/30/20 marca el objetivo con una línea de tinta sobre la barra y avisa en mostaza al salirse. El gráfico de seis meses cambia de mes al tocarlo sin desplazarse, y tiene su versión en tabla. Al tocar un mes del gráfico la página no se desliza, para no mover el gráfico bajo el dedo: la frase cambia con un fundido de 0,2 s, las secciones se recolocan y lo que aparece o desaparece se funde. "Ver las restantes" hace aparecer las categorías que faltan y baja lo de debajo, y los plegables se abren y cierran en altura en 0,4 s donde el navegador lo permite. Al tocar una categoría, su nombre se convierte en el filtro de Historial.
 
 ### Ajustes
 
@@ -247,7 +247,7 @@ Un menú corto de filas de 60 px con título y detalle. Categorías, Recurrentes
 
 ### Login e icono
 
-El login es la tapa de la libreta: fondo verde con una etiqueta de papel en el centro ("Libreta" y "Gastos apuntados a mano") y, abajo, una hoja de papel con esquinas superiores de 12 px que lleva el formulario al alcance del pulgar, con los mismos campos de renglón y botón principal que el resto de la app. En oscuro, la línea de la tapa separa la hoja del fondo. La hoja ocupa todo el ancho hasta 560 px y luego se centra. Al entrar, la página de la app sube desde el borde de la hoja hasta llenar la pantalla en 0,3 s. Un enlace bajo el botón cambia a Crear cuenta, que pide la contraseña dos veces y avisa de que hace falta un email invitado. El icono de la app es una hoja de papel, con dos renglones de tinta y uno rojo, en el 60 % central de la tapa.
+El login es la tapa de la libreta: fondo verde con una etiqueta de papel en el centro ("Libreta" y "Gastos apuntados a mano") y, abajo, una hoja de papel con esquinas superiores de 12 px que lleva el formulario al alcance del pulgar, con los mismos campos de renglón y botón principal que el resto de la app. En oscuro, la línea de la tapa separa la hoja del fondo. La hoja ocupa todo el ancho hasta 560 px y luego se centra. Al entrar, la página de la app sube desde el borde de la hoja hasta llenar la pantalla en 0,4 s. Un enlace bajo el botón cambia a Crear cuenta, que pide la contraseña dos veces y avisa de que hace falta un email invitado. El icono de la app es una hoja de papel, con dos renglones de tinta y uno rojo, en el 60 % central de la tapa.
 
 ### Selector de mes
 
@@ -263,15 +263,15 @@ Un solo trazo de 1,7 px sobre una rejilla de 24. Las categorías eligen del cat�
 
 ### Estados
 
-Mientras cargan, renglones en blanco sin animación. Una página vacía dice qué pasa con una frase y, si hay algo que hacer, un botón. Si no se ha podido cargar, no dice que está vacía: lo cuenta el aviso de error, que aparece bajando 8 px en 0,3 s y va en el flujo de la página para no tapar controles, con Reintentar. Los fallos puntuales, además, se pueden cerrar. Estar sin conexión no es un error y nunca lo saca.
+Mientras cargan, renglones en blanco sin animación. Una página vacía dice qué pasa con una frase y, si hay algo que hacer, un botón. Si no se ha podido cargar, no dice que está vacía: lo cuenta el aviso de error, que aparece bajando 8 px en 0,4 s y va en el flujo de la página para no tapar controles, con Reintentar. Los fallos puntuales, además, se pueden cerrar. Estar sin conexión no es un error y nunca lo saca.
 
 ### Navigation
 
-Barra acoplada abajo en la tapa, con cuatro pestañas de icono y etiqueta. La activa tiene fondo de papel y se une a la página de arriba; ese fondo se desliza a la pestaña elegida en 0,3 s. A la vez la página se desliza 24 px hacia el lado de la pestaña elegida: la que se va desaparece en 0,15 s y la nueva entra en 0,3 s. La barra y el selector de mes, si las dos pestañas lo tienen, se quedan quietos. En oscuro, una línea fina (`--linea-tapa`) separa la barra de la página y la activa la corta.
+Barra acoplada abajo en la tapa, con cuatro pestañas de icono y etiqueta. La activa tiene fondo de papel y se une a la página de arriba; ese fondo se desliza a la pestaña elegida en 0,4 s. A la vez la página se desliza 24 px hacia el lado de la pestaña elegida: la que se va desaparece en 0,2 s y la nueva entra en 0,4 s. La barra y el selector de mes, si las dos pestañas lo tienen, se quedan quietos. En oscuro, una línea fina (`--linea-tapa`) separa la barra de la página y la activa la corta.
 
 ### Hojas inferiores
 
-Suben desde abajo en 0,3 s sobre un fondo oscurecido, sin desenfoque, con esquinas superiores de 12 px y un botón de cerrar junto al título, y bajan igual al cerrarse, las cierre quien las cierre. Hay dos clases:
+Suben desde abajo en 0,4 s sobre un fondo oscurecido, sin desenfoque, con esquinas superiores de 12 px y un botón de cerrar junto al título, y bajan igual al cerrarse, las cierre quien las cierre. Hay dos clases:
 
 - **Ligeras** (elegir categoría, filtrar, Detalles): no tienen nada escrito que perder. Llevan un asa arriba y se cierran también arrastrándolas hacia abajo, con el fondo aclarándose a la vez, o tocando fuera.
 - **De formulario** (categoría, recurrente, contraseña): sin asa. Siguen al dedo y vuelven a su sitio, y tocar fuera no las cierra, para no perder lo escrito.
@@ -285,7 +285,7 @@ La confirmación es un diálogo centrado que aparece y se va con un fundido cort
 ### Do:
 
 - **Do** sacar colores, radios, tamaños y tiempos de las variables de `src/estilos.css` y comprobar los dos temas. Los colores de la paleta y el fondo los pone `src/lib/tema.ts`: no los fijes en el CSS.
-- **Do** usar `--salida` en 0,3 s para lo que se desplaza y 0,15 s para lo que cambia de color o aparece. La única excepción es el renglón que se escribe, en 0,5 s. `--muelle` (un muelle amortiguado que se pasa un poco y se asienta) queda para lo pequeño que vuelve tras pulsarlo, en 0,3 s.
+- **Do** usar `--salida` en 0,4 s para lo que se desplaza y 0,2 s para lo que cambia de color o aparece. La única excepción es el renglón que se escribe, en 0,6 s. `--muelle` (un muelle amortiguado que se pasa un poco y se asienta) queda para lo pequeño que vuelve tras pulsarlo, en 0,4 s.
 - **Do** mantener cada control táctil en 44 px como mínimo.
 - **Do** mostrar los importes con cifras tabulares y en euros con formato español.
 
