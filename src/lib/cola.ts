@@ -4,13 +4,6 @@ import type { Categoria, DatosMovimiento, Movimiento, Subcategoria, Tipo } from 
 const CLAVE_COLA = 'libreta.cola';
 const CLAVE_DATOS = 'libreta.datos';
 const CLAVE_REJILLA = 'libreta.rejilla';
-// index.html también la lee, antes de pintar.
-const CLAVE_TEMA = 'libreta.tema';
-
-export interface Tema {
-  modo: 'sistema' | 'claro' | 'oscuro';
-  paleta: 'verde' | 'ciruela' | 'grafito' | 'cafe';
-}
 
 export interface DatosGuardados {
   categorias: Categoria[];
@@ -18,7 +11,7 @@ export interface DatosGuardados {
   recientes: Movimiento[];
 }
 
-function leer<T>(clave: string, defecto: T): T {
+export function leer<T>(clave: string, defecto: T): T {
   try {
     return (JSON.parse(localStorage.getItem(clave) ?? 'null') as T | null) ?? defecto;
   } catch {
@@ -26,21 +19,12 @@ function leer<T>(clave: string, defecto: T): T {
   }
 }
 
-function escribir(clave: string, valor: unknown): void {
+export function escribir(clave: string, valor: unknown): void {
   try {
     localStorage.setItem(clave, JSON.stringify(valor));
   } catch {
     // shortcut: sin almacenamiento la cola solo dura hasta cerrar la app, mejorar si llega a pasar.
   }
-}
-
-export function leerTema(): Tema {
-  return { modo: 'sistema', paleta: 'verde', ...leer<Partial<Tema>>(CLAVE_TEMA, {}) };
-}
-
-export function guardarTema(tema: Tema): void {
-  escribir(CLAVE_TEMA, tema);
-  window.dispatchEvent(new Event('tema'));
 }
 
 /** El id se crea aquí para que repetir una subida nunca duplique el movimiento. */

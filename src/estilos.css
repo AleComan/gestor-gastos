@@ -9,8 +9,12 @@
   --lapiz: #565f59;
   --renglon: #d8d4c6;
   --pista: #e4e0d3;
-  --gasto: #b3261e;
-  --ingreso: #1f4fa8;
+  --boli-rojo: #b3261e;
+  --boli-azul: #1f4fa8;
+  --boli-verde: #1d6b3c;
+  --boli-naranja: #a64200;
+  --gasto: var(--boli-rojo);
+  --ingreso: var(--boli-azul);
   --linea-tapa: #1f4a3c;
   --aviso: #7c5200;
   --peligro: #b3261e;
@@ -45,8 +49,10 @@
   --lapiz: #a8b0a8;
   --renglon: #2e3a34;
   --pista: #28332e;
-  --gasto: #ff8f7e;
-  --ingreso: #93bbff;
+  --boli-rojo: #ff8f7e;
+  --boli-azul: #93bbff;
+  --boli-verde: #7fd49a;
+  --boli-naranja: #ffa060;
   --linea-tapa: #46574e;
   --aviso: #e5b65e;
   --peligro: #ff8f7e;
@@ -58,60 +64,31 @@
   --sombra: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
-/* Paletas: cambian la tapa, la acción y los neutros; los bolígrafos y el aviso son los mismos en todas. */
-:root[data-tema='claro'][data-paleta='ciruela'] {
-  --tapa: #4f2a4a;
-  --linea-tapa: #4f2a4a;
-  --accion: #4f2a4a;
-  --foco: #4f2a4a;
-  --apagado: #dcc8d7;
-  --accion-suave: rgba(79, 42, 74, 0.14);
+/* Personalización: los colores de cada paleta y fondo los pone src/lib/tema.ts en línea sobre :root. */
+:root[data-boligrafos='rojo-verde'] {
+  --ingreso: var(--boli-verde);
 }
-:root[data-tema='claro'][data-paleta='grafito'] {
-  --tapa: #2e3439;
-  --linea-tapa: #2e3439;
-  --accion: #2e3439;
-  --foco: #2e3439;
-  --apagado: #c9cfd4;
-  --accion-suave: rgba(46, 52, 57, 0.14);
+:root[data-boligrafos='naranja-azul'] {
+  --gasto: var(--boli-naranja);
 }
-:root[data-tema='claro'][data-paleta='cafe'] {
-  --tapa: #4d3526;
-  --linea-tapa: #4d3526;
-  --accion: #4d3526;
-  --foco: #4d3526;
-  --apagado: #dfcdbe;
-  --accion-suave: rgba(77, 53, 38, 0.14);
+:root[data-letra='grande'] {
+  font-size: 112.5%;
 }
-:root[data-tema='oscuro'][data-paleta='ciruela'] {
-  --papel: #1b151a;
-  --hoja: #251d23;
-  --tapa: #110c10;
-  --apagado: #b8a9b4;
-  --lapiz: #b1a8ae;
-  --renglon: #3b2f38;
-  --pista: #342932;
-  --linea-tapa: #574654;
+:root[data-letra='enorme'] {
+  font-size: 125%;
 }
-:root[data-tema='oscuro'][data-paleta='grafito'] {
-  --papel: #151719;
-  --hoja: #1e2124;
-  --tapa: #0c0e0f;
-  --apagado: #aab1b7;
-  --lapiz: #a9aeb3;
-  --renglon: #30353a;
-  --pista: #2a2e32;
-  --linea-tapa: #4b5158;
+:root[data-trazo='recta'] {
+  --casl: 0;
 }
-:root[data-tema='oscuro'][data-paleta='cafe'] {
-  --papel: #1a1612;
-  --hoja: #251f1a;
-  --tapa: #100d0a;
-  --apagado: #baad9f;
-  --lapiz: #b1a89e;
-  --renglon: #3b332b;
-  --pista: #342d26;
-  --linea-tapa: #584c41;
+:root[data-esquinas='rectas'] {
+  --r-barra: 0;
+  --r-control: 2px;
+  --r-hoja: 4px;
+}
+:root[data-esquinas='redondas'] {
+  --r-barra: 4px;
+  --r-control: 14px;
+  --r-hoja: 24px;
 }
 
 * {
@@ -136,13 +113,13 @@ body {
   background: var(--papel);
   color: var(--tinta);
   font:
-    16px/1.4 'Recursive Variable',
+    1rem/1.4 'Recursive Variable',
     system-ui,
     -apple-system,
     'Segoe UI',
     sans-serif;
   /* Después de `font`, que los reinicia. */
-  font-variation-settings: 'CASL' 1;
+  font-variation-settings: 'CASL' var(--casl, 1);
   font-variant-numeric: tabular-nums;
 }
 
@@ -453,11 +430,9 @@ body:has(.pagina-login) {
   .campo select option::checkmark {
     display: none;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .campo select::picker(select),
-    .campo select::picker-icon {
-      transition: none;
-    }
+  :root[data-movimiento='reducido'] .campo select::picker(select),
+  :root[data-movimiento='reducido'] .campo select::picker-icon {
+    transition: none;
   }
 }
 
@@ -678,6 +653,7 @@ body:has(.pagina-login) {
   -webkit-line-clamp: 2;
   line-height: 1.2;
   overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .selector-icono {
@@ -1287,10 +1263,85 @@ body:has(.pagina-login) {
   font-weight: 400;
   color: var(--lapiz);
 }
-.ajuste-tema {
+.personalizacion {
+  display: grid;
+  gap: 32px;
+}
+.personalizacion .tarjeta {
   display: grid;
   gap: 16px;
-  padding: 12px 0 16px;
+}
+.personalizacion .tarjeta > h2 {
+  margin: 0;
+}
+/* El título ya abre la sección con su línea de tinta. */
+.personalizacion .muestras {
+  border-top: 1px solid var(--renglon);
+}
+/* Una tapa en miniatura, con su hoja: se ve igual sobre papel y sobre pizarra. */
+.muestra-tapa {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: var(--muestra);
+  border: 0;
+  border-radius: var(--r-control);
+}
+.muestra-tapa::after {
+  content: '';
+  width: 16px;
+  height: 20px;
+  background: var(--sobre-tapa);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.categoria[aria-pressed='true'] .muestra-tapa,
+.categoria[data-elegida='true'] .muestra-propia,
+.categoria[aria-pressed='true'] .muestra-boligrafos {
+  outline: 1.5px solid currentColor;
+  outline-offset: 2px;
+}
+/* Lo elegido se marca con un anillo, no con relleno: el relleno taparía los colores que se comparan. */
+.muestras .categoria[aria-pressed='true'],
+.muestras .categoria[data-elegida='true'] {
+  background: none;
+  color: var(--tinta);
+  font-weight: 700;
+}
+.muestra-propia {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: none;
+  border: 1px dashed var(--lapiz);
+  border-radius: var(--r-control);
+  cursor: pointer;
+}
+.muestra-propia::-webkit-color-swatch-wrapper {
+  padding: 3px;
+}
+.muestra-propia::-webkit-color-swatch {
+  border: 0;
+  border-radius: 3px;
+}
+.muestra-propia::-moz-color-swatch {
+  border: 0;
+  border-radius: 3px;
+}
+.muestra-boligrafos {
+  display: flex;
+  gap: 4px;
+  height: 36px;
+  align-items: center;
+  padding-inline: 6px;
+  border-radius: var(--r-control);
+}
+.muestra-boligrafos span {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
 }
 .ajuste .icono {
   flex: none;
@@ -1310,15 +1361,13 @@ body:has(.pagina-login) {
   margin-bottom: 8px;
 }
 
-/* `*` no alcanza a los pseudoelementos, y varios de ellos se mueven. */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after,
-  ::backdrop {
-    animation: none !important;
-    transition: none !important;
-  }
+/* `*` no alcanza a los pseudoelementos, y varios de ellos se mueven. index.html suma aquí la preferencia del sistema. */
+:root[data-movimiento='reducido'] *,
+:root[data-movimiento='reducido'] ::before,
+:root[data-movimiento='reducido'] ::after,
+:root[data-movimiento='reducido'] ::backdrop {
+  animation: none !important;
+  transition: none !important;
 }
 
 .fila-subcategoria {

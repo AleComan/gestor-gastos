@@ -2,100 +2,100 @@
 name: Libreta
 description: Libreta de bolsillo para apuntar gastos con una mano, en papel, tapa verde y bolígrafo rojo y azul.
 colors:
-  papel: "#f4f1e8"
-  hoja: "#fbf9f2"
-  tapa: "#1f4a3c"
-  sobre-tapa: "#f4f1e8"
-  apagado: "#c4d3cb"
-  tinta: "#1a2320"
-  lapiz: "#565f59"
-  renglon: "#d8d4c6"
-  pista: "#e4e0d3"
-  gasto: "#b3261e"
-  ingreso: "#1f4fa8"
-  aviso: "#7c5200"
-  peligro: "#b3261e"
-  accion: "#1f4a3c"
-  sobre-accion: "#f4f1e8"
-  pizarra: "#141c19"
-  pizarra-hoja: "#1c2622"
-  pizarra-tapa: "#0c1311"
-  tiza: "#edebe0"
-  tiza-lapiz: "#a8b0a8"
-  pizarra-renglon: "#2e3a34"
-  pizarra-pista: "#28332e"
-  gasto-tiza: "#ff8f7e"
-  ingreso-tiza: "#93bbff"
-  aviso-tiza: "#e5b65e"
+  papel: '#f4f1e8'
+  hoja: '#fbf9f2'
+  tapa: '#1f4a3c'
+  sobre-tapa: '#f4f1e8'
+  apagado: '#c4d3cb'
+  tinta: '#1a2320'
+  lapiz: '#565f59'
+  renglon: '#d8d4c6'
+  pista: '#e4e0d3'
+  gasto: '#b3261e'
+  ingreso: '#1f4fa8'
+  aviso: '#7c5200'
+  peligro: '#b3261e'
+  accion: '#1f4a3c'
+  sobre-accion: '#f4f1e8'
+  pizarra: '#141c19'
+  pizarra-hoja: '#1c2622'
+  pizarra-tapa: '#0c1311'
+  tiza: '#edebe0'
+  tiza-lapiz: '#a8b0a8'
+  pizarra-renglon: '#2e3a34'
+  pizarra-pista: '#28332e'
+  gasto-tiza: '#ff8f7e'
+  ingreso-tiza: '#93bbff'
+  aviso-tiza: '#e5b65e'
 typography:
   micro:
-    fontFamily: "Recursive Variable, system-ui, sans-serif"
-    fontSize: "0.75rem"
+    fontFamily: 'Recursive Variable, system-ui, sans-serif'
+    fontSize: '0.75rem'
     fontWeight: 500
     fontVariation: "'CASL' 1"
   fila:
-    fontFamily: "Recursive Variable, system-ui, sans-serif"
-    fontSize: "0.875rem"
+    fontFamily: 'Recursive Variable, system-ui, sans-serif'
+    fontSize: '0.875rem'
     fontWeight: 500
     fontVariation: "'CASL' 1"
   cuerpo:
-    fontFamily: "Recursive Variable, system-ui, sans-serif"
-    fontSize: "1rem"
+    fontFamily: 'Recursive Variable, system-ui, sans-serif'
+    fontSize: '1rem'
     fontWeight: 400
     lineHeight: 1.4
     fontVariation: "'CASL' 1"
   titulo:
-    fontFamily: "Recursive Variable, system-ui, sans-serif"
-    fontSize: "1.25rem"
+    fontFamily: 'Recursive Variable, system-ui, sans-serif'
+    fontSize: '1.25rem'
     fontWeight: 700
     fontVariation: "'CASL' 1"
   grande:
-    fontFamily: "Recursive Variable, system-ui, sans-serif"
-    fontSize: "1.75rem"
+    fontFamily: 'Recursive Variable, system-ui, sans-serif'
+    fontSize: '1.75rem'
     fontWeight: 700
-    fontFeature: "tnum"
+    fontFeature: 'tnum'
     fontVariation: "'CASL' 1"
   cifra:
-    fontFamily: "Recursive Variable, system-ui, sans-serif"
-    fontSize: "clamp(2.75rem, 15vw, 3.5rem)"
+    fontFamily: 'Recursive Variable, system-ui, sans-serif'
+    fontSize: 'clamp(2.75rem, 15vw, 3.5rem)'
     fontWeight: 600
-    fontFeature: "tnum"
+    fontFeature: 'tnum'
     fontVariation: "'CASL' 1"
 rounded:
-  barra: "2px"
-  control: "6px"
-  hoja: "12px"
-  muestra: "50%"
+  barra: '2px'
+  control: '6px'
+  hoja: '12px'
+  muestra: '50%'
 spacing:
-  xs: "6px"
-  sm: "12px"
-  md: "16px"
-  lg: "24px"
+  xs: '6px'
+  sm: '12px'
+  md: '16px'
+  lg: '24px'
 components:
   boton-principal:
-    backgroundColor: "{colors.accion}"
-    textColor: "{colors.sobre-accion}"
-    typography: "{typography.cuerpo}"
-    rounded: "{rounded.control}"
-    height: "58px"
+    backgroundColor: '{colors.accion}'
+    textColor: '{colors.sobre-accion}'
+    typography: '{typography.cuerpo}'
+    rounded: '{rounded.control}'
+    height: '58px'
   boton:
-    backgroundColor: "{colors.hoja}"
-    textColor: "{colors.tinta}"
-    rounded: "{rounded.control}"
-    height: "48px"
-    padding: "8px 18px"
+    backgroundColor: '{colors.hoja}'
+    textColor: '{colors.tinta}'
+    rounded: '{rounded.control}'
+    height: '48px'
+    padding: '8px 18px'
   campo:
-    textColor: "{colors.tinta}"
-    height: "48px"
-    padding: "8px 0"
+    textColor: '{colors.tinta}'
+    height: '48px'
+    padding: '8px 0'
   pestanas:
-    backgroundColor: "{colors.tapa}"
-    textColor: "{colors.apagado}"
-    typography: "{typography.micro}"
+    backgroundColor: '{colors.tapa}'
+    textColor: '{colors.apagado}'
+    typography: '{typography.micro}'
   pestana-activa:
-    backgroundColor: "{colors.papel}"
-    textColor: "{colors.tinta}"
-    rounded: "{rounded.control}"
+    backgroundColor: '{colors.papel}'
+    textColor: '{colors.tinta}'
+    rounded: '{rounded.control}'
 ---
 
 # Design System: Libreta
@@ -108,9 +108,10 @@ La app es una libreta que se saca del bolsillo y se usa de pie, con una mano: ap
 
 El color trabaja. El papel es el fondo, la tapa verde es la carcasa de la app y los dos bolígrafos dicen si el dinero sale o entra. En oscuro la libreta se vuelve pizarra y tiza, con los mismos papeles para cada color.
 
-En Ajustes se elige el tema (Sistema, Claro u Oscuro) y el color de la tapa: verde, ciruela, grafito o café. La paleta solo cambia la tapa, la acción y el tinte de los neutros en oscuro; los bolígrafos y el aviso son los mismos en todas, y ninguna tapa es roja, azul ni mostaza para no chocar con su significado. Se guarda en el dispositivo (`libreta.tema`) y lo aplica `index.html` antes de pintar.
+Ajustes > Personalización deja elegir modo (Sistema, Claro, Oscuro), fondo (Cálido, Neutro, Puro), color de la tapa (nueve paletas o uno propio), bolígrafos (rojo y azul, rojo y verde, naranja y azul), tamaño y trazo de la letra, esquinas y animaciones. Ninguna paleta es roja, azul ni mostaza, para no chocar con su significado. `src/lib/tema.ts` calcula los colores: la tapa contrasta al menos 7:1 con el papel (un color propio más claro se oscurece) y todo el texto 4,5:1, con tests. Se guarda en el dispositivo (`libreta.tema`) junto a lo calculado, e `index.html` lo aplica en línea sobre `:root` antes de pintar.
 
 **Key Characteristics:**
+
 - Papel y tapa verde en claro, pizarra y tiza en oscuro.
 - Un color por significado.
 - Una sola familia tipográfica, con seis tamaños.
@@ -122,16 +123,20 @@ En Ajustes se elige el tema (Sistema, Claro u Oscuro) y el color de la tapa: ver
 Neutros cálidos y verdosos con tres colores de significado, sin marca decorativa.
 
 ### Primary
+
 - **Tapa verde botella** (`tapa`, `accion`): la carcasa de la app, las pestañas, el botón principal y lo seleccionado. En oscuro la acción pasa a tiza y la tapa a casi negro.
 
 ### Secondary
+
 - **Bolígrafo rojo** (`gasto`): dinero que sale, en importes y barras de gasto.
 - **Bolígrafo azul** (`ingreso`): dinero que entra y ahorro.
 
 ### Tertiary
+
 - **Mostaza de aviso** (`aviso`): pasarse de un límite. No es dinero que sale, por eso no es rojo.
 
 ### Neutral
+
 - **Papel** (`papel`): fondo de página.
 - **Hoja** (`hoja`): lo que se levanta sobre el papel, como campos y hojas inferiores.
 - **Tinta** (`tinta`): texto principal.
@@ -140,6 +145,7 @@ Neutros cálidos y verdosos con tres colores de significado, sin marca decorativ
 - **Pizarra y tiza** (`pizarra`, `pizarra-hoja`, `pizarra-tapa`, `tiza`, `tiza-lapiz`, `pizarra-renglon`, `pizarra-pista`): sus equivalentes en oscuro, con `gasto-tiza`, `ingreso-tiza` y `aviso-tiza`.
 
 ### Named Rules
+
 **The Un Color Por Significado Rule.** Rojo es dinero que sale o una acción destructiva, azul es dinero que entra o ahorro, mostaza es un aviso, verde es acción y selección. Ningún color decora.
 
 **The Variables Rule.** Ningún color va suelto en un componente: salen de las variables de `src/estilos.css`. Las únicas excepciones son el fondo tras las hojas y el rojo del error en el login, que va sobre tiza en los dos temas.
@@ -151,6 +157,7 @@ Neutros cálidos y verdosos con tres colores de significado, sin marca decorativ
 **Character:** Recursive con el eje informal al máximo (`CASL` 1): tiene algo de letra a mano y sigue siendo precisa. Las cifras son tabulares en toda la app.
 
 ### Hierarchy
+
 - **Cifra** (600, clamp(2.75rem, 15vw, 3.5rem)): solo el importe que se está escribiendo; baja a Grande si es muy largo y a peso 300 mientras está vacío.
 - **Grande** (700, 1.75rem): el importe muy largo y el título del login.
 - **Título** (700, 1.25rem): título de pantalla, de hoja y la frase de Resumen.
@@ -159,6 +166,7 @@ Neutros cálidos y verdosos con tres colores de significado, sin marca decorativ
 - **Micro** (500, 0.75rem): pestañas, detalles de una fila y ejes de gráficos.
 
 ### Named Rules
+
 **The Seis Tamaños Rule.** Solo existen los seis tamaños de `--t-*`. Si algo no encaja, cambia el peso o el color, no añadas un tamaño.
 
 **The Cifras Tabulares Rule.** Todo el texto hereda `tabular-nums`, para que las columnas de dinero no bailen. `font` reinicia este ajuste y el eje informal: cualquier regla que use `font` debe volver a heredarlos.
@@ -172,9 +180,11 @@ Una columna centrada de 560 px como máximo, con 16 px de margen lateral y las �
 Plano por defecto: la profundidad sale del cambio de color entre papel, hoja y tapa, y de líneas de 1 o 1,5 px. Hay una sola sombra de elevación.
 
 ### Shadow Vocabulary
+
 - **Flotante** (`box-shadow: 0 8px 24px rgba(26, 35, 32, 0.16)`; más opaca en oscuro): lo que flota sobre el contenido al desplazarse, como un aviso o el botón fijo.
 
 ### Named Rules
+
 **The Una Sombra Rule.** Existe una sola sombra. Lo que no flota no la lleva.
 
 ## Shapes
@@ -186,6 +196,7 @@ Esquinas casi rectas, como el canto de una libreta: 2 px en barras de gráficos,
 Precisos y sobrios: el carácter viene de la letra y del color, no de los efectos.
 
 ### Buttons
+
 - **Shape:** esquina de 6 px y al menos 44 px de alto.
 - **Primary:** fondo de acción y texto sobre acción, en 58 px de alto.
 - **Secondary:** fondo de hoja con línea de renglón.
@@ -195,6 +206,7 @@ Precisos y sobrios: el carácter viene de la letra y del color, no de los efecto
 - **Hover / Focus / Active:** con ratón, el borde pasa a tinta; al tocar, baja a 0,62 de opacidad; el foco es un contorno de 2 px.
 
 ### Inputs / Fields
+
 - **Style:** un renglón para escribir encima: 48 px de alto, sin caja y con una línea de tinta de 1,5 px debajo.
 - **Focus:** la línea pasa al color de acción y dobla su grosor.
 - **Error / Disabled:** la línea del campo inválido es roja; la del deshabilitado, de renglón, con texto en lápiz.
@@ -202,12 +214,15 @@ Precisos y sobrios: el carácter viene de la letra y del color, no de los efecto
 - **Login:** los campos conservan una caja de tiza, porque van sobre la tapa.
 
 ### Segmentados
+
 Opciones excluyentes dentro de una línea de tinta de 1 px y 44 px de alto. Un único fondo de acción se desliza a la opción elegida en 0,3 s.
 
 ### Rejilla de categorías
+
 Tres columnas de celdas, porque los nombres reales son largos, separadas por renglones, con icono encima y nombre debajo en hasta dos líneas. Una línea de tinta abre la rejilla. En Apuntar cada categoría conserva su hueco, para que el pulgar lo aprenda: una nueva solo entra si se usa bastante más que la menos usada, y ocupa su hueco sin mover las demás. Una categoría elegida desde Todas se muestra en la celda de Todas. El selector de iconos sigue la misma idea, con celdas de 44 px y la elegida rellena de acción.
 
 ### Apuntar
+
 Ocupa justo la pantalla, sin desplazar la página: tipo y fecha arriba, la página del día en el espacio que sobre, el importe, seis celdas de categoría, teclado numérico propio y un botón que dice qué va a apuntar o qué falta. Editar usa la misma pantalla, con cerrar y borrar arriba. Un importe con dos decimales está completo: otra cifra empieza uno nuevo y borrar lo corrige. Tras guardar un ingreso, el tipo vuelve a Gasto. La fecha elegida se mantiene durante una tanda y vuelve a Hoy tras 5 minutos fuera de la app. En pantallas de menos de 640 px de alto la página del día se queda en su último renglón, para que apuntar quepa entero y guardar se siga viendo y se pueda deshacer. Si hay un aviso, ocupa el sitio de ese renglón y el importe baja a Grande; el botón principal nunca sale de la pantalla.
 
 **El gesto propio de la app:** al guardar no sale un aviso, sino que el renglón se escribe de izquierda a derecha en 0,5 s en la página del día, con Deshacer al lado durante 8 s. Mientras no se escribe otro importe, Deshacer también está junto al botón principal, al alcance del pulgar.
@@ -217,44 +232,56 @@ Ocupa justo la pantalla, sin desplazar la página: tipo y fecha arriba, la pági
 **Sin conexión:** apuntar funciona igual. Lo que falta por subir lleva "En el móvil" en su fila mientras no hay conexión (con ella no se dice nada, porque sube al momento), se sube solo al volver y se puede corregir o borrar sin esperar. Si el servidor lo rechaza, la fila dice "No se ha podido subir", sigue a la vista para corregirlo y un aviso breve nombra el apunte y ofrece corregirlo. Historial y Resumen avisan en una línea discreta de que muestran lo último guardado y, si hay apuntes pendientes, de que están en el móvil y se subirán solos.
 
 ### Historial
+
 Una lista continua agrupada por días, con cada día en una cabecera fina ("Mié 28") y su total solo si tiene varios movimientos. Arriba, el buscador, que se vacía de un toque, con el filtro por categoría y los totales de lo que se está viendo. Con filtros activos, una lista vacía ofrece quitarlos.
 
 ### Resumen
+
 Empieza con una frase que cuenta el mes, con los importes en el color de su bolígrafo, sin tarjeta ni cifra gigante. Debajo, "Adónde ha ido": categorías con una barra fina que mide su porcentaje real del gasto y abren Historial filtrado; se ven cinco y el resto bajo un enlace. La regla 50/30/20 marca el objetivo con una línea de tinta sobre la barra y avisa en mostaza al salirse. El gráfico de seis meses cambia de mes al tocarlo sin desplazarse, y tiene su versión en tabla.
 
 ### Ajustes
+
 Un menú corto de filas de 60 px con título y detalle. Categorías y Recurrentes abren su propia pantalla, con volver arriba y respetando la tecla atrás del móvil. Exportar y Cerrar sesión actúan al tocar, sin flecha.
 
 ### Login e icono
+
 El login es la tapa de la libreta: fondo verde, una hoja dibujada y el formulario abajo, al alcance del pulgar. El icono de la app es esa misma hoja, con dos renglones de tinta y uno rojo, en el 60 % central de la tapa.
 
 ### Selector de mes
+
 Se queda fijo arriba al desplazar, sobre una línea de tinta. Fuera del mes en curso aparece "Este mes" para volver.
 
 ### Filas de movimiento
+
 Una línea de 44 px con icono de 20 px en lápiz, título, detalle pequeño a continuación e importe alineado a la derecha, separadas por un renglón. El importe de un ingreso va en azul. En Historial, si pagaste más que tu parte, debajo del importe va lo pagado en pequeño ("de 96,00 €").
 
 ### Iconos
+
 Un solo trazo de 1,7 px sobre una rejilla de 24. Las categorías eligen del catálogo de `src/lib/iconos.ts`; lo guardado como emoji se traduce a su icono al dibujarlo.
 
 ### Estados
+
 Mientras cargan, renglones en blanco sin animación. Una página vacía dice qué pasa con una frase y, si hay algo que hacer, un botón. Si no se ha podido cargar, no dice que está vacía: lo cuenta el aviso de error, que va en el flujo de la página para no tapar controles, con Reintentar. Los fallos puntuales, además, se pueden cerrar. Estar sin conexión no es un error y nunca lo saca.
 
 ### Navigation
+
 Barra acoplada abajo en la tapa, con cuatro pestañas de icono y etiqueta. La activa tiene fondo de papel y se une a la página de arriba; ese fondo se desliza a la pestaña elegida en 0,3 s. En oscuro, una línea fina (`--linea-tapa`) separa la barra de la página y la activa la corta.
 
 ### Hojas inferiores
+
 Suben desde abajo en 0,3 s sobre un fondo oscurecido, sin desenfoque, con esquinas superiores de 12 px y un botón de cerrar junto al título. Tocar fuera no las cierra, para no perder lo escrito. La confirmación es un diálogo centrado que aparece con un fundido corto; esa sí se cierra al tocar fuera.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** sacar colores, radios, tamaños y tiempos de las variables de `src/estilos.css` y comprobar los dos temas.
+
+- **Do** sacar colores, radios, tamaños y tiempos de las variables de `src/estilos.css` y comprobar los dos temas. Los colores de la paleta y el fondo los pone `src/lib/tema.ts`: no los fijes en el CSS.
 - **Do** usar `--salida` en 0,3 s para lo que se desplaza y 0,15 s para lo que cambia de color o aparece. La única excepción es el renglón que se escribe, en 0,5 s.
 - **Do** mantener cada control táctil en 44 px como mínimo.
 - **Do** mostrar los importes con cifras tabulares y en euros con formato español.
 
 ### Don't:
+
 - **Don't** usar degradados, desenfoques ni sombras nuevas.
 - **Don't** animar la entrada de bloques, hacer correr cifras ni dejar animaciones en bucle: un importe nunca enseña un valor falso.
 - **Don't** imitar la libreta con texturas de papel, espirales o tablas disfrazadas.

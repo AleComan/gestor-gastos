@@ -7,29 +7,35 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script>
-      // Antes de pintar, para que no destelle el tema equivocado. Ajustes lo guarda y avisa con el evento "tema".
+      // Antes de pintar, para que no destelle el tema equivocado. src/lib/tema.ts lo calcula, lo guarda y avisa con el evento "tema".
       (function () {
         var oscuro = matchMedia('(prefers-color-scheme: dark)');
-        // El --papel de cada paleta, igual que en src/estilos.css.
-        var papel = { verde: '#141c19', ciruela: '#1b151a', grafito: '#151719', cafe: '#1a1612' };
+        var reducido = matchMedia('(prefers-reduced-motion: reduce)');
         function aplicar() {
           var t = {};
           try {
             t = JSON.parse(localStorage.getItem('libreta.tema')) || {};
           } catch (e) {}
+          var raiz = document.documentElement;
+          var a = t.aplicado || {};
           var modo = t.modo === 'claro' || t.modo === 'oscuro' ? t.modo : oscuro.matches ? 'oscuro' : 'claro';
-          var paleta = papel[t.paleta] ? t.paleta : 'verde';
-          document.documentElement.dataset.tema = modo;
-          document.documentElement.dataset.paleta = paleta;
+          raiz.dataset.tema = modo;
+          raiz.dataset.movimiento = t.movimiento === 'reducido' || reducido.matches ? 'reducido' : 'normal';
+          ['boligrafos', 'letra', 'trazo', 'esquinas'].forEach(function (k) {
+            raiz.dataset[k] = t[k] || '';
+          });
+          raiz.removeAttribute('style');
+          var colores = a[modo] || {};
+          for (var v in colores) raiz.style.setProperty(v, colores[v]);
           document.querySelector('meta[name="theme-color"]').content =
-            modo === 'oscuro' ? papel[paleta] : '#f4f1e8';
+            colores['--papel'] || (modo === 'oscuro' ? '#141c19' : '#f4f1e8');
           // shortcut: el icono ya instalado en Android sale del manifest y no cambia; iOS toma este al añadirla a inicio.
-          var sufijo = paleta === 'verde' ? '' : '-' + paleta;
-          document.querySelector('link[rel="icon"]').href = '/icon' + sufijo + '.svg';
-          document.querySelector('link[rel="apple-touch-icon"]').href = '/apple-touch-icon' + sufijo + '.png';
+          document.querySelector('link[rel="icon"]').href = a.favicon || '/icon.svg';
+          document.querySelector('link[rel="apple-touch-icon"]').href = a.inicio || '/apple-touch-icon.png';
         }
         aplicar();
         oscuro.addEventListener('change', aplicar);
+        reducido.addEventListener('change', aplicar);
         addEventListener('tema', aplicar);
       })();
     </script>
