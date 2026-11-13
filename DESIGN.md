@@ -204,7 +204,7 @@ Precisos y sobrios: el carácter viene de la letra y del color, no de los efecto
 - **Junto a otro botón:** ambos miden 48 px; manda el color, no el tamaño.
 - **Destructivo:** texto rojo mientras solo abre la confirmación; relleno de rojo en el botón que borra de verdad.
 - **Icono:** 48 px, sin caja ni fondo.
-- **Hover / Focus / Active:** con ratón, el borde pasa a tinta, y las filas, celdas y teclas que se pueden pulsar toman el fondo de pista; al tocar, baja a 0,62 de opacidad; el foco es un contorno de 2 px.
+- **Hover / Focus / Active:** con ratón, el borde pasa a tinta, y las filas, celdas y teclas que se pueden pulsar toman el fondo de pista; al tocar, las filas, celdas y teclas toman ese mismo fondo al instante y lo sueltan con un fundido, los botones sueltos se encogen a 0,96 y los iconos de las celdas y pestañas a 0,85, y vuelven con `--muelle`; el icono de la celda elegida entra con el mismo muelle; los enlaces y el resto bajan a 0,62 de opacidad; el foco es un contorno de 2 px.
 
 ### Inputs / Fields
 
@@ -283,7 +283,7 @@ La confirmación es un diálogo centrado que aparece y se va con un fundido cort
 ### Do:
 
 - **Do** sacar colores, radios, tamaños y tiempos de las variables de `src/estilos.css` y comprobar los dos temas. Los colores de la paleta y el fondo los pone `src/lib/tema.ts`: no los fijes en el CSS.
-- **Do** usar `--salida` en 0,3 s para lo que se desplaza y 0,15 s para lo que cambia de color o aparece. La única excepción es el renglón que se escribe, en 0,5 s.
+- **Do** usar `--salida` en 0,3 s para lo que se desplaza y 0,15 s para lo que cambia de color o aparece. La única excepción es el renglón que se escribe, en 0,5 s. `--muelle` (un muelle amortiguado que se pasa un poco y se asienta) queda para lo pequeño que vuelve tras pulsarlo, en 0,3 s.
 - **Do** mantener cada control táctil en 44 px como mínimo.
 - **Do** mostrar los importes con cifras tabulares y en euros con formato español.
 

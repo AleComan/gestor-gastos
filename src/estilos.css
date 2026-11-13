@@ -34,8 +34,32 @@
   --t-grande: 1.75rem;
   --t-cifra: clamp(2.75rem, 15vw, 3.5rem);
   --salida: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Un muelle amortiguado: se pasa un poco y se asienta. Solo para lo pequeño que vuelve tras pulsarlo. */
+  --muelle: linear(
+    0,
+    0.213 7%,
+    0.599 13%,
+    0.916 20%,
+    1.085 27%,
+    1.126 33%,
+    1.097 40%,
+    1.048 47%,
+    1.009 53%,
+    0.989 60%,
+    0.984 67%,
+    0.988 73%,
+    0.994 80%,
+    0.999 87%,
+    1.001 93%,
+    1
+  );
   --rapido: 0.15s;
   --normal: 0.3s;
+}
+@supports not (transition-timing-function: linear(0, 1)) {
+  :root {
+    --muelle: var(--salida);
+  }
 }
 
 :root[data-tema='oscuro'] {
@@ -770,7 +794,8 @@ body:has(.pagina-login) {
   transition:
     background-color var(--rapido),
     border-color var(--rapido),
-    box-shadow var(--rapido);
+    box-shadow var(--rapido),
+    scale var(--normal) var(--muelle);
 }
 
 @media (hover: hover) {
@@ -779,13 +804,57 @@ body:has(.pagina-login) {
   }
 }
 
+/* Las filas y celdas que se pueden pulsar toman el fondo de pista al tocarlas, y lo sueltan con un fundido. */
+:is(.movimiento, .ajuste, .reparto, .categoria, .teclado button, .selector-icono button) {
+  transition:
+    background-color var(--rapido),
+    color var(--rapido);
+}
+:is(.movimiento, .ajuste, .reparto, .categoria, .teclado button, .selector-icono button):active:not(
+    :disabled
+  ) {
+  opacity: 1;
+  transition-duration: 0s;
+}
+:is(.movimiento, .ajuste, .reparto, .categoria, .teclado button, .selector-icono button):active:not(
+    :disabled,
+    [aria-pressed='true']
+  ) {
+  background-color: var(--pista);
+}
+
+/* Los botones sueltos se encogen al pulsarlos y vuelven con el muelle, para que se note aunque el toque sea corto. */
+:is(.boton-icono, .habituales button, .subcategorias button, .abrir-detalles) {
+  transition: scale var(--normal) var(--muelle);
+}
+:is(.boton, .boton-icono, .habituales button, .subcategorias button, .abrir-detalles):active:not(:disabled) {
+  opacity: 1;
+  scale: 0.96;
+  transition-duration: 0s;
+}
+
+/* Los iconos de las celdas y pestañas se hunden al pulsar, y el elegido entra con el muelle. */
+:is(.categoria, .selector-icono button, .pestana) .icono {
+  transition: scale var(--normal) var(--muelle);
+}
+:is(.categoria, .selector-icono button, .pestana):active:not(:disabled) .icono {
+  scale: 0.85;
+  transition-duration: 0s;
+}
+.pestana:active:not(:disabled) {
+  opacity: 1;
+}
+:is(.categoria, .selector-icono button)[aria-pressed='true'] .icono {
+  animation: elegir var(--normal) var(--muelle);
+}
+@keyframes elegir {
+  from {
+    scale: 0.85;
+  }
+}
+
 /* Con ratón, las filas y celdas que se pueden pulsar lo dicen al pasar por encima. */
 @media (hover: hover) {
-  :is(.movimiento, .ajuste, .reparto, .categoria, .teclado button, .selector-icono button) {
-    transition:
-      background-color var(--rapido),
-      color var(--rapido);
-  }
   :is(.movimiento, .ajuste, .reparto, .categoria, .teclado button, .selector-icono button):hover:not(
       :disabled,
       [aria-pressed='true']
