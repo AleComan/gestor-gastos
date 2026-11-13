@@ -31,6 +31,11 @@ export function nombreMes(mes: string): string {
   return capitalizar(aDate(mes).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }));
 }
 
+/** "octubre", para usarlo dentro de una frase. */
+export function mesEnFrase(mes: string): string {
+  return aDate(mes).toLocaleDateString('es-ES', { month: 'long' });
+}
+
 export function mesCorto(mes: string): string {
   return capitalizar(aDate(mes).toLocaleDateString('es-ES', { month: 'short' }).replace('.', ''));
 }

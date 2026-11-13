@@ -452,6 +452,7 @@ function Principal({ email }: { email: string }) {
                   movimientos={fusionarCola(movimientos, cola)}
                   categorias={categorias}
                   mes={mes}
+                  dia={dia}
                   cargando={cargando}
                   fallo={error !== null}
                   onMes={setMes}

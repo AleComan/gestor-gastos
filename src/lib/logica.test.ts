@@ -20,6 +20,7 @@ import {
   categoriasFrecuentes,
   evolucion,
   finVentana,
+  gastosMesAnterior,
   gastosPorCategoria,
   huecosRejilla,
   importesHabituales,
@@ -363,6 +364,29 @@ describe('totalesMes', () => {
       '2026-11',
     );
     expect(t).toEqual({ ingresos: 200000, gastos: 2000, balance: 198000, adelantado: 4500 });
+  });
+});
+
+describe('gastosMesAnterior', () => {
+  const movs = [
+    mov({ fecha: '2026-10-05', importe_centimos: 1000 }),
+    mov({ fecha: '2026-10-13', importe_centimos: 200 }),
+    mov({ fecha: '2026-10-20', importe_centimos: 3000 }),
+    mov({ fecha: '2026-10-21', tipo: 'ingreso', importe_centimos: 50000 }),
+    mov({ fecha: '2026-11-02', importe_centimos: 700 }),
+  ];
+
+  it('en el mes en curso compara solo hasta el mismo día', () => {
+    expect(gastosMesAnterior(movs, '2026-11', '2026-11-13')).toBe(1200);
+  });
+
+  it('en un mes pasado compara el anterior entero, sin ingresos', () => {
+    expect(gastosMesAnterior(movs, '2026-11', '2026-12-01')).toBe(4200);
+  });
+
+  it('un día que no existe en el mes anterior abarca ese mes entero', () => {
+    const febrero = [mov({ fecha: '2026-02-28', importe_centimos: 500 })];
+    expect(gastosMesAnterior(febrero, '2026-03', '2026-03-31')).toBe(500);
   });
 });
 

@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { mesCorto, nombreMes } from '../lib/fechas';
+import { mesCorto, mesDe, mesEnFrase, nombreMes, sumarMeses } from '../lib/fechas';
 import { formatearEuros } from '../lib/importes';
 import {
   evolucion,
   finVentana,
+  gastosMesAnterior,
   gastosPorCategoria,
   type GastoCategoria,
   MESES_EVOLUCION,
@@ -26,6 +27,8 @@ interface Props {
   movimientos: Movimiento[];
   categorias: Categoria[];
   mes: string;
+  /** Hoy: en el mes en curso se compara con el anterior hasta el mismo día. */
+  dia: string;
   cargando: boolean;
   /** Si no se pudo cargar no se dice que el mes está vacío: el aviso de error ya lo cuenta. */
   fallo: boolean;
@@ -38,6 +41,7 @@ export function Resumen({
   movimientos,
   categorias,
   mes,
+  dia,
   cargando,
   fallo,
   onMes,
@@ -60,7 +64,12 @@ export function Resumen({
   return (
     <div className="resumen">
       {hayAlgo ? (
-        <Lectura totales={totales} />
+        <Lectura
+          totales={totales}
+          mes={mes}
+          enCurso={mes === mesDe(dia)}
+          anterior={gastosMesAnterior(movimientos, mes, dia)}
+        />
       ) : (
         <Vacio accion="Apuntar un gasto" onAccion={onApuntar}>
           Este mes aún no hay nada apuntado.
@@ -86,7 +95,19 @@ export function Resumen({
   );
 }
 
-function Lectura({ totales }: { totales: TotalesMes }) {
+function Lectura({
+  totales,
+  mes,
+  enCurso,
+  anterior,
+}: {
+  totales: TotalesMes;
+  mes: string;
+  enCurso: boolean;
+  anterior: number;
+}) {
+  const frenteAnterior = totales.gastos - anterior;
+  const cuando = `${enCurso ? 'a estas alturas de' : 'en'} ${mesEnFrase(sumarMeses(mes, -1))}`;
   const salio = <strong data-tipo="gasto">{formatearEuros(totales.gastos)}</strong>;
   const entro = <strong data-tipo="ingreso">{formatearEuros(totales.ingresos)}</strong>;
   const diferencia = <strong>{formatearEuros(Math.abs(totales.balance))}</strong>;
@@ -110,6 +131,13 @@ function Lectura({ totales }: { totales: TotalesMes }) {
           </>
         )}
       </p>
+      {totales.gastos > 0 && anterior > 0 && (
+        <p className="ayuda lectura-nota">
+          {frenteAnterior === 0
+            ? `Has gastado lo mismo que ${cuando}.`
+            : `Has gastado ${formatearEuros(Math.abs(frenteAnterior))} ${frenteAnterior > 0 ? 'más' : 'menos'} que ${cuando}.`}
+        </p>
+      )}
       {totales.adelantado > 0 && (
         <p className="ayuda lectura-nota">
           Además adelantaste {formatearEuros(totales.adelantado)} por otras personas, que no cuentan como

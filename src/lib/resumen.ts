@@ -27,6 +27,18 @@ export function totalesMes(movimientos: Movimiento[], mes: string): TotalesMes {
   return { ingresos, gastos, balance: ingresos - gastos, adelantado };
 }
 
+/** Lo gastado el mes anterior. Si `mes` es el que está en curso, solo hasta el mismo día: con el mes entero siempre parecería que gastas menos. */
+export function gastosMesAnterior(movimientos: Movimiento[], mes: string, dia: string): number {
+  const anterior = sumarMeses(mes, -1);
+  // Un día que no existe en el mes anterior (31 de febrero) abarca el mes entero al comparar como texto.
+  const hasta = mes === mesDe(dia) ? `${anterior}-${dia.slice(8)}` : `${anterior}-31`;
+  let total = 0;
+  for (const m of movimientos) {
+    if (m.tipo === 'gasto' && mesDe(m.fecha) === anterior && m.fecha <= hasta) total += m.importe_centimos;
+  }
+  return total;
+}
+
 export interface GastoCategoria {
   categoria: Categoria;
   total: number;
