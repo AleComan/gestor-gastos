@@ -201,49 +201,56 @@ button:disabled {
   }
 }
 
-/* Login: la tapa de la libreta. El error va sobre la tiza en los dos temas, de ahí su rojo fijo. */
+/* Login: la tapa de la libreta con su etiqueta, y abajo la hoja con el formulario, al alcance del pulgar. */
 body:has(.pagina-login) {
   min-height: 100dvh;
   background: var(--tapa);
-  --tinta: var(--sobre-tapa);
-  --lapiz: var(--apagado);
-  --renglon: var(--apagado);
-  --accion: var(--sobre-tapa);
-  --sobre-accion: var(--tapa);
-  --accion-suave: rgba(244, 241, 232, 0.3);
-  --foco: var(--sobre-tapa);
-  --peligro: #b3261e;
-  --peligro-suave: var(--sobre-tapa);
-}
-.pagina-login .campo input {
-  padding-inline: 12px;
-  background: var(--sobre-tapa);
-  border: 0;
-  border-radius: var(--r-control);
-  color: var(--tapa);
 }
 
-.pagina-login .campo input:focus {
-  outline: 2px solid var(--foco);
-  outline-offset: 2px;
-  box-shadow: none;
-}
-
-/* El formulario abajo, al alcance del pulgar. */
 .pagina-login {
   display: grid;
-  gap: 32px;
-  align-content: end;
+  grid-template-rows: 1fr auto;
   min-height: 100dvh;
-  padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  max-width: none;
+  padding: 0;
 }
 
-.login-cabecera {
+.login-tapa {
   display: grid;
-  gap: 16px;
+  place-items: center;
+  padding: calc(24px + env(safe-area-inset-top)) 16px 24px;
 }
-.login-cabecera h1 {
+
+.login-etiqueta {
+  min-width: 200px;
+  padding: 16px 24px 12px;
+  background: var(--sobre-tapa);
+  border-radius: var(--r-control);
+  color: var(--tapa);
+  text-align: center;
+}
+.login-etiqueta h1 {
+  margin: 0;
   font-size: var(--t-grande);
+}
+.login-etiqueta p {
+  margin: 8px 0 0;
+  padding-top: 6px;
+  border-top: 1px solid;
+  font-size: var(--t-fila);
+  font-weight: 500;
+}
+
+/* En oscuro la hoja y la tapa casi se igualan: la línea de la tapa las separa, como en las pestañas. */
+.login-hoja {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px 16px calc(16px + env(safe-area-inset-bottom));
+  background: var(--papel);
+  border: 1px solid var(--linea-tapa);
+  border-bottom: 0;
+  border-radius: var(--r-hoja) var(--r-hoja) 0 0;
 }
 
 .recargando {

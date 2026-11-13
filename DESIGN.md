@@ -149,7 +149,7 @@ Neutros cálidos y verdosos con tres colores de significado, sin marca decorativ
 
 **The Un Color Por Significado Rule.** Rojo es dinero que sale o una acción destructiva, azul es dinero que entra o ahorro, mostaza es un aviso, verde es acción y selección. Ningún color decora.
 
-**The Variables Rule.** Ningún color va suelto en un componente: salen de las variables de `src/estilos.css`. Las únicas excepciones son el fondo tras las hojas y el rojo del error en el login, que va sobre tiza en los dos temas.
+**The Variables Rule.** Ningún color va suelto en un componente: salen de las variables de `src/estilos.css`. La única excepción es el fondo tras las hojas.
 
 ## Typography
 
@@ -212,7 +212,6 @@ Precisos y sobrios: el carácter viene de la letra y del color, no de los efecto
 - **Focus:** la línea pasa al color de acción y dobla su grosor.
 - **Error / Disabled:** la línea del campo inválido es roja; la del deshabilitado, de renglón, con texto en lápiz.
 - **Importe:** cifra en el color de su bolígrafo sobre el papel, con una línea de tinta debajo.
-- **Login:** los campos conservan una caja de tiza, porque van sobre la tapa.
 
 ### Segmentados
 
@@ -246,7 +245,7 @@ Un menú corto de filas de 60 px con título y detalle. Categorías y Recurrente
 
 ### Login e icono
 
-El login es la tapa de la libreta: fondo verde, una hoja dibujada y el formulario abajo, al alcance del pulgar. Un enlace bajo el botón cambia a Crear cuenta, que pide la contraseña dos veces y avisa de que hace falta un email invitado. El icono de la app es esa misma hoja, con dos renglones de tinta y uno rojo, en el 60 % central de la tapa.
+El login es la tapa de la libreta: fondo verde con una etiqueta de papel en el centro ("Libreta" y "Gastos apuntados a mano") y, abajo, una hoja de papel con esquinas superiores de 12 px que lleva el formulario al alcance del pulgar, con los mismos campos de renglón y botón principal que el resto de la app. En oscuro, la línea de la tapa separa la hoja del fondo. La hoja ocupa todo el ancho hasta 560 px y luego se centra. Un enlace bajo el botón cambia a Crear cuenta, que pide la contraseña dos veces y avisa de que hace falta un email invitado. El icono de la app es una hoja de papel, con dos renglones de tinta y uno rojo, en el 60 % central de la tapa.
 
 ### Selector de mes
 

@@ -50,16 +50,13 @@ export function Login() {
 
   return (
     <main className="pagina pagina-login">
-      <header className="login-cabecera">
-        <svg viewBox="26 20 48 60" width="44" height="55" aria-hidden="true">
-          <rect x="26" y="20" width="48" height="60" rx="3" fill="var(--sobre-tapa)" />
-          <rect x="34" y="34" width="32" height="4" rx="2" fill="var(--tapa)" />
-          <rect x="34" y="46" width="32" height="4" rx="2" fill="var(--tapa)" />
-          <rect x="34" y="58" width="20" height="4" rx="2" fill="var(--peligro)" />
-        </svg>
-        <h1>Libreta</h1>
+      <header className="login-tapa">
+        <div className="login-etiqueta">
+          <h1>Libreta</h1>
+          <p>Gastos apuntados a mano</p>
+        </div>
       </header>
-      <form className="formulario" onSubmit={entrar}>
+      <form className="formulario login-hoja" onSubmit={entrar}>
         <label className="campo">
           Email
           <input
