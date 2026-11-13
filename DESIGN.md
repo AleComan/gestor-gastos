@@ -239,7 +239,7 @@ Una lista continua agrupada por días, con cada día en una cabecera fina ("Mié
 
 ### Resumen
 
-Empieza con una frase que cuenta el mes, con los importes en el color de su bolígrafo, sin tarjeta ni cifra gigante. Debajo, "Adónde ha ido": categorías con una barra fina que mide su porcentaje real del gasto y abren Historial filtrado; se ven cinco y el resto bajo un enlace. La regla 50/30/20 marca el objetivo con una línea de tinta sobre la barra y avisa en mostaza al salirse. El gráfico de seis meses cambia de mes al tocarlo sin desplazarse, y tiene su versión en tabla.
+Empieza con una frase que cuenta el mes, con los importes en el color de su bolígrafo, sin tarjeta ni cifra gigante. Debajo, "Adónde ha ido": categorías con una barra fina que mide su porcentaje real del gasto y abren Historial filtrado; se ven cinco y el resto bajo un enlace. La regla 50/30/20 marca el objetivo con una línea de tinta sobre la barra y avisa en mostaza al salirse. El gráfico de seis meses cambia de mes al tocarlo sin desplazarse, y tiene su versión en tabla. Al tocar un mes del gráfico la página no se desliza, para no mover el gráfico bajo el dedo: la frase cambia con un fundido de 0,15 s, las secciones se recolocan y lo que aparece o desaparece se funde. "Ver las restantes" hace aparecer las categorías que faltan y baja lo de debajo, y los plegables se abren y cierran en altura en 0,3 s donde el navegador lo permite. Al tocar una categoría, su nombre se convierte en el filtro de Historial.
 
 ### Ajustes
 

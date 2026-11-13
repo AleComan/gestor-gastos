@@ -1,8 +1,8 @@
-import { type CSSProperties, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { diaCorto } from '../lib/fechas';
 import { agruparPorDia, filtrarHistorial } from '../lib/historial';
 import { formatearEuros } from '../lib/importes';
-import { conTransicion } from '../lib/transicion';
+import { conTransicion, nombreTransicion } from '../lib/transicion';
 import type { Categoria, Movimiento, Subcategoria } from '../lib/tipos';
 import { Esqueleto, Vacio } from './Estados';
 import { FilaMovimiento } from './FilaMovimiento';
@@ -27,9 +27,6 @@ interface Props {
 
 // Con más filas, recolocarlas una a una pesa demasiado en el móvil: la lista cambia sin más.
 const MAX_FILAS_ANIMADAS = 80;
-
-/** El nombre con el que la fila o el día se recolocan al filtrar. */
-const nombre = (n: string, animar: boolean) => (animar ? ({ '--vt': n } as CSSProperties) : undefined);
 
 export function Historial({
   movimientos,
@@ -135,7 +132,7 @@ export function Historial({
 
       {dias.map((dia) => (
         <section key={dia.fecha}>
-          <h2 className="historial-dia" style={nombre(`dia-${dia.fecha}`, animarFilas)}>
+          <h2 className="historial-dia" style={nombreTransicion(`dia-${dia.fecha}`, animarFilas)}>
             {diaCorto(dia.fecha)}
             {dia.movimientos.length > 1 && dia.gastos > 0 && <span>−{formatearEuros(dia.gastos)}</span>}
           </h2>
@@ -151,7 +148,7 @@ export function Historial({
                 .filter(Boolean)
                 .join(' · ');
               return (
-                <li key={m.id} style={nombre(`mov-${m.id}`, animarFilas)}>
+                <li key={m.id} style={nombreTransicion(`mov-${m.id}`, animarFilas)}>
                   <FilaMovimiento
                     icono={categoria?.icono}
                     titulo={titulo}

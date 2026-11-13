@@ -1,9 +1,14 @@
+import type { CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
 
 /** Lo que el usuario o el sistema han pedido: con movimiento reducido nada espera a una animación. */
 export const sinMovimiento = () => document.documentElement.dataset.movimiento === 'reducido';
 
 let ultima: ViewTransition | null = null;
+
+/** El nombre con el que un elemento se recoloca en una transición sin dirección. Debe ser único en la página. */
+export const nombreTransicion = (nombre: string, animar = true) =>
+  animar ? ({ '--vt': nombre } as CSSProperties) : undefined;
 
 /**
  * Hace el cambio con una transición de vista: con `direccion` la página se desliza hacia ese lado; sin ella,

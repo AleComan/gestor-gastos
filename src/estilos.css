@@ -1350,6 +1350,26 @@ body:has(.pagina-login) {
   border-left: 6px solid currentColor;
   transition: rotate var(--rapido);
 }
+/* Se abre y se cierra en altura donde el navegador sabe animar hasta `auto`; en el resto, de golpe. */
+@supports (interpolate-size: allow-keywords) {
+  .plegable {
+    interpolate-size: allow-keywords;
+  }
+  .plegable::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--normal) var(--salida),
+      content-visibility var(--normal) allow-discrete;
+  }
+  .plegable[open]::details-content {
+    block-size: auto;
+  }
+  /* La regla general de movimiento reducido no llega a este pseudoelemento. */
+  :root[data-movimiento='reducido'] .plegable::details-content {
+    transition: none;
+  }
+}
 .plegable[open] summary::before {
   rotate: 90deg;
 }
@@ -1746,6 +1766,14 @@ body:has(.pagina-login) {
 :root[data-direccion] .pagina {
   view-transition-name: pagina;
 }
+/* La categoría tocada en Resumen se convierte en el filtro de Historial. */
+:root[data-direccion] .filtro-activo {
+  view-transition-name: filtro;
+}
+:root[data-direccion]::view-transition-group(filtro) {
+  animation-duration: var(--normal);
+  animation-timing-function: var(--salida);
+}
 /* Historial y Resumen comparten el mes de arriba: se queda quieto. */
 :root[data-direccion] .selector-mes {
   view-transition-name: selector-mes;
@@ -1776,9 +1804,19 @@ body:has(.pagina-login) {
     translate: calc(var(--sentido, 1) * 24px) 0;
   }
 }
-/* Al filtrar Historial las filas y los días que siguen se recolocan, los que sobran se desvanecen y los nuevos aparecen. El resto cambia sin fundido. */
-:root[data-transicion]:not([data-direccion]) :is(.historial li, .historial-dia) {
+/*
+ * Sin dirección, lo que lleva nombre (`nombreTransicion`) se recoloca, lo que sobra se desvanece y lo nuevo aparece:
+ * las filas al filtrar Historial y las secciones de Resumen al cambiar de mes en el gráfico. El resto cambia sin fundido.
+ */
+:root[data-transicion]:not([data-direccion]) [style*='--vt'] {
   view-transition-name: var(--vt);
+}
+:root[data-transicion]:not([data-direccion])::view-transition-group(lectura) {
+  animation: none;
+}
+:root[data-transicion]:not([data-direccion])::view-transition-old(lectura),
+:root[data-transicion]:not([data-direccion])::view-transition-new(lectura) {
+  animation-duration: var(--rapido);
 }
 :root[data-transicion]:not([data-direccion])::view-transition-old(root),
 :root[data-transicion]:not([data-direccion])::view-transition-new(root) {

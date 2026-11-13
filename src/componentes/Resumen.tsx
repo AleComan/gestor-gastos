@@ -18,6 +18,7 @@ import {
   type TotalesMes,
 } from '../lib/resumen';
 import type { Categoria, Movimiento } from '../lib/tipos';
+import { conTransicion, nombreTransicion } from '../lib/transicion';
 import { Esqueleto, Vacio } from './Estados';
 import { IconoCategoria } from './Iconos';
 
@@ -77,7 +78,7 @@ export function Resumen({
       )}
 
       {porCategoria.length > 0 && (
-        <section className="tarjeta">
+        <section className="tarjeta" style={nombreTransicion('adonde')}>
           <h2>Adónde ha ido</h2>
           <Reparto key={mes} filas={porCategoria} total={totales.gastos} onVer={onVerCategoria} />
         </section>
@@ -86,9 +87,10 @@ export function Resumen({
       {reparto.ingresos > 0 && reparto.necesidades + reparto.deseos > 0 && <Regla503020 reparto={reparto} />}
 
       {puntos.some((p) => p.ingresos > 0 || p.gastos > 0) && (
-        <section className="tarjeta">
+        <section className="tarjeta" style={nombreTransicion('seis-meses')}>
           <h2>Seis meses</h2>
-          <GraficoEvolucion puntos={puntos} mes={mes} onMes={onMes} />
+          {/* Tocar un mes no desliza la página, que movería el gráfico bajo el dedo: la frase y las barras se recolocan. */}
+          <GraficoEvolucion puntos={puntos} mes={mes} onMes={(m) => conTransicion(() => onMes(m))} />
         </section>
       )}
     </div>
@@ -113,7 +115,7 @@ function Lectura({
   const diferencia = <strong>{formatearEuros(Math.abs(totales.balance))}</strong>;
   return (
     <div>
-      <p className="lectura">
+      <p className="lectura" style={nombreTransicion('lectura')}>
         {totales.ingresos === 0 ? (
           <>Han salido {salio}. Aún no has apuntado ingresos.</>
         ) : totales.gastos === 0 ? (
@@ -158,6 +160,8 @@ function Reparto({
   onVer: (categoriaId: string) => void;
 }) {
   const [todas, setTodas] = useState(false);
+  // La categoría tocada se convierte en el filtro de Historial.
+  const [elegida, setElegida] = useState<string | null>(null);
   const restantes = filas.length - CATEGORIAS_A_LA_VISTA;
   // Enseñar una sola restante tras un botón ocuparía lo mismo que enseñarla.
   const visibles = todas || restantes <= 1 ? filas : filas.slice(0, CATEGORIAS_A_LA_VISTA);
@@ -165,15 +169,23 @@ function Reparto({
     <>
       <ul className="lista lista-filas">
         {visibles.map(({ categoria, total: valor }) => (
-          <li key={categoria.id}>
+          <li key={categoria.id} style={nombreTransicion(`rep-${categoria.id}`)}>
             <button
               className="reparto"
               aria-label={`${categoria.nombre}, ${formatearEuros(valor)}. Ver sus movimientos`}
-              onClick={() => onVer(categoria.id)}
+              onClick={() => {
+                setElegida(categoria.id);
+                onVer(categoria.id);
+              }}
             >
               <span className="reparto-datos">
                 <IconoCategoria valor={categoria.icono} />
-                <span className="reparto-nombre">{categoria.nombre}</span>
+                <span className="reparto-nombre">
+                  {/* Solo el texto: el hueco entero es más ancho y la animación saldría estirada. */}
+                  <span style={elegida === categoria.id ? { viewTransitionName: 'filtro' } : undefined}>
+                    {categoria.nombre}
+                  </span>
+                </span>
                 <span className="reparto-porcentaje">{textoPorcentaje(valor, total)}</span>
                 <span className="reparto-importe">{formatearEuros(valor)}</span>
               </span>
@@ -185,7 +197,7 @@ function Reparto({
         ))}
       </ul>
       {visibles.length < filas.length && (
-        <button className="enlace reparto-mas" onClick={() => setTodas(true)}>
+        <button className="enlace reparto-mas" onClick={() => conTransicion(() => setTodas(true))}>
           Ver las {restantes} restantes
         </button>
       )}
@@ -273,7 +285,7 @@ function Regla503020({ reparto }: { reparto: Reparto503020 }) {
     { nombre: 'Ahorro', valor: reparto.ahorro, objetivo: OBJETIVO_503020.ahorro, limite: false },
   ];
   return (
-    <section className="tarjeta">
+    <section className="tarjeta" style={nombreTransicion('regla')}>
       <h2>Regla 50/30/20</h2>
       <ul className="lista lista-filas">
         {filas.map((f) => {
