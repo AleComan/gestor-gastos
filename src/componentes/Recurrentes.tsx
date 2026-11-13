@@ -81,7 +81,9 @@ export function Recurrentes({ categorias, subcategorias, onCambio }: Props) {
           );
         })}
       </ul>
+      {/* Si no se han podido cargar, el error ya lo cuenta: decir que no hay ninguno sería falso. */}
       {reglas.length === 0 &&
+        !error &&
         (cargando ? <Esqueleto filas={2} /> : <Vacio>Aún no tienes recurrentes.</Vacio>)}
 
       <button className="boton boton-anadir" onClick={() => setAbierta('nueva')}>
