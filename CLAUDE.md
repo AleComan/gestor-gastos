@@ -7,11 +7,19 @@ React 19, TypeScript y Vite. Supabase (Postgres, login y RLS), sin backend propi
 
 ## Comandos
 - Arrancar: `npm run dev` (http://localhost:5173, usa el Supabase real de `.env.local`)
-- Test: `npm test`
+- Test: `npm test` (uno solo: `npx vitest run -t "<nombre del test>"`)
 - Tipos y compilación: `npm run build`
 - Formato: Prettier, automático tras cada edición con un hook (`npx prettier --write <ruta>` a mano)
 - Lint: no hay configurado; el LSP señala los errores de tipos
+- Probar la versión compilada en el Worker: `npm run preview`
 - Publicar: `npm run deploy` (va a producción: solo si se pide)
+
+## Arquitectura
+- `src/App.tsx` tiene todo el estado (sesión, categorías, movimientos, cola, mes elegido) y se lo pasa a las pestañas de `src/componentes/`. No hay router ni librería de estado.
+- La app abre con lo guardado en `localStorage` (`leerDatos` en `cola.ts`) y luego refresca desde Supabase, así funciona sin conexión.
+- La cola se vacía en orden al arrancar, al volver la conexión (`online`) y al volver a la app (`visibilitychange`). Lo que está en la cola manda sobre lo cargado (`fusionarCola`).
+- Los recurrentes los crea el cliente al abrir (`generarRecurrentes` en `api.ts`); el `upsert` por `recurrente_id,fecha` evita duplicados si dos dispositivos lo hacen a la vez.
+- `PRODUCT.md` y `DESIGN.md` describen el producto y el diseño "Libreta"; léelos antes de cambiar la interfaz.
 
 ## Convenciones
 - Código, archivos y textos de la interfaz en español.
@@ -34,3 +42,6 @@ Hay varios usuarios (el autor y algunos amigos). Cada uno crea su cuenta desde l
 - Nunca uses ni pidas la `secret key` de Supabase.
 - No añadas `@cloudflare/vite-plugin`: rompe `vitest`.
 - No subas TypeScript a la 7: no trae `tsserver.js` y el plugin `typescript-lsp` deja de arrancar.
+
+## Compact instructions
+Al compactar conserva: la tarea en curso y su criterio de "hecho", archivos tocados, decisiones tomadas y pendientes. Descarta salidas de comandos, logs y lecturas de archivos ya resueltas.
