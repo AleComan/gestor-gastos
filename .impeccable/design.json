@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-02T07:00:00Z",
+  "generatedAt": "2026-11-13T00:00:00Z",
   "title": "Design System: Libreta",
   "extensions": {
     "colorMeta": {
@@ -8,76 +8,31 @@
         "role": "primary",
         "displayName": "Tapa verde botella",
         "canonical": "#1f4a3c",
-        "tonalRamp": [
-          "#0c1311",
-          "#123027",
-          "#1f4a3c",
-          "#34675a",
-          "#558679",
-          "#7fa79b",
-          "#b0cac1",
-          "#e0ebe7"
-        ]
+        "tonalRamp": ["#0c1311", "#123027", "#1f4a3c", "#34675a", "#558679", "#7fa79b", "#b0cac1", "#e0ebe7"]
       },
       "accion": {
         "role": "primary",
         "displayName": "Acción",
         "canonical": "#1f4a3c",
-        "tonalRamp": [
-          "#0c1311",
-          "#123027",
-          "#1f4a3c",
-          "#34675a",
-          "#558679",
-          "#7fa79b",
-          "#b0cac1",
-          "#e0ebe7"
-        ]
+        "tonalRamp": ["#0c1311", "#123027", "#1f4a3c", "#34675a", "#558679", "#7fa79b", "#b0cac1", "#e0ebe7"]
       },
       "gasto": {
         "role": "secondary",
         "displayName": "Bolígrafo rojo",
         "canonical": "#b3261e",
-        "tonalRamp": [
-          "#3d0d0a",
-          "#6e1712",
-          "#b3261e",
-          "#d04a40",
-          "#e6705f",
-          "#ff8f7e",
-          "#ffc0b5",
-          "#ffe9e5"
-        ]
+        "tonalRamp": ["#3d0d0a", "#6e1712", "#b3261e", "#d04a40", "#e6705f", "#ff8f7e", "#ffc0b5", "#ffe9e5"]
       },
       "ingreso": {
         "role": "secondary",
         "displayName": "Bolígrafo azul",
         "canonical": "#1f4fa8",
-        "tonalRamp": [
-          "#0b1d3f",
-          "#14336f",
-          "#1f4fa8",
-          "#3f70c8",
-          "#6793e0",
-          "#93bbff",
-          "#c2d8ff",
-          "#ebf2ff"
-        ]
+        "tonalRamp": ["#0b1d3f", "#14336f", "#1f4fa8", "#3f70c8", "#6793e0", "#93bbff", "#c2d8ff", "#ebf2ff"]
       },
       "aviso": {
         "role": "tertiary",
         "displayName": "Mostaza de aviso",
         "canonical": "#7c5200",
-        "tonalRamp": [
-          "#2e1f00",
-          "#553900",
-          "#7c5200",
-          "#a06f12",
-          "#c49237",
-          "#e5b65e",
-          "#f2d79e",
-          "#fbf2dd"
-        ]
+        "tonalRamp": ["#2e1f00", "#553900", "#7c5200", "#a06f12", "#c49237", "#e5b65e", "#f2d79e", "#fbf2dd"]
       },
       "papel": {
         "role": "neutral",
@@ -112,7 +67,7 @@
       "pizarra": {
         "role": "neutral",
         "displayName": "Pizarra",
-        "canonical": "#141c19"
+        "canonical": "#12211b"
       },
       "tiza": {
         "role": "neutral",
@@ -197,7 +152,7 @@
       "refersTo": "boton",
       "description": "Acciones secundarias.",
       "html": "<button class=\"ds-boton\">Cancelar</button>",
-      "css": ".ds-boton { min-height: 48px; padding: 8px 18px; background: var(--hoja, #fbf9f2); color: var(--tinta, #1a2320); border: 1.5px solid var(--renglon, #d8d4c6); border-radius: 6px; font-weight: 600; transition: border-color 0.2s; } .ds-boton:hover { border-color: var(--tinta, #1a2320); } .ds-boton:active { opacity: 0.62; } .ds-boton:focus-visible { outline: 2px solid var(--foco, #1f4a3c); outline-offset: 2px; }"
+      "css": ".ds-boton { min-height: 48px; padding: 8px 18px; background: var(--hoja, #fbf9f2); color: var(--tinta, #1a2320); border: 1.5px solid var(--renglon, #d8d4c6); border-radius: 6px; font-weight: 600; transition: border-color 0.15s; } .ds-boton:hover { border-color: var(--tinta, #1a2320); } .ds-boton:active { opacity: 0.62; } .ds-boton:focus-visible { outline: 2px solid var(--foco, #1f4a3c); outline-offset: 2px; }"
     },
     {
       "name": "Campo",
@@ -220,12 +175,26 @@
       "kind": "custom",
       "description": "Icono, título, detalle e importe en una línea separada por un renglón.",
       "html": "<button class=\"ds-fila\"><span class=\"ds-fila-texto\">Supermercado <small>Mercadona</small></span><span class=\"ds-fila-importe\">−18,93 €</span></button>",
-      "css": ".ds-fila { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 4px 0; background: none; border: 0; border-bottom: 1px solid var(--renglon, #d8d4c6); color: var(--tinta, #1a2320); text-align: left; } .ds-fila-texto { flex: 1; font-size: 0.875rem; } .ds-fila-texto small { font-size: 0.75rem; color: var(--lapiz, #565f59); } .ds-fila-importe { font-size: 0.875rem; font-weight: 600; } .ds-fila:active { opacity: 0.62; } .ds-fila:focus-visible { outline: 2px solid var(--foco, #1f4a3c); outline-offset: 2px; }"
+      "css": ".ds-fila { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 4px 0; background: none; border: 0; border-bottom: 1px solid var(--renglon, #d8d4c6); color: var(--tinta, #1a2320); text-align: left; } .ds-fila-texto { flex: 1; font-size: 0.875rem; } .ds-fila-texto small { font-size: 0.75rem; color: var(--lapiz, #565f59); } .ds-fila-importe { font-size: 0.875rem; font-weight: 600; } .ds-fila { transition: background-color 0.15s; } @media (hover: hover) { .ds-fila:hover { background: var(--pista, #e4e0d3); } } .ds-fila:active { opacity: 0.62; } .ds-fila:focus-visible { outline: 2px solid var(--foco, #1f4a3c); outline-offset: 2px; }"
+    },
+    {
+      "name": "Hoja ligera",
+      "kind": "custom",
+      "description": "Hoja inferior para elegir: lleva asa y se cierra también arrastrándola hacia abajo o tocando fuera. Las de formulario no llevan asa.",
+      "html": "<div class=\"ds-hoja\"><div class=\"ds-hoja-asa\"></div><div class=\"ds-hoja-cabecera\"><h2>Categoría</h2><button class=\"ds-hoja-cerrar\" aria-label=\"Cerrar\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg></button></div><p>Sube y baja en 0,3 s; al arrastrarla, el fondo se aclara con ella.</p></div>",
+      "css": ".ds-hoja { padding: 8px 16px 24px; background: var(--hoja, #fbf9f2); color: var(--tinta, #1a2320); border-radius: 12px 12px 0 0; } .ds-hoja-asa { width: 36px; height: 4px; margin: 0 auto; background: color-mix(in srgb, var(--lapiz, #565f59) 45%, transparent); border-radius: 2px; } .ds-hoja-cabecera { display: flex; align-items: center; justify-content: space-between; min-height: 52px; margin: 4px 0 8px; } .ds-hoja h2 { margin: 0; font-size: 1.25rem; font-weight: 700; } .ds-hoja p { margin: 0; font-size: 0.875rem; color: var(--lapiz, #565f59); } .ds-hoja-cerrar { display: grid; place-items: center; width: 48px; height: 48px; margin-right: -12px; padding: 0; background: none; border: 0; border-radius: 6px; color: inherit; } .ds-hoja-cerrar:active { opacity: 0.62; } .ds-hoja-cerrar:focus-visible { outline: 2px solid var(--foco, #1f4a3c); outline-offset: 2px; }"
+    },
+    {
+      "name": "Confirmación",
+      "kind": "custom",
+      "description": "Diálogo centrado para preguntas cortas. Entra y sale con un fundido de 0,15 s y se cierra al tocar fuera.",
+      "html": "<div class=\"ds-confirmacion\"><h2>¿Borrar Menú del día, 12,50 €?</h2><p>No se puede deshacer.</p><div class=\"ds-confirmacion-botones\"><button class=\"ds-confirmacion-boton\">Cancelar</button><button class=\"ds-confirmacion-boton ds-confirmacion-borrar\">Borrar</button></div></div>",
+      "css": ".ds-confirmacion { max-width: 360px; padding: 24px; background: var(--hoja, #fbf9f2); color: var(--tinta, #1a2320); border-radius: 12px; } .ds-confirmacion h2 { margin: 0 0 12px; font-size: 1.25rem; font-weight: 700; text-wrap: balance; } .ds-confirmacion p { margin: 0; font-size: 0.875rem; color: var(--lapiz, #565f59); } .ds-confirmacion-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; } .ds-confirmacion-boton { min-height: 48px; padding: 8px 18px; background: var(--hoja, #fbf9f2); color: inherit; border: 1.5px solid var(--renglon, #d8d4c6); border-radius: 6px; font-weight: 600; transition: border-color 0.15s; } .ds-confirmacion-boton:hover { border-color: var(--tinta, #1a2320); } .ds-confirmacion-borrar, .ds-confirmacion-borrar:hover { background: var(--peligro, #b3261e); border-color: var(--peligro, #b3261e); color: var(--sobre-accion, #f4f1e8); } .ds-confirmacion-boton:active { opacity: 0.62; } .ds-confirmacion-boton:focus-visible { outline: 2px solid var(--foco, #1f4a3c); outline-offset: 2px; }"
     }
   ],
   "narrative": {
     "northStar": "La libreta de bolsillo",
-    "overview": "La app es una libreta que se saca del bolsillo y se usa de pie, con una mano: apuntar es escribir un renglón en la página de hoy. Ese mundo aporta el tipo de letra, el color, la densidad y un gesto propio. Los controles siguen siendo los estándar de la web, y nada imita papel de verdad: ni texturas, ni espirales, ni tablas disfrazadas de libro de cuentas.",
+    "overview": "La app es una libreta que se saca del bolsillo y se usa de pie, con una mano: apuntar es escribir un renglón en la página de hoy. Ese mundo aporta el tipo de letra, el color, la densidad y un gesto propio. Los controles siguen siendo los estándar de la web, y nada imita papel de verdad: ni texturas, ni espirales, ni tablas disfrazadas de libro de cuentas.\n\nEl color trabaja. El papel es el fondo, la tapa verde es la carcasa de la app y los dos bolígrafos dicen si el dinero sale o entra. En oscuro la libreta se vuelve pizarra y tiza, con los mismos papeles para cada color.\n\nAjustes > Personalización deja elegir modo (Sistema, Claro, Oscuro), color principal (nueve paletas, que tiñen la barra de abajo, los botones y lo elegido), bolígrafos (rojo y azul, rojo y verde, naranja y azul), tamaño y trazo de la letra, esquinas y animaciones. Ninguna paleta es roja, azul ni mostaza, para no chocar con su significado. src/lib/tema.ts calcula los colores: la tapa contrasta al menos 7:1 con el papel y todo el texto 4,5:1, con tests. En oscuro, la pizarra y la acción toman el tono de la paleta, para que se note cuál es. Se guarda en el dispositivo (libreta.tema) junto a lo calculado, e index.html lo aplica en línea sobre :root antes de pintar.",
     "keyCharacteristics": [
       "Papel y tapa verde en claro, pizarra y tiza en oscuro.",
       "Un color por significado.",
@@ -261,8 +230,8 @@
       }
     ],
     "dos": [
-      "Do sacar colores, radios, tamaños y tiempos de las variables de src/estilos.css y comprobar los dos temas.",
-      "Do usar --salida en 0,3 s para lo que se desplaza y 0,15 s para lo que cambia de color o aparece.",
+      "Do sacar colores, radios, tamaños y tiempos de las variables de src/estilos.css y comprobar los dos temas. Los colores de la paleta y el fondo los pone src/lib/tema.ts: no los fijes en el CSS.",
+      "Do usar --salida en 0,3 s para lo que se desplaza y 0,15 s para lo que cambia de color o aparece. La única excepción es el renglón que se escribe, en 0,5 s.",
       "Do mantener cada control táctil en 44 px como mínimo.",
       "Do mostrar los importes con cifras tabulares y en euros con formato español."
     ],

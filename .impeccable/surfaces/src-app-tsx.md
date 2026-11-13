@@ -22,4 +22,4 @@ FORM: Libreta de bolsillo, fijada por el usuario, sin sorteo de dirección. Cont
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
 ## Decisiones abiertas
-Ninguna de diseño. Pendiente de decidir: guardar sin conexión.
+Ninguna.
