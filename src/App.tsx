@@ -52,18 +52,30 @@ export default function App() {
   // Con el token caducado y sin red no se puede renovar, pero la sesión sigue guardada: no es un login.
   const [sinRenovar, setSinRenovar] = useState(false);
 
+  const refSesion = useRef<Session | null>(null);
+
   useEffect(() => {
     // Antes de pintar la app: lo que lee del móvil depende de quién ha entrado.
     supabase.auth.getSession().then(({ data, error }) => {
       usarUsuario(data.session?.user.id);
+      refSesion.current = data.session;
       setSesion(data.session);
       setSinRenovar(!data.session && isAuthRetryableFetchError(error));
       setListo(true);
     });
     const { data } = supabase.auth.onAuthStateChange((evento, nueva) => {
-      usarUsuario(nueva?.user.id);
-      setSesion(nueva);
-      if (evento === 'SIGNED_OUT' || nueva) setSinRenovar(false);
+      const entra = evento === 'SIGNED_IN' && nueva && !refSesion.current;
+      refSesion.current = nueva;
+      const aplicar = () => {
+        usarUsuario(nueva?.user.id);
+        setSesion(nueva);
+        if (evento === 'SIGNED_OUT' || nueva) setSinRenovar(false);
+      };
+      if (!entra) return aplicar();
+      // Al entrar desde el login, la página sube desde el borde de la hoja y la llena.
+      const hoja = document.querySelector('.login-hoja')?.getBoundingClientRect().top ?? 0;
+      document.documentElement.style.setProperty('--desde', `${hoja}px`);
+      conTransicion(aplicar, 'abrir');
     });
     return () => data.subscription.unsubscribe();
   }, []);

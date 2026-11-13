@@ -1,5 +1,6 @@
-import { type CSSProperties, useState } from 'react';
+import { type CSSProperties, useRef, useState } from 'react';
 import { guardarTema, leerTema, PALETAS, TEMA_INICIAL, type Tema } from '../lib/tema';
+import { conTransicion } from '../lib/transicion';
 
 type Campo = 'modo' | 'letra' | 'esquinas' | 'movimiento';
 
@@ -48,17 +49,32 @@ const BOLIGRAFOS: { valor: Tema['boligrafos']; etiqueta: string; gasto: string; 
 
 export function Personalizacion() {
   const [tema, setTema] = useState(leerTema);
+  // El tema nuevo se abre en círculo desde donde se ha tocado; con teclado, desde el centro.
+  const refToque = useRef<{ x: number; y: number } | null>(null);
 
   function cambiar(cambio: Partial<Tema>) {
     const nuevo = { ...tema, ...cambio };
-    guardarTema(nuevo);
-    setTema(nuevo);
+    const { innerWidth: ancho, innerHeight: alto } = window;
+    const { x, y } = refToque.current ?? { x: ancho / 2, y: alto / 2 };
+    refToque.current = null;
+    conTransicion(() => {
+      guardarTema(nuevo);
+      setTema(nuevo);
+      // Aplicar el tema borra los estilos en línea de la raíz: el punto y el radio se ponen después.
+      const raiz = document.documentElement.style;
+      raiz.setProperty('--x', `${x}px`);
+      raiz.setProperty('--y', `${y}px`);
+      raiz.setProperty('--radio', `${Math.hypot(Math.max(x, ancho - x), Math.max(y, alto - y))}px`);
+    }, 'tema');
   }
 
   const comun = { tema, onCambio: cambiar };
 
   return (
-    <div className="personalizacion">
+    <div
+      className="personalizacion"
+      onPointerDown={(e) => (refToque.current = { x: e.clientX, y: e.clientY })}
+    >
       <section className="tarjeta">
         <h2>Tema</h2>
         <Opciones

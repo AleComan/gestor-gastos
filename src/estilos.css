@@ -920,7 +920,13 @@ body:has(.pagina-login) {
   border-radius: var(--r-control);
   font-size: var(--t-fila);
   font-weight: 500;
-  animation: aparecer var(--rapido) ease-out;
+  animation: bajar var(--normal) var(--salida);
+}
+@keyframes bajar {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
 }
 .aviso-error {
   color: var(--peligro);
@@ -1808,23 +1814,55 @@ body:has(.pagina-login) {
  * Sin dirección, lo que lleva nombre (`nombreTransicion`) se recoloca, lo que sobra se desvanece y lo nuevo aparece:
  * las filas al filtrar Historial y las secciones de Resumen al cambiar de mes en el gráfico. El resto cambia sin fundido.
  */
-:root[data-transicion]:not([data-direccion]) [style*='--vt'] {
+:root[data-transicion=''] [style*='--vt'] {
   view-transition-name: var(--vt);
 }
-:root[data-transicion]:not([data-direccion])::view-transition-group(lectura) {
+:root[data-transicion='']::view-transition-group(lectura) {
   animation: none;
 }
-:root[data-transicion]:not([data-direccion])::view-transition-old(lectura),
-:root[data-transicion]:not([data-direccion])::view-transition-new(lectura) {
+:root[data-transicion='']::view-transition-old(lectura),
+:root[data-transicion='']::view-transition-new(lectura) {
   animation-duration: var(--rapido);
 }
-:root[data-transicion]:not([data-direccion])::view-transition-old(root),
-:root[data-transicion]:not([data-direccion])::view-transition-new(root) {
+:root[data-transicion='']::view-transition-old(root),
+:root[data-transicion='']::view-transition-new(root) {
   animation: none;
 }
-:root[data-transicion]:not([data-direccion])::view-transition-group(*) {
+:root[data-transicion='']::view-transition-group(*) {
   animation-duration: var(--normal);
   animation-timing-function: var(--salida);
+}
+
+/* Al entrar, la página sube desde el borde de la hoja del login y la llena. */
+:root[data-transicion='abrir']::view-transition-old(root) {
+  animation: none;
+}
+:root[data-transicion='abrir']::view-transition-new(root) {
+  animation: abrir var(--normal) var(--salida);
+}
+@keyframes abrir {
+  from {
+    clip-path: inset(var(--desde, 50%) 0 0 round var(--r-hoja) var(--r-hoja) 0 0);
+  }
+  to {
+    clip-path: inset(0 round 0);
+  }
+}
+
+/* El tema nuevo se abre en círculo desde donde se ha tocado. */
+:root[data-transicion='tema']::view-transition-old(root) {
+  animation: none;
+}
+:root[data-transicion='tema']::view-transition-new(root) {
+  animation: revelar var(--normal) ease-in-out;
+}
+@keyframes revelar {
+  from {
+    clip-path: circle(0 at var(--x) var(--y));
+  }
+  to {
+    clip-path: circle(var(--radio) at var(--x) var(--y));
+  }
 }
 
 /* Mientras dura, los toques llegan a la página y no a la animación: se puede seguir tecleando. */

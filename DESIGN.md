@@ -109,7 +109,7 @@ La app es una libreta que se saca del bolsillo y se usa de pie, con una mano: ap
 
 El color trabaja. El papel es el fondo, la tapa verde es la carcasa de la app y los dos bolígrafos dicen si el dinero sale o entra. En oscuro la libreta se vuelve pizarra y tiza, con los mismos papeles para cada color.
 
-Ajustes > Personalización deja elegir modo (Sistema, Claro, Oscuro), color principal (nueve paletas, que tiñen la barra de abajo, los botones y lo elegido), bolígrafos (rojo y azul, rojo y verde, naranja y azul), tamaño y trazo de la letra, esquinas y animaciones. Ninguna paleta es roja, azul ni mostaza, para no chocar con su significado. `src/lib/tema.ts` calcula los colores: la tapa contrasta al menos 7:1 con el papel y todo el texto 4,5:1, con tests. En oscuro, la pizarra y la acción toman el tono de la paleta, para que se note cuál es. Se guarda en el dispositivo (`libreta.tema`) junto a lo calculado, e `index.html` lo aplica en línea sobre `:root` antes de pintar.
+Ajustes > Personalización deja elegir modo (Sistema, Claro, Oscuro), color principal (nueve paletas, que tiñen la barra de abajo, los botones y lo elegido), bolígrafos (rojo y azul, rojo y verde, naranja y azul), tamaño y trazo de la letra, esquinas y animaciones. Cada cambio se ve abrirse en círculo desde donde se ha tocado, en 0,3 s. Ninguna paleta es roja, azul ni mostaza, para no chocar con su significado. `src/lib/tema.ts` calcula los colores: la tapa contrasta al menos 7:1 con el papel y todo el texto 4,5:1, con tests. En oscuro, la pizarra y la acción toman el tono de la paleta, para que se note cuál es. Se guarda en el dispositivo (`libreta.tema`) junto a lo calculado, e `index.html` lo aplica en línea sobre `:root` antes de pintar.
 
 **Key Characteristics:**
 
@@ -247,7 +247,7 @@ Un menú corto de filas de 60 px con título y detalle. Categorías, Recurrentes
 
 ### Login e icono
 
-El login es la tapa de la libreta: fondo verde con una etiqueta de papel en el centro ("Libreta" y "Gastos apuntados a mano") y, abajo, una hoja de papel con esquinas superiores de 12 px que lleva el formulario al alcance del pulgar, con los mismos campos de renglón y botón principal que el resto de la app. En oscuro, la línea de la tapa separa la hoja del fondo. La hoja ocupa todo el ancho hasta 560 px y luego se centra. Un enlace bajo el botón cambia a Crear cuenta, que pide la contraseña dos veces y avisa de que hace falta un email invitado. El icono de la app es una hoja de papel, con dos renglones de tinta y uno rojo, en el 60 % central de la tapa.
+El login es la tapa de la libreta: fondo verde con una etiqueta de papel en el centro ("Libreta" y "Gastos apuntados a mano") y, abajo, una hoja de papel con esquinas superiores de 12 px que lleva el formulario al alcance del pulgar, con los mismos campos de renglón y botón principal que el resto de la app. En oscuro, la línea de la tapa separa la hoja del fondo. La hoja ocupa todo el ancho hasta 560 px y luego se centra. Al entrar, la página de la app sube desde el borde de la hoja hasta llenar la pantalla en 0,3 s. Un enlace bajo el botón cambia a Crear cuenta, que pide la contraseña dos veces y avisa de que hace falta un email invitado. El icono de la app es una hoja de papel, con dos renglones de tinta y uno rojo, en el 60 % central de la tapa.
 
 ### Selector de mes
 
@@ -263,7 +263,7 @@ Un solo trazo de 1,7 px sobre una rejilla de 24. Las categorías eligen del cat�
 
 ### Estados
 
-Mientras cargan, renglones en blanco sin animación. Una página vacía dice qué pasa con una frase y, si hay algo que hacer, un botón. Si no se ha podido cargar, no dice que está vacía: lo cuenta el aviso de error, que va en el flujo de la página para no tapar controles, con Reintentar. Los fallos puntuales, además, se pueden cerrar. Estar sin conexión no es un error y nunca lo saca.
+Mientras cargan, renglones en blanco sin animación. Una página vacía dice qué pasa con una frase y, si hay algo que hacer, un botón. Si no se ha podido cargar, no dice que está vacía: lo cuenta el aviso de error, que aparece bajando 8 px en 0,3 s y va en el flujo de la página para no tapar controles, con Reintentar. Los fallos puntuales, además, se pueden cerrar. Estar sin conexión no es un error y nunca lo saca.
 
 ### Navigation
 

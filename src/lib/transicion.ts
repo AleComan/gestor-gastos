@@ -11,14 +11,18 @@ export const nombreTransicion = (nombre: string, animar = true) =>
   animar ? ({ '--vt': nombre } as CSSProperties) : undefined;
 
 /**
- * Hace el cambio con una transición de vista: con `direccion` la página se desliza hacia ese lado; sin ella,
- * las filas que lo piden se recolocan. Sin soporte o con movimiento reducido, lo hace sin más.
+ * Hace el cambio con una transición de vista. Con `adelante` o `atras` la página se desliza hacia ese lado; con
+ * `abrir` la página sube desde la hoja del login; con `tema` el tema nuevo se abre en círculo; sin tipo, lo que
+ * lleva `nombreTransicion` se recoloca. Sin soporte o con movimiento reducido, lo hace sin más.
  */
-export function conTransicion(cambio: () => void, direccion?: 'adelante' | 'atras'): void {
+export function conTransicion(
+  cambio: () => void,
+  tipo: 'adelante' | 'atras' | 'abrir' | 'tema' | '' = '',
+): void {
   if (!document.startViewTransition || sinMovimiento()) return cambio();
   const raiz = document.documentElement;
-  raiz.dataset.transicion = '';
-  if (direccion) raiz.dataset.direccion = direccion;
+  raiz.dataset.transicion = tipo;
+  if (tipo === 'adelante' || tipo === 'atras') raiz.dataset.direccion = tipo;
   else delete raiz.dataset.direccion;
   const transicion = document.startViewTransition(() => flushSync(cambio));
   ultima = transicion;
