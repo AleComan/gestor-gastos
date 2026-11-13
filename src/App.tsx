@@ -360,6 +360,11 @@ function Principal({ email }: { email: string }) {
     else conTransicion(cambiar, despues > antes ? 'adelante' : 'atras');
   }
 
+  function cambiarMes(nuevo: string) {
+    // El mes siguiente entra por la derecha y el anterior por la izquierda.
+    if (nuevo !== mes) conTransicion(() => setMes(nuevo), nuevo > mes ? 'adelante' : 'atras');
+  }
+
   function verCategoria(categoriaId: string) {
     cambiarPestana('historial', categoriaId);
   }
@@ -429,7 +434,7 @@ function Principal({ email }: { email: string }) {
           <>
             {pestana !== 'apuntar' && avisos}
             {(pestana === 'historial' || pestana === 'resumen') && (
-              <SelectorMes mes={mes} onCambio={setMes} />
+              <SelectorMes mes={mes} onCambio={cambiarMes} />
             )}
             {sinRed && (pestana === 'historial' || pestana === 'resumen') && (
               <p className="sin-red" role="status">

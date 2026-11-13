@@ -5,15 +5,22 @@ export const sinMovimiento = () => document.documentElement.dataset.movimiento =
 
 let ultima: ViewTransition | null = null;
 
-/** Hace el cambio deslizando la página hacia `direccion`; sin soporte o con movimiento reducido, lo hace sin más. */
-export function conTransicion(cambio: () => void, direccion: 'adelante' | 'atras'): void {
+/**
+ * Hace el cambio con una transición de vista: con `direccion` la página se desliza hacia ese lado; sin ella,
+ * las filas que lo piden se recolocan. Sin soporte o con movimiento reducido, lo hace sin más.
+ */
+export function conTransicion(cambio: () => void, direccion?: 'adelante' | 'atras'): void {
   if (!document.startViewTransition || sinMovimiento()) return cambio();
   const raiz = document.documentElement;
-  raiz.dataset.direccion = direccion;
+  raiz.dataset.transicion = '';
+  if (direccion) raiz.dataset.direccion = direccion;
+  else delete raiz.dataset.direccion;
   const transicion = document.startViewTransition(() => flushSync(cambio));
   ultima = transicion;
-  // Si otra la ha sustituido, la dirección ya es de la nueva.
+  // Si otra la ha sustituido, las marcas ya son de la nueva.
   transicion.finished.finally(() => {
-    if (ultima === transicion) delete raiz.dataset.direccion;
+    if (ultima !== transicion) return;
+    delete raiz.dataset.transicion;
+    delete raiz.dataset.direccion;
   });
 }

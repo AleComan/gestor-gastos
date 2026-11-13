@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react';
+import { type CSSProperties, useRef, useState } from 'react';
 import { diaCorto } from '../lib/fechas';
 import { agruparPorDia, filtrarHistorial } from '../lib/historial';
 import { formatearEuros } from '../lib/importes';
+import { conTransicion } from '../lib/transicion';
 import type { Categoria, Movimiento, Subcategoria } from '../lib/tipos';
 import { Esqueleto, Vacio } from './Estados';
 import { FilaMovimiento } from './FilaMovimiento';
@@ -24,6 +25,12 @@ interface Props {
   onApuntar: () => void;
 }
 
+// Con más filas, recolocarlas una a una pesa demasiado en el móvil: la lista cambia sin más.
+const MAX_FILAS_ANIMADAS = 80;
+
+/** El nombre con el que la fila o el día se recolocan al filtrar. */
+const nombre = (n: string, animar: boolean) => (animar ? ({ '--vt': n } as CSSProperties) : undefined);
+
 export function Historial({
   movimientos,
   pendientes,
@@ -40,6 +47,8 @@ export function Historial({
   const [busqueda, setBusqueda] = useState('');
   const [eligiendo, setEligiendo] = useState(false);
   const refBusqueda = useRef<HTMLInputElement>(null);
+  // Se filtra al acabar de cerrarse la hoja: si no, las filas pasarían por encima de ella.
+  const refElegida = useRef<string | null>(null);
 
   const porId = new Map(categorias.map((c) => [c.id, c]));
   const nombresSub = new Map(subcategorias.map((s) => [s.id, s.nombre]));
@@ -52,12 +61,19 @@ export function Historial({
   });
   const dias = agruparPorDia(lista);
   const filtrando = Boolean(filtro || busqueda.trim());
+  const animarFilas = lista.length <= MAX_FILAS_ANIMADAS;
   const sumar = (tipo: Movimiento['tipo']) =>
     lista.reduce((s, m) => s + (m.tipo === tipo ? m.importe_centimos : 0), 0);
 
+  function filtrar(categoriaId: string | null) {
+    conTransicion(() => onFiltro(categoriaId));
+  }
+
   function quitarFiltros() {
-    setBusqueda('');
-    onFiltro(null);
+    conTransicion(() => {
+      setBusqueda('');
+      onFiltro(null);
+    });
   }
 
   return (
@@ -92,7 +108,7 @@ export function Historial({
             type="button"
             className="filtro-activo"
             aria-label={`Quitar el filtro de ${porId.get(filtro)?.nombre}`}
-            onClick={() => onFiltro(null)}
+            onClick={() => filtrar(null)}
           >
             {porId.get(filtro)?.nombre}
             <IconoCerrar />
@@ -119,7 +135,7 @@ export function Historial({
 
       {dias.map((dia) => (
         <section key={dia.fecha}>
-          <h2 className="historial-dia">
+          <h2 className="historial-dia" style={nombre(`dia-${dia.fecha}`, animarFilas)}>
             {diaCorto(dia.fecha)}
             {dia.movimientos.length > 1 && dia.gastos > 0 && <span>−{formatearEuros(dia.gastos)}</span>}
           </h2>
@@ -131,16 +147,16 @@ export function Historial({
                 titulo !== categoria?.nombre ? categoria?.nombre : null,
                 nombresSub.get(m.subcategoria_id ?? ''),
                 m.recurrente_id ? 'Recurrente' : null,
-                pendientes.get(m.id),
               ]
                 .filter(Boolean)
                 .join(' · ');
               return (
-                <li key={m.id}>
+                <li key={m.id} style={nombre(`mov-${m.id}`, animarFilas)}>
                   <FilaMovimiento
                     icono={categoria?.icono}
                     titulo={titulo}
                     detalle={detalle}
+                    estado={pendientes.get(m.id)}
                     tipo={m.tipo}
                     centimos={m.importe_centimos}
                     pagado={m.pagado_centimos}
@@ -166,7 +182,16 @@ export function Historial({
           </Vacio>
         ))}
 
-      <Hoja titulo="Filtrar por categoría" ligera abierta={eligiendo} onCerrar={() => setEligiendo(false)}>
+      <Hoja
+        titulo="Filtrar por categoría"
+        ligera
+        abierta={eligiendo}
+        onCerrar={() => {
+          setEligiendo(false);
+          if (refElegida.current) filtrar(refElegida.current);
+          refElegida.current = null;
+        }}
+      >
         {(['gasto', 'ingreso'] as const).map((tipo) => (
           <div key={tipo}>
             <h3>{tipo === 'gasto' ? 'Gastos' : 'Ingresos'}</h3>
@@ -179,7 +204,7 @@ export function Historial({
                     type="button"
                     className="categoria"
                     onClick={() => {
-                      onFiltro(c.id);
+                      refElegida.current = c.id;
                       setEligiendo(false);
                     }}
                   >

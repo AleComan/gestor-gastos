@@ -231,11 +231,11 @@ Ocupa justo la pantalla, sin desplazar la página: tipo y fecha arriba, la pági
 
 **Importes habituales:** al elegir categoría sin haber escrito nada, los dos importes que más se repiten en ella aparecen como accesos de un toque junto a las subcategorías. Solo los que se han repetido, y sin contar recurrentes. Una línea los separa de las subcategorías.
 
-**Sin conexión:** apuntar funciona igual. Lo que falta por subir lleva "En el móvil" en su fila mientras no hay conexión (con ella no se dice nada, porque sube al momento), se sube solo al volver y se puede corregir o borrar sin esperar. Si el servidor lo rechaza, la fila dice "No se ha podido subir", sigue a la vista para corregirlo y un aviso breve nombra el apunte y ofrece corregirlo. Historial y Resumen avisan en una línea discreta de que muestran lo último guardado y, si hay apuntes pendientes, de que están en el móvil y se subirán solos.
+**Sin conexión:** apuntar funciona igual. Lo que falta por subir lleva "En el móvil" en su fila, que aparece con un fundido, mientras no hay conexión (con ella no se dice nada, porque sube al momento), se sube solo al volver y se puede corregir o borrar sin esperar. Si el servidor lo rechaza, la fila dice "No se ha podido subir", sigue a la vista para corregirlo y un aviso breve nombra el apunte y ofrece corregirlo. Historial y Resumen avisan en una línea discreta de que muestran lo último guardado y, si hay apuntes pendientes, de que están en el móvil y se subirán solos.
 
 ### Historial
 
-Una lista continua agrupada por días, con cada día en una cabecera fina ("Mié 28") y su total solo si tiene varios movimientos. Arriba, el buscador, que se vacía de un toque, con el filtro por categoría y los totales de lo que se está viendo. Con filtros activos, una lista vacía ofrece quitarlos.
+Una lista continua agrupada por días, con cada día en una cabecera fina ("Mié 28") y su total solo si tiene varios movimientos. Arriba, el buscador, que se vacía de un toque, con el filtro por categoría y los totales de lo que se está viendo. Con filtros activos, una lista vacía ofrece quitarlos. Al poner o quitar el filtro de categoría, las filas y los días que siguen se recolocan en 0,3 s, los que sobran se desvanecen y los nuevos aparecen; el filtro se aplica cuando la hoja ha terminado de bajar, para que las filas no pasen por encima. Con más de 80 filas la lista cambia sin más, y escribir en el buscador nunca anima.
 
 ### Resumen
 
@@ -251,7 +251,7 @@ El login es la tapa de la libreta: fondo verde con una etiqueta de papel en el c
 
 ### Selector de mes
 
-Se queda fijo arriba al desplazar, sobre una línea de tinta. Fuera del mes en curso aparece "Este mes" para volver.
+Se queda fijo arriba al desplazar, sobre una línea de tinta. Fuera del mes en curso aparece "Este mes" para volver. Al cambiar de mes la página se desliza como con las pestañas: el mes siguiente entra por la derecha y el anterior por la izquierda, con el selector quieto. Tocar un mes del gráfico de Resumen no desliza nada.
 
 ### Filas de movimiento
 

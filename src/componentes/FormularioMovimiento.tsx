@@ -444,7 +444,6 @@ export function FormularioMovimiento({
               const detalle = [
                 titulo !== categoria?.nombre ? categoria?.nombre : null,
                 subcategorias.find((s) => s.id === m.subcategoria_id)?.nombre,
-                pendientes.get(m.id),
               ]
                 .filter(Boolean)
                 .join(' · ');
@@ -459,6 +458,7 @@ export function FormularioMovimiento({
                     icono={categoria?.icono}
                     titulo={titulo}
                     detalle={detalle}
+                    estado={pendientes.get(m.id)}
                     tipo={m.tipo}
                     centimos={m.importe_centimos}
                     onClick={() => onEditar?.(m)}
