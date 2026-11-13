@@ -109,7 +109,7 @@ La app es una libreta que se saca del bolsillo y se usa de pie, con una mano: ap
 
 El color trabaja. El papel es el fondo, la tapa verde es la carcasa de la app y los dos bolígrafos dicen si el dinero sale o entra. En oscuro la libreta se vuelve pizarra y tiza, con los mismos papeles para cada color.
 
-Ajustes > Personalización deja elegir modo (Sistema, Claro, Oscuro), color principal (nueve paletas, que tiñen la barra de abajo, los botones y lo elegido), bolígrafos (rojo y azul, rojo y verde, naranja y azul), tamaño y trazo de la letra, esquinas y animaciones. Cada cambio se ve abrirse en círculo desde donde se ha tocado, en 0,4 s. Ninguna paleta es roja, azul ni mostaza, para no chocar con su significado. `src/lib/tema.ts` calcula los colores: la tapa contrasta al menos 7:1 con el papel y todo el texto 4,5:1, con tests. En oscuro, la pizarra y la acción toman el tono de la paleta, para que se note cuál es. Se guarda en el dispositivo (`libreta.tema`) junto a lo calculado, e `index.html` lo aplica en línea sobre `:root` antes de pintar.
+Ajustes > Personalización deja elegir modo (Sistema, Claro, Oscuro), color principal (nueve paletas, que tiñen la barra de abajo, los botones y lo elegido), bolígrafos (rojo y azul, rojo y verde, naranja y azul), tamaño y trazo de la letra, esquinas y animaciones. Al cambiar el modo o el color principal, el tema nuevo se abre en círculo desde donde se ha tocado, en 0,4 s; lo demás cambia sin animación. Ninguna paleta es roja, azul ni mostaza, para no chocar con su significado. `src/lib/tema.ts` calcula los colores: la tapa contrasta al menos 7:1 con el papel y todo el texto 4,5:1, con tests. En oscuro, la pizarra y la acción toman el tono de la paleta, para que se note cuál es. Se guarda en el dispositivo (`libreta.tema`) junto a lo calculado, e `index.html` lo aplica en línea sobre `:root` antes de pintar.
 
 **Key Characteristics:**
 
@@ -286,6 +286,7 @@ La confirmación es un diálogo centrado que aparece y se va con un fundido cort
 
 - **Do** sacar colores, radios, tamaños y tiempos de las variables de `src/estilos.css` y comprobar los dos temas. Los colores de la paleta y el fondo los pone `src/lib/tema.ts`: no los fijes en el CSS.
 - **Do** usar `--salida` en 0,4 s para lo que se desplaza y 0,2 s para lo que cambia de color o aparece. La única excepción es el renglón que se escribe, en 0,6 s. `--muelle` (un muelle amortiguado que se pasa un poco y se asienta) queda para lo pequeño que vuelve tras pulsarlo, en 0,4 s.
+- **Do** dejar que se toque durante cualquier animación: un toque la acaba al momento y llega a lo que hay debajo, para que usar la app deprisa nunca pierda un toque ni una cifra.
 - **Do** mantener cada control táctil en 44 px como mínimo.
 - **Do** mostrar los importes con cifras tabulares y en euros con formato español.
 

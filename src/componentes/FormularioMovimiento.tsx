@@ -8,7 +8,7 @@ import {
   useState,
 } from 'react';
 import { flushSync } from 'react-dom';
-import { sinMovimiento } from '../lib/transicion';
+import { iniciarTransicion, sinMovimiento } from '../lib/transicion';
 import { diaAnterior, fechaCorta, hoy } from '../lib/fechas';
 import {
   centimosATexto,
@@ -284,7 +284,7 @@ export function FormularioMovimiento({
       refVolando.current = true;
       const raiz = document.documentElement;
       raiz.dataset.vuelo = 'cifra';
-      const vuelo = document.startViewTransition(() => {
+      const vuelo = iniciarTransicion(() => {
         raiz.dataset.vuelo = 'renglon';
         flushSync(vaciar);
       });
