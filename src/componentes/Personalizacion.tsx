@@ -1,7 +1,7 @@
 import { type CSSProperties, useState } from 'react';
-import { guardarTema, leerTema, PALETAS, TEMA_INICIAL, type Tema, tapaLegible } from '../lib/tema';
+import { guardarTema, leerTema, PALETAS, TEMA_INICIAL, type Tema } from '../lib/tema';
 
-type Campo = 'modo' | 'fondo' | 'letra' | 'trazo' | 'esquinas' | 'movimiento';
+type Campo = 'modo' | 'letra' | 'trazo' | 'esquinas' | 'movimiento';
 
 interface PropsOpciones<K extends Campo> {
   titulo: string;
@@ -55,7 +55,6 @@ export function Personalizacion() {
     setTema(nuevo);
   }
 
-  const propio = tema.paleta === 'propio';
   const comun = { tema, onCambio: cambiar };
 
   return (
@@ -72,17 +71,6 @@ export function Personalizacion() {
           ]}
           {...comun}
         />
-        <Opciones
-          titulo="Fondo"
-          campo="fondo"
-          opciones={[
-            ['calido', 'Cálido'],
-            ['neutro', 'Neutro'],
-            ['puro', 'Puro'],
-          ]}
-          {...comun}
-        />
-        <p className="ayuda">Cálido es papel crema; puro, blanco en claro y negro en oscuro.</p>
       </section>
 
       <section className="tarjeta">
@@ -100,21 +88,7 @@ export function Personalizacion() {
               <span className="categoria-nombre">{p.nombre}</span>
             </button>
           ))}
-          <label className="categoria" data-elegida={propio}>
-            <input
-              type="color"
-              className="muestra-propia"
-              aria-label={propio ? 'Color propio, elegido' : 'Color propio'}
-              value={tema.color}
-              onClick={() => cambiar({ paleta: 'propio' })}
-              onChange={(e) => cambiar({ paleta: 'propio', color: e.target.value })}
-            />
-            <span className="categoria-nombre">Tuyo</span>
-          </label>
         </div>
-        {propio && tapaLegible(tema.color) !== tema.color.toLowerCase() && (
-          <p className="ayuda">Se oscurece un poco para que las pestañas y los botones se lean bien.</p>
-        )}
       </section>
 
       <section className="tarjeta">

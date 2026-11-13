@@ -28,7 +28,7 @@
           var colores = a[modo] || {};
           for (var v in colores) raiz.style.setProperty(v, colores[v]);
           document.querySelector('meta[name="theme-color"]').content =
-            colores['--papel'] || (modo === 'oscuro' ? '#141c19' : '#f4f1e8');
+            colores['--papel'] || (modo === 'oscuro' ? '#12211b' : '#f4f1e8');
           // shortcut: el icono ya instalado en Android sale del manifest y no cambia; iOS toma este al añadirla a inicio.
           document.querySelector('link[rel="icon"]').href = a.favicon || '/icon.svg';
           document.querySelector('link[rel="apple-touch-icon"]').href = a.inicio || '/apple-touch-icon.png';

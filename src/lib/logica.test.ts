@@ -21,7 +21,7 @@ import {
   totalesMes,
 } from './resumen';
 import { type Categoria, type Movimiento, tipoGastoAlElegir } from './tipos';
-import { coloresDelTema, contraste, PALETAS, TEMA_INICIAL, type Tema, tapaLegible } from './tema';
+import { coloresDelTema, contraste, PALETAS, TEMA_INICIAL } from './tema';
 
 const comida: Categoria = {
   id: 'c1',
@@ -619,30 +619,23 @@ describe('tema', () => {
     expect(contraste('#ffffff', '#ffffff')).toBe(1);
   });
 
-  it('deja las paletas tal cual y oscurece los colores propios demasiado claros', () => {
-    for (const p of PALETAS) expect(tapaLegible(p.color)).toBe(p.color);
-    for (const c of ['#ffff00', '#FFFFFF', '#ff0000', '#7fd49a']) {
-      expect(contraste(tapaLegible(c), '#f4f1e8')).toBeGreaterThanOrEqual(7);
-    }
-    expect(tapaLegible('rojo')).toBe(PALETAS[0].color);
-  });
-
-  it('se lee bien con cualquier paleta y fondo, en claro y en oscuro', () => {
-    const colores = [...PALETAS.map((p) => p.color), '#ffff00', '#00ffff', '#ffffff', '#000000'];
-    for (const color of colores) {
-      for (const fondo of ['calido', 'neutro', 'puro'] as const) {
-        const tema: Tema = { ...TEMA_INICIAL, paleta: 'propio', color, fondo };
-        const { claro, oscuro } = coloresDelTema(tema);
-        expect(contraste(claro['--apagado'], claro['--tapa'])).toBeGreaterThanOrEqual(4.5);
-        expect(contraste(claro['--lapiz'], claro['--papel'])).toBeGreaterThanOrEqual(4.5);
-        expect(contraste(claro['--tapa'], claro['--papel'])).toBeGreaterThanOrEqual(4.5);
-        expect(contraste(oscuro['--apagado'], oscuro['--tapa'])).toBeGreaterThanOrEqual(4.5);
-        expect(contraste(oscuro['--lapiz'], oscuro['--hoja'])).toBeGreaterThanOrEqual(4.5);
-      }
+  it('se lee bien con cada paleta, en claro y en oscuro', () => {
+    for (const p of PALETAS) {
+      const { claro, oscuro } = coloresDelTema({ ...TEMA_INICIAL, paleta: p.id });
+      expect(contraste(claro['--tapa'], '#f4f1e8')).toBeGreaterThanOrEqual(7);
+      expect(contraste(claro['--apagado'], claro['--tapa'])).toBeGreaterThanOrEqual(4.5);
+      expect(contraste(oscuro['--apagado'], oscuro['--tapa'])).toBeGreaterThanOrEqual(4.5);
+      expect(contraste(oscuro['--lapiz'], oscuro['--hoja'])).toBeGreaterThanOrEqual(4.5);
+      expect(contraste(oscuro['--accion'], oscuro['--hoja'])).toBeGreaterThanOrEqual(4.5);
+      expect(contraste(oscuro['--sobre-accion'], oscuro['--accion'])).toBeGreaterThanOrEqual(4.5);
     }
   });
 
-  it('la pizarra de la paleta verde es la de siempre', () => {
-    expect(coloresDelTema(TEMA_INICIAL).oscuro).toMatchObject({ '--papel': '#141c19', '--hoja': '#1c2622' });
+  it('la pizarra de la paleta verde es la de src/estilos.css', () => {
+    expect(coloresDelTema(TEMA_INICIAL).oscuro).toMatchObject({
+      '--papel': '#12211b',
+      '--hoja': '#1a2d26',
+      '--accion': '#c8e4d9',
+    });
   });
 });

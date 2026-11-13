@@ -40,31 +40,31 @@
 
 :root[data-tema='oscuro'] {
   color-scheme: dark;
-  --papel: #141c19;
-  --hoja: #1c2622;
-  --tapa: #0c1311;
+  --papel: #12211b;
+  --hoja: #1a2d26;
+  --tapa: #0b1b16;
   --sobre-tapa: #edebe0;
-  --apagado: #a8b4ad;
+  --apagado: #a8bdb1;
   --tinta: #edebe0;
-  --lapiz: #a8b0a8;
-  --renglon: #2e3a34;
-  --pista: #28332e;
+  --lapiz: #a5b6ab;
+  --renglon: #2b4036;
+  --pista: #25372f;
   --boli-rojo: #ff8f7e;
   --boli-azul: #93bbff;
   --boli-verde: #7fd49a;
   --boli-naranja: #ffa060;
-  --linea-tapa: #46574e;
+  --linea-tapa: #416251;
   --aviso: #e5b65e;
   --peligro: #ff8f7e;
-  --accion: #edebe0;
-  --sobre-accion: #141c19;
-  --foco: #edebe0;
-  --accion-suave: rgba(237, 235, 224, 0.14);
+  --accion: #c8e4d9;
+  --sobre-accion: #12211b;
+  --foco: #c8e4d9;
+  --accion-suave: rgba(200, 228, 217, 0.14);
   --peligro-suave: rgba(255, 143, 126, 0.14);
   --sombra: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
-/* Personalización: los colores de cada paleta y fondo los pone src/lib/tema.ts en línea sobre :root. */
+/* Personalización: los colores de cada paleta los pone src/lib/tema.ts en línea sobre :root. */
 :root[data-boligrafos='rojo-verde'] {
   --ingreso: var(--boli-verde);
 }
@@ -1298,37 +1298,15 @@ body:has(.pagina-login) {
   pointer-events: none;
 }
 .categoria[aria-pressed='true'] .muestra-tapa,
-.categoria[data-elegida='true'] .muestra-propia,
 .categoria[aria-pressed='true'] .muestra-boligrafos {
   outline: 1.5px solid currentColor;
   outline-offset: 2px;
 }
 /* Lo elegido se marca con un anillo, no con relleno: el relleno taparía los colores que se comparan. */
-.muestras .categoria[aria-pressed='true'],
-.muestras .categoria[data-elegida='true'] {
+.muestras .categoria[aria-pressed='true'] {
   background: none;
   color: var(--tinta);
   font-weight: 700;
-}
-.muestra-propia {
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  background: none;
-  border: 1px dashed var(--lapiz);
-  border-radius: var(--r-control);
-  cursor: pointer;
-}
-.muestra-propia::-webkit-color-swatch-wrapper {
-  padding: 3px;
-}
-.muestra-propia::-webkit-color-swatch {
-  border: 0;
-  border-radius: 3px;
-}
-.muestra-propia::-moz-color-swatch {
-  border: 0;
-  border-radius: 3px;
 }
 .muestra-boligrafos {
   display: flex;

@@ -5,10 +5,8 @@ const CLAVE_TEMA = 'libreta.tema';
 
 export interface Tema {
   modo: 'sistema' | 'claro' | 'oscuro';
-  /** Un id de PALETAS o 'propio', que usa `color`. */
+  /** Un id de PALETAS. */
   paleta: string;
-  color: string;
-  fondo: 'calido' | 'neutro' | 'puro';
   boligrafos: 'rojo-azul' | 'rojo-verde' | 'naranja-azul';
   letra: 'normal' | 'grande' | 'enorme';
   trazo: 'mano' | 'recta';
@@ -19,8 +17,6 @@ export interface Tema {
 export const TEMA_INICIAL: Tema = {
   modo: 'sistema',
   paleta: 'verde',
-  color: '#5b3f8c',
-  fondo: 'calido',
   boligrafos: 'rojo-azul',
   letra: 'normal',
   trazo: 'mano',
@@ -28,7 +24,7 @@ export const TEMA_INICIAL: Tema = {
   movimiento: 'sistema',
 };
 
-/** Todas contrastan al menos 7:1 con el papel, así `tapaLegible` las deja tal cual y casan con su icono en public/. */
+/** Todas contrastan al menos 7:1 con el papel, para que las pestañas apagadas se lean sobre la tapa. Cada una tiene su icono en public/. */
 export const PALETAS = [
   { id: 'verde', nombre: 'Verde', color: '#1f4a3c' },
   { id: 'oliva', nombre: 'Oliva', color: '#464a1f' },
@@ -40,8 +36,6 @@ export const PALETAS = [
   { id: 'grafito', nombre: 'Grafito', color: '#2e3439' },
   { id: 'negro', nombre: 'Negro', color: '#1e1e20' },
 ];
-
-const CREMA = '#f4f1e8';
 
 type Hsl = [h: number, s: number, l: number];
 
@@ -99,90 +93,27 @@ export function contraste(a: string, b: string): number {
   return (x + 0.05) / (y + 0.05);
 }
 
-/** 7:1 con el papel, no 4,5: con menos, las pestañas apagadas no se leerían sobre la tapa. */
-export function tapaLegible(hex: string): string {
-  const color = hex.toLowerCase();
-  if (!/^#[0-9a-f]{6}$/.test(color)) return PALETAS[0].color;
-  const [h, s, l] = aHsl(color);
-  let actual = color;
-  for (let luz = l; contraste(actual, CREMA) < 7 && luz > 0;) {
-    luz = Math.max(0, luz - 0.01);
-    actual = aHex([h, s, luz]);
-  }
-  return actual;
-}
-
 export function nombreDelTema(tema: Tema): string {
-  const color = PALETAS.find((p) => p.id === tema.paleta)?.nombre ?? 'Color propio';
+  const color = PALETAS.find((p) => p.id === tema.paleta)?.nombre ?? PALETAS[0].nombre;
   const modo = { sistema: 'tema del sistema', claro: 'tema claro', oscuro: 'tema oscuro' }[tema.modo];
   return `${color}, ${modo}`;
 }
 
 export function tapaDe(tema: Tema): string {
-  if (tema.paleta === 'propio') return tapaLegible(tema.color);
   return (PALETAS.find((p) => p.id === tema.paleta) ?? PALETAS[0]).color;
 }
 
-const CLAROS: Record<Tema['fondo'], Record<string, string>> = {
-  calido: {
-    '--papel': '#f4f1e8',
-    '--hoja': '#fbf9f2',
-    '--renglon': '#d8d4c6',
-    '--pista': '#e4e0d3',
-    '--tinta': '#1a2320',
-    '--lapiz': '#565f59',
-  },
-  neutro: {
-    '--papel': '#eef0f1',
-    '--hoja': '#f8f9fa',
-    '--renglon': '#d5d9dc',
-    '--pista': '#e2e5e8',
-    '--tinta': '#1b1f22',
-    '--lapiz': '#575d63',
-  },
-  puro: {
-    '--papel': '#ffffff',
-    '--hoja': '#f4f4f3',
-    '--renglon': '#dcdcda',
-    '--pista': '#ebebea',
-    '--tinta': '#1a1a1a',
-    '--lapiz': '#5c5c5c',
-  },
-};
-
-// La pizarra de la paleta verde: las demás giran su tono y bajan su saturación si la tapa es más gris.
+// La pizarra de la paleta verde, igual que en src/estilos.css: las demás giran su tono y bajan su saturación si la tapa es más gris.
 const PIZARRA: Record<string, string> = {
-  '--papel': '#141c19',
-  '--hoja': '#1c2622',
-  '--tapa': '#0c1311',
-  '--apagado': '#a8b4ad',
-  '--lapiz': '#a8b0a8',
-  '--renglon': '#2e3a34',
-  '--pista': '#28332e',
-  '--linea-tapa': '#46574e',
-};
-
-const OSCUROS: Record<Exclude<Tema['fondo'], 'calido'>, Record<string, string>> = {
-  neutro: {
-    '--papel': '#17181a',
-    '--hoja': '#202225',
-    '--tapa': '#0e0f10',
-    '--apagado': '#aab0b5',
-    '--lapiz': '#a9adb1',
-    '--renglon': '#33363a',
-    '--pista': '#2b2e31',
-    '--linea-tapa': '#4b4f54',
-  },
-  puro: {
-    '--papel': '#000000',
-    '--hoja': '#121212',
-    '--tapa': '#000000',
-    '--apagado': '#a6a6a6',
-    '--lapiz': '#a6a6a6',
-    '--renglon': '#262626',
-    '--pista': '#1f1f1f',
-    '--linea-tapa': '#3a3a3a',
-  },
+  '--papel': '#12211b',
+  '--hoja': '#1a2d26',
+  '--tapa': '#0b1b16',
+  '--apagado': '#a8bdb1',
+  '--lapiz': '#a5b6ab',
+  '--renglon': '#2b4036',
+  '--pista': '#25372f',
+  '--linea-tapa': '#416251',
+  '--accion': '#c8e4d9',
 };
 
 /** Las variables de color de cada modo; las demás salen de src/estilos.css. */
@@ -200,29 +131,31 @@ export function coloresDelTema(tema: Tema): {
     luz = Math.min(1, luz + 0.01);
     apagado = aHex([h, 0.15 * viveza, luz]);
   }
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(tapa.slice(i, i + 2), 16));
+  const suave = (hex: string) =>
+    `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')}, 0.14)`;
 
-  const oscuro =
-    tema.fondo === 'calido'
-      ? Object.fromEntries(
-          Object.entries(PIZARRA).map(([variable, valor]) => {
-            const [hv, sv, lv] = aHsl(valor);
-            return [variable, aHex([(hv + h - hVerde + 360) % 360, sv * viveza, lv])];
-          }),
-        )
-      : OSCUROS[tema.fondo];
+  const oscuro = Object.fromEntries(
+    Object.entries(PIZARRA).map(([variable, valor]) => {
+      const [hv, sv, lv] = aHsl(valor);
+      return [variable, aHex([(hv + h - hVerde + 360) % 360, sv * viveza, lv])];
+    }),
+  );
 
   return {
     claro: {
-      ...(CLAROS[tema.fondo] ?? CLAROS.calido),
       '--tapa': tapa,
       '--linea-tapa': tapa,
       '--accion': tapa,
       '--foco': tapa,
       '--apagado': apagado,
-      '--accion-suave': `rgba(${r}, ${g}, ${b}, 0.14)`,
+      '--accion-suave': suave(tapa),
     },
-    oscuro: oscuro ?? OSCUROS.neutro,
+    oscuro: {
+      ...oscuro,
+      '--foco': oscuro['--accion'],
+      '--sobre-accion': oscuro['--papel'],
+      '--accion-suave': suave(oscuro['--accion']),
+    },
   };
 }
 
@@ -235,44 +168,23 @@ function iconoSvg(tapa: string): string {
   );
 }
 
-/** iOS no lee SVG para la pantalla de inicio: las paletas tienen su PNG y el color propio se dibuja aquí. */
-function iconoInicio(tema: Tema, tapa: string): string {
-  const paleta = PALETAS.find((p) => p.id === tema.paleta);
-  if (paleta) return `/apple-touch-icon${paleta.id === 'verde' ? '' : '-' + paleta.id}.png`;
-  const lienzo = document.createElement('canvas');
-  lienzo.width = lienzo.height = 180;
-  const ctx = lienzo.getContext('2d');
-  if (!ctx) return '/apple-touch-icon.png';
-  const k = 1.8;
-  const caja = (x: number, y: number, w: number, h: number, color: string) => {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.roundRect(x * k, y * k, w * k, h * k, (Math.min(w, h) / 2) * k);
-    ctx.fill();
-  };
-  ctx.fillStyle = tapa;
-  ctx.fillRect(0, 0, 180, 180);
-  ctx.fillStyle = CREMA;
-  ctx.beginPath();
-  ctx.roundRect(26 * k, 20 * k, 48 * k, 60 * k, 3 * k);
-  ctx.fill();
-  caja(34, 34, 32, 4, '#1a2320');
-  caja(34, 46, 32, 4, '#1a2320');
-  caja(34, 58, 20, 4, '#b3261e');
-  return lienzo.toDataURL('image/png');
+/** iOS no lee SVG para la pantalla de inicio: cada paleta tiene su PNG. */
+function iconoInicio(paleta: string): string {
+  return `/apple-touch-icon${paleta === 'verde' ? '' : '-' + paleta}.png`;
 }
 
 export function leerTema(): Tema {
   const { aplicado: _, ...guardado } = leer<Partial<Tema> & { aplicado?: unknown }>(CLAVE_TEMA, {});
-  return { ...TEMA_INICIAL, ...guardado };
+  const tema = { ...TEMA_INICIAL, ...guardado };
+  // Quien eligió un color propio, que ya no existe, vuelve a la paleta inicial.
+  return PALETAS.some((p) => p.id === tema.paleta) ? tema : { ...tema, paleta: TEMA_INICIAL.paleta };
 }
 
 /** Guarda también lo ya calculado, para que index.html lo pinte sin esperar a la app. */
 export function guardarTema(tema: Tema): void {
-  const tapa = tapaDe(tema);
   escribir(CLAVE_TEMA, {
     ...tema,
-    aplicado: { ...coloresDelTema(tema), favicon: iconoSvg(tapa), inicio: iconoInicio(tema, tapa) },
+    aplicado: { ...coloresDelTema(tema), favicon: iconoSvg(tapaDe(tema)), inicio: iconoInicio(tema.paleta) },
   });
   window.dispatchEvent(new Event('tema'));
 }

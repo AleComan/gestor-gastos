@@ -17,13 +17,14 @@ colors:
   peligro: '#b3261e'
   accion: '#1f4a3c'
   sobre-accion: '#f4f1e8'
-  pizarra: '#141c19'
-  pizarra-hoja: '#1c2622'
-  pizarra-tapa: '#0c1311'
+  pizarra: '#12211b'
+  pizarra-hoja: '#1a2d26'
+  pizarra-tapa: '#0b1b16'
   tiza: '#edebe0'
-  tiza-lapiz: '#a8b0a8'
-  pizarra-renglon: '#2e3a34'
-  pizarra-pista: '#28332e'
+  tiza-lapiz: '#a5b6ab'
+  pizarra-renglon: '#2b4036'
+  pizarra-pista: '#25372f'
+  pizarra-accion: '#c8e4d9'
   gasto-tiza: '#ff8f7e'
   ingreso-tiza: '#93bbff'
   aviso-tiza: '#e5b65e'
@@ -108,7 +109,7 @@ La app es una libreta que se saca del bolsillo y se usa de pie, con una mano: ap
 
 El color trabaja. El papel es el fondo, la tapa verde es la carcasa de la app y los dos bolígrafos dicen si el dinero sale o entra. En oscuro la libreta se vuelve pizarra y tiza, con los mismos papeles para cada color.
 
-Ajustes > Personalización deja elegir modo (Sistema, Claro, Oscuro), fondo (Cálido, Neutro, Puro), color de la tapa (nueve paletas o uno propio), bolígrafos (rojo y azul, rojo y verde, naranja y azul), tamaño y trazo de la letra, esquinas y animaciones. Ninguna paleta es roja, azul ni mostaza, para no chocar con su significado. `src/lib/tema.ts` calcula los colores: la tapa contrasta al menos 7:1 con el papel (un color propio más claro se oscurece) y todo el texto 4,5:1, con tests. Se guarda en el dispositivo (`libreta.tema`) junto a lo calculado, e `index.html` lo aplica en línea sobre `:root` antes de pintar.
+Ajustes > Personalización deja elegir modo (Sistema, Claro, Oscuro), color de la tapa (nueve paletas), bolígrafos (rojo y azul, rojo y verde, naranja y azul), tamaño y trazo de la letra, esquinas y animaciones. Ninguna paleta es roja, azul ni mostaza, para no chocar con su significado. `src/lib/tema.ts` calcula los colores: la tapa contrasta al menos 7:1 con el papel y todo el texto 4,5:1, con tests. En oscuro, la pizarra y la acción toman el tono de la paleta, para que se note cuál es. Se guarda en el dispositivo (`libreta.tema`) junto a lo calculado, e `index.html` lo aplica en línea sobre `:root` antes de pintar.
 
 **Key Characteristics:**
 
@@ -124,7 +125,7 @@ Neutros cálidos y verdosos con tres colores de significado, sin marca decorativ
 
 ### Primary
 
-- **Tapa verde botella** (`tapa`, `accion`): la carcasa de la app, las pestañas, el botón principal y lo seleccionado. En oscuro la acción pasa a tiza y la tapa a casi negro.
+- **Tapa verde botella** (`tapa`, `accion`): la carcasa de la app, las pestañas, el botón principal y lo seleccionado. En oscuro la acción pasa a una tiza con el tono de la paleta y la tapa a casi negro.
 
 ### Secondary
 
