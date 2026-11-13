@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f4f1e8" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script>
       // Antes de pintar, para que no destelle el tema equivocado. Ajustes lo guarda y avisa con el evento "tema".
       (function () {
@@ -21,14 +23,16 @@
           document.documentElement.dataset.paleta = paleta;
           document.querySelector('meta[name="theme-color"]').content =
             modo === 'oscuro' ? papel[paleta] : '#f4f1e8';
+          // shortcut: el icono ya instalado en Android sale del manifest y no cambia; iOS toma este al añadirla a inicio.
+          var sufijo = paleta === 'verde' ? '' : '-' + paleta;
+          document.querySelector('link[rel="icon"]').href = '/icon' + sufijo + '.svg';
+          document.querySelector('link[rel="apple-touch-icon"]').href = '/apple-touch-icon' + sufijo + '.png';
         }
         aplicar();
         oscuro.addEventListener('change', aplicar);
         addEventListener('tema', aplicar);
       })();
     </script>
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="Libreta" />
     <title>Libreta</title>
   </head>
