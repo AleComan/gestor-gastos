@@ -1,4 +1,4 @@
-import { type CSSProperties, useRef, useState } from 'react';
+import { type CSSProperties, useState } from 'react';
 import { guardarTema, leerTema, PALETAS, TEMA_INICIAL, type Tema } from '../lib/tema';
 import { conTransicion } from '../lib/transicion';
 
@@ -9,7 +9,7 @@ interface PropsOpciones<K extends Campo> {
   campo: K;
   opciones: [Tema[K], string][];
   tema: Tema;
-  onCambio: (cambio: Partial<Tema>) => void;
+  onCambio: (cambio: Partial<Tema>, origen: HTMLElement) => void;
 }
 
 function Opciones<K extends Campo>({ titulo, campo, opciones, tema, onCambio }: PropsOpciones<K>) {
@@ -26,7 +26,7 @@ function Opciones<K extends Campo>({ titulo, campo, opciones, tema, onCambio }: 
             key={valor}
             type="button"
             aria-pressed={tema[campo] === valor}
-            onClick={() => onCambio({ [campo]: valor })}
+            onClick={(e) => onCambio({ [campo]: valor }, e.currentTarget)}
           >
             {etiqueta}
           </button>
@@ -49,14 +49,14 @@ const BOLIGRAFOS: { valor: Tema['boligrafos']; etiqueta: string; gasto: string; 
 
 export function Personalizacion() {
   const [tema, setTema] = useState(leerTema);
-  // El tema nuevo se abre en círculo desde donde se ha tocado; con teclado, desde el centro.
-  const refToque = useRef<{ x: number; y: number } | null>(null);
 
-  function cambiar(cambio: Partial<Tema>) {
+  /** El tema nuevo se abre en círculo desde el centro del botón tocado, también con teclado. */
+  function cambiar(cambio: Partial<Tema>, origen: HTMLElement) {
     const nuevo = { ...tema, ...cambio };
     const { innerWidth: ancho, innerHeight: alto } = window;
-    const { x, y } = refToque.current ?? { x: ancho / 2, y: alto / 2 };
-    refToque.current = null;
+    const caja = origen.getBoundingClientRect();
+    const x = caja.x + caja.width / 2;
+    const y = caja.y + caja.height / 2;
     const aplicar = () => {
       guardarTema(nuevo);
       setTema(nuevo);
@@ -83,10 +83,7 @@ export function Personalizacion() {
   const comun = { tema, onCambio: cambiar };
 
   return (
-    <div
-      className="personalizacion"
-      onPointerDown={(e) => (refToque.current = { x: e.clientX, y: e.clientY })}
-    >
+    <div className="personalizacion">
       <section className="tarjeta">
         <h2>Tema</h2>
         <Opciones
@@ -110,7 +107,7 @@ export function Personalizacion() {
               type="button"
               className="categoria"
               aria-pressed={tema.paleta === p.id}
-              onClick={() => cambiar({ paleta: p.id })}
+              onClick={(e) => cambiar({ paleta: p.id }, e.currentTarget)}
             >
               <span className="muestra-tapa" style={{ '--muestra': p.color } as CSSProperties} />
               <span className="categoria-nombre">{p.nombre}</span>
@@ -128,7 +125,7 @@ export function Personalizacion() {
               type="button"
               className="categoria"
               aria-pressed={tema.boligrafos === b.valor}
-              onClick={() => cambiar({ boligrafos: b.valor })}
+              onClick={(e) => cambiar({ boligrafos: b.valor }, e.currentTarget)}
             >
               <span className="muestra-boligrafos" aria-hidden="true">
                 <span style={{ background: b.gasto }} />
@@ -180,7 +177,7 @@ export function Personalizacion() {
         />
       </section>
 
-      <button type="button" className="boton" onClick={() => cambiar(TEMA_INICIAL)}>
+      <button type="button" className="boton" onClick={(e) => cambiar(TEMA_INICIAL, e.currentTarget)}>
         Restablecer
       </button>
     </div>
