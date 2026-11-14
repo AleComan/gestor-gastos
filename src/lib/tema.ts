@@ -22,15 +22,15 @@ export const TEMA_INICIAL: Tema = {
   movimiento: 'sistema',
 };
 
-/** Todas contrastan al menos 7:1 con el papel, para que las pestañas apagadas se lean sobre la tapa. Cada una tiene su icono en public/. */
+/** Todas contrastan al menos 7:1 con el papel, para que las pestañas apagadas se lean sobre la tapa. Cada una tiene su icono en public/. Van por tono: verdes, cálidos, morados y neutros. */
 export const PALETAS = [
   { id: 'verde', nombre: 'Verde', color: '#1f4a3c' },
   { id: 'oliva', nombre: 'Oliva', color: '#464a1f' },
-  { id: 'petroleo', nombre: 'Petróleo', color: '#1b4650' },
-  { id: 'indigo', nombre: 'Índigo', color: '#34306e' },
-  { id: 'violeta', nombre: 'Violeta', color: '#4a2c6a' },
-  { id: 'ciruela', nombre: 'Ciruela', color: '#4f2a4a' },
   { id: 'cafe', nombre: 'Café', color: '#4d3526' },
+  { id: 'rosa', nombre: 'Rosa', color: '#8a2f55' },
+  { id: 'ciruela', nombre: 'Ciruela', color: '#4f2a4a' },
+  { id: 'violeta', nombre: 'Violeta', color: '#4a2c6a' },
+  { id: 'indigo', nombre: 'Índigo', color: '#34306e' },
   { id: 'grafito', nombre: 'Grafito', color: '#2e3439' },
   { id: 'negro', nombre: 'Negro', color: '#1e1e20' },
 ];
