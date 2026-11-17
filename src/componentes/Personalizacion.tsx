@@ -1,5 +1,5 @@
 import { type CSSProperties, useState } from 'react';
-import { guardarTema, leerTema, PALETAS, TEMA_INICIAL, type Tema } from '../lib/tema';
+import { guardarTema, leerTema, msHastaElCirculo, PALETAS, TEMA_INICIAL, type Tema } from '../lib/tema';
 import { conTransicion, sinMovimiento } from '../lib/transicion';
 
 type Campo = 'modo' | 'letra' | 'esquinas' | 'movimiento';
@@ -68,6 +68,7 @@ export function Personalizacion() {
     const barra = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!;
     const barraAntes = barra.content;
     let barraNueva = barraAntes;
+    const radio = Math.hypot(Math.max(x, ancho - x), Math.max(y, alto - y));
     const transicion = conTransicion(() => {
       aplicar();
       barraNueva = barra.content;
@@ -76,9 +77,16 @@ export function Personalizacion() {
       const raiz = document.documentElement.style;
       raiz.setProperty('--x', `${x}px`);
       raiz.setProperty('--y', `${y}px`);
-      raiz.setProperty('--radio', `${Math.hypot(Math.max(x, ancho - x), Math.max(y, alto - y))}px`);
+      raiz.setProperty('--radio', `${radio}px`);
     }, 'tema');
     (transicion?.finished ?? Promise.resolve()).finally(() => (barra.content = barraNueva));
+    // Safari 26 tiñe su barra de abajo con el fondo de las pestañas, pero solo lo relee cuando aparecen: se quitan y se
+    // vuelven a poner en su sitio cuando el círculo llega abajo, para que su barra cambie a la vez y no al acabar.
+    const pestanas = document.querySelector('.pestanas');
+    setTimeout(
+      () => pestanas?.parentNode?.insertBefore(pestanas, pestanas.nextSibling),
+      transicion ? msHastaElCirculo(alto - y, radio) : 0,
+    );
   }
 
   const comun = { tema, onCambio: cambiar };

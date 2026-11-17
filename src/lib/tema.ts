@@ -102,6 +102,26 @@ export function contraste(a: string, b: string): number {
   return (x + 0.05) / (y + 0.05);
 }
 
+/**
+ * Los ms que tarda el círculo del tema en llegar a `distancia` de donde se tocó, con su borde difuminado a medias.
+ * Sigue a `revelar` en src/estilos.css: 600 ms con cubic-bezier(0.65, 0, 0.35, 1) hasta `radio` más el borde de 72 px.
+ */
+export function msHastaElCirculo(distancia: number, radio: number): number {
+  const borde = 72;
+  const avance = Math.min(1, Math.max(0, (distancia + borde / 2) / (radio + borde)));
+  const bezier = (a: number, b: number, s: number) =>
+    3 * a * s * (1 - s) ** 2 + 3 * b * s ** 2 * (1 - s) + s ** 3;
+  // La curva da el avance según el tiempo: se busca al revés, el tiempo en que llega a ese avance.
+  let desde = 0;
+  let hasta = 1;
+  for (let i = 0; i < 30; i++) {
+    const s = (desde + hasta) / 2;
+    if (bezier(0, 1, s) < avance) desde = s;
+    else hasta = s;
+  }
+  return bezier(0.65, 0.35, desde) * 600;
+}
+
 export function nombreDelTema(tema: Tema): string {
   const color = PALETAS.find((p) => p.id === tema.paleta)?.nombre ?? PALETAS[0].nombre;
   const modo = { sistema: 'tema del sistema', claro: 'tema claro', oscuro: 'tema oscuro' }[tema.modo];

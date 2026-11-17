@@ -31,7 +31,7 @@ import {
   totalesMes,
 } from './resumen';
 import { type Categoria, type Movimiento, tipoGastoAlElegir } from './tipos';
-import { coloresDelTema, contraste, PALETAS, TEMA_INICIAL } from './tema';
+import { coloresDelTema, contraste, msHastaElCirculo, PALETAS, TEMA_INICIAL } from './tema';
 
 const comida: Categoria = {
   id: 'c1',
@@ -678,6 +678,14 @@ describe('tema', () => {
       expect(contraste(oscuro['--accion'], oscuro['--hoja'])).toBeGreaterThanOrEqual(4.5);
       expect(contraste(oscuro['--sobre-accion'], oscuro['--accion'])).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it('sabe cuándo llega el círculo del tema a una distancia', () => {
+    // A mitad de recorrido, a mitad de tiempo: la curva es simétrica.
+    expect(msHastaElCirculo(214, 428)).toBeCloseTo(300, 0);
+    expect(msHastaElCirculo(1000, 400)).toBeCloseTo(600, 0);
+    expect(msHastaElCirculo(-100, 400)).toBeCloseTo(0, 0);
+    expect(msHastaElCirculo(100, 400)).toBeLessThan(msHastaElCirculo(300, 400));
   });
 
   it('la pizarra de la paleta verde es la de src/estilos.css', () => {
