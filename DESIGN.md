@@ -182,7 +182,7 @@ Una columna centrada de 560 px como máximo, con 16 px de margen lateral y las �
 
 ## Elevation & Depth
 
-Plano por defecto: la profundidad sale del cambio de color entre papel, hoja y tapa, y de líneas de 1 o 1,5 px. Hay una sola sombra de elevación.
+Plano por defecto: la profundidad sale del cambio de color entre papel, hoja y tapa, y de líneas de 1 o 1,5 px. Hay una sola sombra de elevación; las del doblez al pasar página solo existen mientras dura.
 
 ### Shadow Vocabulary
 
@@ -271,7 +271,7 @@ Mientras cargan, renglones en blanco sin animación. Una página vacía dice qu�
 
 ### Navigation
 
-Barra acoplada abajo en la tapa, con cuatro pestañas de icono y etiqueta que son marcapáginas de colores (`--cinta-*`): coral para Apuntar, mantequilla para Historial, menta para Resumen y lavanda para Ajustes, claros para destacar sobre cualquier tapa y con texto oscuro (`--sobre-cinta`) en los dos modos. Recogidos, solo asoma su punta de 5 px bajo la página; el de la sección abierta cuelga entero, con un pico de cola de golondrina, y lleva encima el icono y el nombre. Al cambiar, uno se recoge y el otro baja en 0,4 s. A la vez se pasa la página: la pantalla gira 0,6 s sobre el lomo, a la izquierda, levantándose hacia quien la mira con una perspectiva de 1800 px. Hacia una pestaña de la derecha la de encima se va y descubre la nueva, que sale de su sombra; hacia la izquierda la nueva cae encima y se posa suave, y la de debajo queda en sombra. La que gira se oscurece al 70 % al ponerse de canto. Ir a un marcapáginas pasa una sola página aunque haya pestañas en medio, como abrir la libreta por la cinta. Los marcapáginas no giran con la página. En oscuro, una línea fina (`--linea-tapa`) separa la barra de la página.
+Barra acoplada abajo en la tapa, con cuatro pestañas de icono y etiqueta que son marcapáginas de colores (`--cinta-*`): coral para Apuntar, mantequilla para Historial, menta para Resumen y lavanda para Ajustes, claros para destacar sobre cualquier tapa y con texto oscuro (`--sobre-cinta`) en los dos modos. Recogidos, solo asoma su punta de 5 px bajo la página; el de la sección abierta cuelga entero, con un pico de cola de golondrina, y lleva encima el icono y el nombre. Al cambiar, uno se recoge y el otro baja en 0,4 s. A la vez se pasa la página doblándola, como con el pulgar desde la esquina de abajo, en 0,6 s con una curva que se despega despacio, cruza deprisa y se posa: un pliegue inclinado 5° cruza la pantalla de derecha a izquierda, la hoja de encima se recorta en él y lo ya pasado se ve levantado, como el dorso del papel al 40 % del ancho pasado, con el canto algo oscuro, un brillo donde se curva, el pliegue en sombra, una sombra suave sobre la hoja de encima y otra sobre la página que se descubre. Hacia una pestaña de la derecha se va la hoja actual; hacia la izquierda la anterior vuelve y se posa encima, con el mismo doblez al revés. En oscuro el dorso es algo más claro que la pizarra y las sombras, más negras. Los marcapáginas quedan entre la hoja plana y la que se levanta: el doblez les pasa por encima y nunca los corta. Ir a un marcapáginas pasa una sola página aunque haya pestañas en medio, como abrir la libreta por la cinta. Los marcapáginas no se mueven con la página. En oscuro, una línea fina (`--linea-tapa`) separa la barra de la página.
 
 ### Hojas inferiores
 
@@ -296,7 +296,7 @@ La confirmación es un diálogo centrado que aparece y se va con un fundido cort
 
 ### Don't:
 
-- **Don't** usar degradados, desenfoques ni sombras nuevas.
+- **Don't** usar degradados, desenfoques ni sombras nuevas. La única excepción es el doblez al pasar página, que solo existe mientras dura.
 - **Don't** animar la entrada de bloques, hacer correr cifras ni dejar animaciones en bucle: un importe nunca enseña un valor falso.
 - **Don't** imitar la libreta con texturas de papel, espirales o tablas disfrazadas.
 - **Don't** usar el rojo para nada que no sea dinero que sale o una acción destructiva.

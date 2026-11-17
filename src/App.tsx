@@ -530,6 +530,7 @@ function Principal({ email }: { email: string }) {
           ))}
         </nav>
       )}
+      <div className="pliegue" aria-hidden="true" />
     </>
   );
 }
