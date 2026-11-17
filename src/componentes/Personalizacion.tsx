@@ -36,15 +36,16 @@ function Opciones<K extends Campo>({ titulo, campo, opciones, tema, onCambio }: 
   );
 }
 
-const BOLIGRAFOS: { valor: Tema['boligrafos']; etiqueta: string; gasto: string; ingreso: string }[] = [
-  { valor: 'rojo-azul', etiqueta: 'Rojo y azul', gasto: 'var(--boli-rojo)', ingreso: 'var(--boli-azul)' },
-  { valor: 'rojo-verde', etiqueta: 'Rojo y verde', gasto: 'var(--boli-rojo)', ingreso: 'var(--boli-verde)' },
-  {
-    valor: 'naranja-azul',
-    etiqueta: 'Naranja y azul',
-    gasto: 'var(--boli-naranja)',
-    ingreso: 'var(--boli-azul)',
-  },
+const BOLIGRAFOS: { valor: Tema['boligrafos']; etiqueta: string }[] = [
+  { valor: 'rojo-azul', etiqueta: 'Rojo y azul' },
+  { valor: 'rojo-verde', etiqueta: 'Rojo y verde' },
+  { valor: 'rojo-turquesa', etiqueta: 'Rojo y turquesa' },
+  { valor: 'naranja-azul', etiqueta: 'Naranja y azul' },
+  { valor: 'naranja-violeta', etiqueta: 'Naranja y violeta' },
+  { valor: 'fucsia-verde', etiqueta: 'Fucsia y verde' },
+  { valor: 'fucsia-turquesa', etiqueta: 'Fucsia y turquesa' },
+  { valor: 'sepia-azul', etiqueta: 'Sepia y azul' },
+  { valor: 'sepia-turquesa', etiqueta: 'Sepia y turquesa' },
 ];
 
 export function Personalizacion() {
@@ -128,8 +129,9 @@ export function Personalizacion() {
               onClick={(e) => cambiar({ boligrafos: b.valor }, e.currentTarget)}
             >
               <span className="muestra-boligrafos" aria-hidden="true">
-                <span style={{ background: b.gasto }} />
-                <span style={{ background: b.ingreso }} />
+                {b.valor.split('-').map((tinta) => (
+                  <span key={tinta} style={{ background: `var(--boli-${tinta})` }} />
+                ))}
               </span>
               <span className="categoria-nombre">{b.etiqueta}</span>
             </button>

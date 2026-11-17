@@ -13,6 +13,10 @@
   --boli-azul: #1f4fa8;
   --boli-verde: #1d6b3c;
   --boli-naranja: #a64200;
+  --boli-fucsia: #a8176a;
+  --boli-sepia: #86501c;
+  --boli-turquesa: #00676b;
+  --boli-violeta: #6a3db0;
   --gasto: var(--boli-rojo);
   --ingreso: var(--boli-azul);
   --linea-tapa: #1f4a3c;
@@ -78,6 +82,10 @@
   --boli-azul: #93bbff;
   --boli-verde: #7fd49a;
   --boli-naranja: #ffa060;
+  --boli-fucsia: #ff8ccf;
+  --boli-sepia: #dcb17f;
+  --boli-turquesa: #5fd3cf;
+  --boli-violeta: #c3a6ff;
   --linea-tapa: #416251;
   --aviso: #e5b65e;
   --peligro: #ff8f7e;
@@ -90,11 +98,34 @@
 }
 
 /* Personalización: los colores de cada paleta los pone src/lib/tema.ts en línea sobre :root. */
+/* Cada pareja es gasto-ingreso: un color cálido para lo que sale y uno frío para lo que entra. */
 :root[data-boligrafos='rojo-verde'] {
   --ingreso: var(--boli-verde);
 }
+:root[data-boligrafos='rojo-turquesa'] {
+  --ingreso: var(--boli-turquesa);
+}
 :root[data-boligrafos='naranja-azul'] {
   --gasto: var(--boli-naranja);
+}
+:root[data-boligrafos='naranja-violeta'] {
+  --gasto: var(--boli-naranja);
+  --ingreso: var(--boli-violeta);
+}
+:root[data-boligrafos='fucsia-verde'] {
+  --gasto: var(--boli-fucsia);
+  --ingreso: var(--boli-verde);
+}
+:root[data-boligrafos='fucsia-turquesa'] {
+  --gasto: var(--boli-fucsia);
+  --ingreso: var(--boli-turquesa);
+}
+:root[data-boligrafos='sepia-azul'] {
+  --gasto: var(--boli-sepia);
+}
+:root[data-boligrafos='sepia-turquesa'] {
+  --gasto: var(--boli-sepia);
+  --ingreso: var(--boli-turquesa);
 }
 :root[data-letra='grande'] {
   font-size: 112.5%;

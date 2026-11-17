@@ -7,7 +7,17 @@ export interface Tema {
   modo: 'sistema' | 'claro' | 'oscuro';
   /** Un id de PALETAS. */
   paleta: string;
-  boligrafos: 'rojo-azul' | 'rojo-verde' | 'naranja-azul';
+  /** Una pareja gasto-ingreso de src/estilos.css. */
+  boligrafos:
+    | 'rojo-azul'
+    | 'rojo-verde'
+    | 'rojo-turquesa'
+    | 'naranja-azul'
+    | 'naranja-violeta'
+    | 'fucsia-verde'
+    | 'fucsia-turquesa'
+    | 'sepia-azul'
+    | 'sepia-turquesa';
   letra: 'normal' | 'grande' | 'enorme';
   esquinas: 'rectas' | 'suaves' | 'redondas';
   movimiento: 'sistema' | 'reducido';
