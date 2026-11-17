@@ -11,7 +11,7 @@ import {
 } from './cola';
 import { generarCsv } from './csv';
 import { esSinConexion, mensajeError, mensajeRegistro } from './errores';
-import { diaAnterior, diaCorto, fechaCorta, hoy, sumarMeses } from './fechas';
+import { diaAnterior, diaCorto, fechaCorta, hoy, paginasEntre, sumarMeses } from './fechas';
 import { agruparPorDia, filtrarHistorial } from './historial';
 import { claveIcono } from './iconos';
 import { centimosATexto, formatearEuros, importeParaVer, parsearImporte, teclearImporte } from './importes';
@@ -345,6 +345,16 @@ describe('fechas', () => {
     expect(sumarMeses('2026-01', -1)).toBe('2025-12');
     expect(sumarMeses('2026-12', 1)).toBe('2027-01');
     expect(sumarMeses('2026-11', -5)).toBe('2026-06');
+  });
+
+  it('pasa una página por mes, y salta meses si son muchos', () => {
+    expect(paginasEntre('2026-09', '2026-11')).toEqual(['2026-10', '2026-11']);
+    expect(paginasEntre('2027-01', '2026-11')).toEqual(['2026-12', '2026-11']);
+    expect(paginasEntre('2026-11', '2026-11')).toEqual([]);
+    const lejos = paginasEntre('2024-11', '2026-11');
+    expect(lejos).toHaveLength(6);
+    expect(lejos.at(-1)).toBe('2026-11');
+    expect(new Set(lejos).size).toBe(6);
   });
 
   it('usa la fecha local', () => {

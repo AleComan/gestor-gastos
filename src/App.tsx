@@ -1,5 +1,5 @@
 import { isAuthRetryableFetchError, type Session } from '@supabase/supabase-js';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Ajustes } from './componentes/Ajustes';
 import { AvisoError } from './componentes/Estados';
@@ -32,10 +32,10 @@ import {
   usarUsuario,
 } from './lib/cola';
 import { esSinConexion } from './lib/errores';
-import { hoy, mesDe, sumarMeses } from './lib/fechas';
+import { hoy, mesDe, paginasEntre, sumarMeses } from './lib/fechas';
 import { MESES_EVOLUCION, ordenarCategorias } from './lib/resumen';
 import type { Categoria, DatosMovimiento, Movimiento, Subcategoria } from './lib/tipos';
-import { conTransicion } from './lib/transicion';
+import { conTransicion, pasarPaginas } from './lib/transicion';
 
 type Pestana = 'apuntar' | 'historial' | 'resumen' | 'ajustes';
 
@@ -378,14 +378,18 @@ function Principal({ email }: { email: string }) {
     const antes = PESTANAS.findIndex((p) => p.id === refPestana.current);
     const despues = PESTANAS.findIndex((p) => p.id === nueva);
     refPestana.current = nueva;
-    // La página se desliza hacia el lado de la pestaña elegida.
+    // Ir a un marcapáginas abre por ahí de una vez: pasa una sola página, hacia el lado de la pestaña elegida.
     if (antes === despues) cambiar();
-    else conTransicion(cambiar, despues > antes ? 'adelante' : 'atras');
+    else pasarPaginas([cambiar], despues > antes ? 'adelante' : 'atras');
   }
 
   function cambiarMes(nuevo: string) {
-    // El mes siguiente entra por la derecha y el anterior por la izquierda.
-    if (nuevo !== mes) conTransicion(() => setMes(nuevo), nuevo > mes ? 'adelante' : 'atras');
+    // Cada mes es una página: de septiembre a noviembre se pasan dos, viendo octubre entre medias.
+    if (nuevo === mes) return;
+    pasarPaginas(
+      paginasEntre(mes, nuevo).map((m) => () => setMes(m)),
+      nuevo > mes ? 'adelante' : 'atras',
+    );
   }
 
   function verCategoria(categoriaId: string) {
@@ -510,14 +514,11 @@ function Principal({ email }: { email: string }) {
 
       {!editando && (
         <nav className="pestanas" aria-label="Secciones">
-          <span
-            className="pestana-indicador"
-            style={{ transform: `translateX(${PESTANAS.findIndex((p) => p.id === pestana) * 100}%)` }}
-          />
           {PESTANAS.map((p) => (
             <button
               key={p.id}
               className="pestana"
+              style={{ '--cinta': `var(--cinta-${p.id})` } as CSSProperties}
               aria-current={pestana === p.id ? 'page' : undefined}
               onClick={() => cambiarPestana(p.id)}
             >

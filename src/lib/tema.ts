@@ -20,7 +20,8 @@ export interface Tema {
     | 'sepia-turquesa';
   letra: 'normal' | 'grande' | 'enorme';
   esquinas: 'rectas' | 'suaves' | 'redondas';
-  movimiento: 'sistema' | 'reducido';
+  /** Animaciones activadas o desactivadas; sin elegir, lo que diga el sistema. */
+  movimiento: 'sistema' | 'normal' | 'reducido';
 }
 
 export const TEMA_INICIAL: Tema = {

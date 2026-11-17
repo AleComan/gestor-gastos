@@ -19,6 +19,12 @@
   --boli-violeta: #6a3db0;
   --gasto: var(--boli-rojo);
   --ingreso: var(--boli-azul);
+  /* Marcapáginas: claros para destacar sobre cualquier tapa, con texto oscuro en los dos modos. */
+  --cinta-apuntar: #f3a28c;
+  --cinta-historial: #f1cb6a;
+  --cinta-resumen: #92d4b6;
+  --cinta-ajustes: #bdaef0;
+  --sobre-cinta: #1a2320;
   --linea-tapa: #1f4a3c;
   --aviso: #7c5200;
   --peligro: #b3261e;
@@ -86,6 +92,10 @@
   --boli-sepia: #dcb17f;
   --boli-turquesa: #5fd3cf;
   --boli-violeta: #c3a6ff;
+  --cinta-apuntar: #e2907b;
+  --cinta-historial: #d9b65c;
+  --cinta-resumen: #7ec3a5;
+  --cinta-ajustes: #a99ce0;
   --linea-tapa: #416251;
   --aviso: #e5b65e;
   --peligro: #ff8f7e;
@@ -314,7 +324,10 @@ body:has(.pagina-login) {
   transition: opacity var(--rapido);
 }
 
-/* Navegación: la tapa de la libreta, con la pestaña activa unida al papel. */
+/*
+ * Navegación: la tapa de la libreta, con un marcapáginas de color por sección que asoma bajo la página. El de la
+ * sección abierta cuelga entero, con su pico, y lleva encima el icono y el nombre.
+ */
 .pestanas {
   --margen: max(8px, calc(50vw - 272px));
   position: fixed;
@@ -327,22 +340,15 @@ body:has(.pagina-login) {
   box-shadow: inset 0 1px 0 var(--linea-tapa);
 }
 
-.pestana-indicador {
-  position: absolute;
-  inset: 0 auto calc(8px + env(safe-area-inset-bottom)) var(--margen);
-  width: calc((100% - 2 * var(--margen)) / 4);
-  background: var(--papel);
-  border-radius: 0 0 var(--r-control) var(--r-control);
-  transition: transform var(--normal) var(--salida);
-}
-
 .pestana {
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
   justify-items: center;
   gap: 1px;
   min-height: 56px;
-  padding: 7px 0 5px;
+  padding: 7px 0 13px;
   background: none;
   border: 0;
   border-radius: 0 0 var(--r-control) var(--r-control);
@@ -356,8 +362,28 @@ body:has(.pagina-login) {
   outline-offset: -4px;
 }
 
+.pestana::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: min(calc(100% - 12px), 84px);
+  margin-inline: auto;
+  background: var(--cinta);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 100%, 0 100%);
+  /* Recogido, solo asoma su punta bajo la página. */
+  translate: 0 calc(5px - 100%);
+  transition:
+    translate var(--normal) var(--salida),
+    clip-path var(--normal) var(--salida);
+}
+.pestana[aria-current='page']::before {
+  translate: 0 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 7px), 0 100%);
+}
+
 .pestana[aria-current='page'] {
-  color: var(--tinta);
+  color: var(--sobre-cinta);
   font-weight: 700;
 }
 .pestana-icono {
@@ -1800,18 +1826,6 @@ body:has(.pagina-login) {
   animation-duration: var(--normal);
   animation-timing-function: var(--salida);
 }
-/* Al cambiar de pestaña la página se desliza hacia el lado de la elegida; la barra de abajo no se mueve. */
-:root[data-direccion] .pagina {
-  view-transition-name: pagina;
-}
-/* La categoría tocada en Resumen se convierte en el filtro de Historial. */
-:root[data-direccion] .filtro-activo {
-  view-transition-name: filtro;
-}
-:root[data-direccion]::view-transition-group(filtro) {
-  animation-duration: var(--normal);
-  animation-timing-function: var(--salida);
-}
 /*
  * La barra de abajo va aparte y encima: si no, la página que se desliza o las filas que se recolocan se pintarían
  * sobre ella. Se ve tal cual, con su fondo de papel deslizándose a la pestaña elegida.
@@ -1826,34 +1840,67 @@ body:has(.pagina-login) {
 :root::view-transition-old(pestanas) {
   display: none;
 }
-/* Historial y Resumen comparten el mes de arriba: se queda quieto. */
-:root[data-direccion] .selector-mes {
-  view-transition-name: selector-mes;
-}
-:root[data-direccion='atras'] {
-  --sentido: -1;
-}
-:root[data-direccion]::view-transition-old(root),
-:root[data-direccion]::view-transition-new(root),
-:root[data-direccion]::view-transition-group(pagina) {
+/*
+ * Al cambiar de pestaña, de mes o de pantalla de Ajustes se pasa la página: gira sobre el lomo, a la izquierda,
+ * levantándose hacia quien la mira. Hacia delante se va la de encima y descubre la siguiente; hacia atrás la anterior
+ * vuelve a caer encima. La que gira se oscurece al ponerse de canto, y la de debajo sale de su sombra o entra en ella.
+ * Gira la pantalla entera; los marcapáginas de abajo no, porque van aparte. `--paso` lo acorta al hojear varias.
+ */
+:root[data-direccion]::view-transition-group(root) {
   animation: none;
 }
-:root[data-direccion]::view-transition-old(pagina) {
-  animation: salir-pagina var(--rapido) var(--salida) both;
+:root[data-direccion]::view-transition-image-pair(root) {
+  perspective: 1800px;
 }
-:root[data-direccion]::view-transition-new(pagina) {
-  animation: entrar-pagina var(--normal) var(--salida) both;
+:root[data-direccion]::view-transition-old(root),
+:root[data-direccion]::view-transition-new(root) {
+  /* Las dos páginas son opacas: sumarlas, como hace el fundido normal, las aclararía. */
+  mix-blend-mode: normal;
+  transform-origin: left center;
+  backface-visibility: hidden;
+  animation-duration: var(--paso, 0.6s);
+  animation-fill-mode: both;
 }
-@keyframes salir-pagina {
+:root[data-direccion='adelante']::view-transition-old(root) {
+  z-index: 1;
+  /* Se despega despacio, gira deprisa y se pierde de canto. */
+  animation-name: pagina-se-levanta;
+  animation-timing-function: cubic-bezier(0.4, 0.05, 0.65, 0.9);
+}
+:root[data-direccion='adelante']::view-transition-new(root) {
+  animation-name: sale-de-la-sombra;
+  animation-timing-function: ease-in;
+}
+:root[data-direccion='atras']::view-transition-new(root) {
+  z-index: 1;
+  /* Cae rápido y se posa suave. */
+  animation-name: pagina-cae;
+  animation-timing-function: cubic-bezier(0.25, 0.7, 0.35, 1);
+}
+:root[data-direccion='atras']::view-transition-old(root) {
+  animation-name: entra-en-la-sombra;
+  animation-timing-function: ease-in;
+}
+@keyframes pagina-se-levanta {
   to {
-    opacity: 0;
-    translate: calc(var(--sentido, 1) * -24px) 0;
+    transform: rotateY(-92deg);
+    filter: brightness(0.7);
   }
 }
-@keyframes entrar-pagina {
+@keyframes pagina-cae {
   from {
-    opacity: 0;
-    translate: calc(var(--sentido, 1) * 24px) 0;
+    transform: rotateY(-92deg);
+    filter: brightness(0.7);
+  }
+}
+@keyframes sale-de-la-sombra {
+  from {
+    filter: brightness(0.8);
+  }
+}
+@keyframes entra-en-la-sombra {
+  to {
+    filter: brightness(0.8);
   }
 }
 /*

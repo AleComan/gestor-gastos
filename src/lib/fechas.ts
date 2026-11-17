@@ -18,6 +18,20 @@ export function sumarMeses(mes: string, n: number): string {
   return `${Math.floor(total / 12)}-${dosCifras((total % 12) + 1)}`;
 }
 
+/**
+ * Los meses por los que se pasa página para ir de `desde` a `hasta`, sin `desde` y acabando en `hasta`. Con más de
+ * `maximo` meses de distancia se saltan algunos, repartidos: hojear un año entero sería demasiado largo.
+ */
+export function paginasEntre(desde: string, hasta: string, maximo = 6): string[] {
+  const [a1, m1] = desde.split('-').map(Number);
+  const [a2, m2] = hasta.split('-').map(Number);
+  const distancia = a2 * 12 + m2 - (a1 * 12 + m1);
+  const paginas = Math.min(Math.abs(distancia), maximo);
+  return Array.from({ length: paginas }, (_, i) =>
+    sumarMeses(desde, Math.round((distancia * (i + 1)) / paginas)),
+  );
+}
+
 function aDate(mes: string): Date {
   const [a, m] = mes.split('-').map(Number);
   return new Date(a, m - 1, 1);

@@ -20,7 +20,10 @@
           var a = t.aplicado || {};
           var modo = t.modo === 'claro' || t.modo === 'oscuro' ? t.modo : oscuro.matches ? 'oscuro' : 'claro';
           raiz.dataset.tema = modo;
-          raiz.dataset.movimiento = t.movimiento === 'reducido' || reducido.matches ? 'reducido' : 'normal';
+          raiz.dataset.movimiento =
+            t.movimiento === 'reducido' || (t.movimiento !== 'normal' && reducido.matches)
+              ? 'reducido'
+              : 'normal';
           ['boligrafos', 'letra', 'esquinas'].forEach(function (k) {
             raiz.dataset[k] = t[k] || '';
           });

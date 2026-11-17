@@ -1,6 +1,6 @@
 import { type CSSProperties, useState } from 'react';
 import { guardarTema, leerTema, PALETAS, TEMA_INICIAL, type Tema } from '../lib/tema';
-import { conTransicion } from '../lib/transicion';
+import { conTransicion, sinMovimiento } from '../lib/transicion';
 
 type Campo = 'modo' | 'letra' | 'esquinas' | 'movimiento';
 
@@ -172,11 +172,16 @@ export function Personalizacion() {
           titulo="Animaciones"
           campo="movimiento"
           opciones={[
-            ['sistema', 'Sistema'],
-            ['reducido', 'Reducidas'],
+            ['normal', 'Activadas'],
+            ['reducido', 'Desactivadas'],
           ]}
           {...comun}
+          // Sin elegir, se marca lo que el sistema ha decidido, que index.html ya ha aplicado.
+          tema={{ ...tema, movimiento: sinMovimiento() ? 'reducido' : 'normal' }}
         />
+        <p className="ayuda">
+          Pasar página, abrir hojas y el resto del movimiento. Sin elegir, sigue al sistema.
+        </p>
       </section>
 
       <button type="button" className="boton" onClick={(e) => cambiar(TEMA_INICIAL, e.currentTarget)}>

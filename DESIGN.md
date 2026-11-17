@@ -109,7 +109,7 @@ La app es una libreta que se saca del bolsillo y se usa de pie, con una mano: ap
 
 El color trabaja. El papel es el fondo, la tapa verde es la carcasa de la app y los dos bolígrafos dicen si el dinero sale o entra. En oscuro la libreta se vuelve pizarra y tiza, con los mismos papeles para cada color.
 
-Ajustes > Personalización deja elegir modo (Sistema, Claro, Oscuro), color principal (nueve paletas, que tiñen la barra de abajo, los botones y lo elegido), bolígrafos (nueve parejas fijas de un color cálido para el gasto y uno frío para el ingreso, del clásico rojo y azul a sepia y turquesa; cada tinta contrasta al menos 5:1 con el papel y la pizarra, y no se eligen sueltas para que gasto e ingreso no se confundan), tamaño y trazo de la letra, esquinas y animaciones. Al cambiar el modo o el color principal, el tema nuevo se abre en círculo desde el centro del botón tocado (también con teclado o tocando mientras aún dura otro círculo), en 0,6 s y con una curva que arranca y frena suave. El borde del círculo está difuminado para que los dos temas se fundan, la página dentro del círculo ya está acabada (sin fundidos propios a destiempo) y la barra del sistema toma el color nuevo al terminar. Lo demás cambia sin animación. Ninguna paleta es roja, azul ni mostaza, para no chocar con su significado. `src/lib/tema.ts` calcula los colores: la tapa contrasta al menos 7:1 con el papel y todo el texto 4,5:1, con tests. En oscuro, la pizarra y la acción toman el tono de la paleta, para que se note cuál es. Se guarda en el dispositivo (`libreta.tema`) junto a lo calculado, e `index.html` lo aplica en línea sobre `:root` antes de pintar.
+Ajustes > Personalización deja elegir modo (Sistema, Claro, Oscuro), color principal (nueve paletas, que tiñen la barra de abajo, los botones y lo elegido), bolígrafos (nueve parejas fijas de un color cálido para el gasto y uno frío para el ingreso, del clásico rojo y azul a sepia y turquesa; cada tinta contrasta al menos 5:1 con el papel y la pizarra, y no se eligen sueltas para que gasto e ingreso no se confundan), tamaño y trazo de la letra, esquinas y animaciones (Activadas o Desactivadas; sin elegir, sigue la preferencia de movimiento reducido del sistema). Al cambiar el modo o el color principal, el tema nuevo se abre en círculo desde el centro del botón tocado (también con teclado o tocando mientras aún dura otro círculo), en 0,6 s y con una curva que arranca y frena suave. El borde del círculo está difuminado para que los dos temas se fundan, la página dentro del círculo ya está acabada (sin fundidos propios a destiempo) y la barra del sistema toma el color nuevo al terminar. Lo demás cambia sin animación. Ninguna paleta es roja, azul ni mostaza, para no chocar con su significado. `src/lib/tema.ts` calcula los colores: la tapa contrasta al menos 7:1 con el papel y todo el texto 4,5:1, con tests. En oscuro, la pizarra y la acción toman el tono de la paleta, para que se note cuál es. Se guarda en el dispositivo (`libreta.tema`) junto a lo calculado, e `index.html` lo aplica en línea sobre `:root` antes de pintar.
 
 **Key Characteristics:**
 
@@ -131,6 +131,10 @@ Neutros cálidos y verdosos con tres colores de significado, sin marca decorativ
 
 - **Bolígrafo rojo** (`gasto`): dinero que sale, en importes y barras de gasto.
 - **Bolígrafo azul** (`ingreso`): dinero que entra y ahorro.
+
+### Marcapáginas
+
+- **Cintas** (`cinta-apuntar`, `cinta-historial`, `cinta-resumen`, `cinta-ajustes`): coral, mantequilla, menta y lavanda. Solo nombran secciones en la barra de abajo; nunca dicen nada del dinero.
 
 ### Tertiary
 
@@ -239,11 +243,11 @@ Una lista continua agrupada por días, con cada día en una cabecera fina ("Mié
 
 ### Resumen
 
-Empieza con una frase que cuenta el mes, con los importes en el color de su bolígrafo, sin tarjeta ni cifra gigante. Debajo, "Adónde ha ido": categorías con una barra fina que mide su porcentaje real del gasto y abren Historial filtrado; se ven cinco y el resto bajo un enlace. La regla 50/30/20 marca el objetivo con una línea de tinta sobre la barra y avisa en mostaza al salirse. El gráfico de seis meses cambia de mes al tocarlo sin desplazarse, y tiene su versión en tabla. Al tocar un mes del gráfico la página no se desliza, para no mover el gráfico bajo el dedo: la frase cambia con un fundido de 0,2 s, las secciones se recolocan y lo que aparece o desaparece se funde. "Ver las restantes" hace aparecer las categorías que faltan y baja lo de debajo, y los plegables se abren y cierran en altura en 0,4 s donde el navegador lo permite. Al tocar una categoría, su nombre se convierte en el filtro de Historial.
+Empieza con una frase que cuenta el mes, con los importes en el color de su bolígrafo, sin tarjeta ni cifra gigante. Debajo, "Adónde ha ido": categorías con una barra fina que mide su porcentaje real del gasto y abren Historial filtrado; se ven cinco y el resto bajo un enlace. La regla 50/30/20 marca el objetivo con una línea de tinta sobre la barra y avisa en mostaza al salirse. El gráfico de seis meses cambia de mes al tocarlo sin desplazarse, y tiene su versión en tabla. Al tocar un mes del gráfico la página no se desliza, para no mover el gráfico bajo el dedo: la frase cambia con un fundido de 0,2 s, las secciones se recolocan y lo que aparece o desaparece se funde. "Ver las restantes" hace aparecer las categorías que faltan y baja lo de debajo, y los plegables se abren y cierran en altura en 0,4 s donde el navegador lo permite. Al tocar una categoría se pasa la página a Historial, filtrado por ella.
 
 ### Ajustes
 
-Un menú corto de filas de 60 px con título y detalle. Categorías, Recurrentes y Personalización abren su propia pantalla, con volver arriba y respetando la tecla atrás del móvil. Entran deslizándose desde la derecha y vuelven hacia la derecha, como las pestañas; si el gesto atrás del sistema ya anima la vuelta, como en iOS, no se añade otra animación. Cambiar contraseña abre una hoja. Exportar y Cerrar sesión actúan al tocar, sin flecha.
+Un menú corto de filas de 60 px con título y detalle. Categorías, Recurrentes y Personalización abren su propia pantalla, con volver arriba y respetando la tecla atrás del móvil. Al entrar se pasa la página hacia delante y al volver hacia atrás, como con las pestañas; si el gesto atrás del sistema ya anima la vuelta, como en iOS, no se añade otra animación. Cambiar contraseña abre una hoja. Exportar y Cerrar sesión actúan al tocar, sin flecha.
 
 ### Login e icono
 
@@ -251,7 +255,7 @@ El login es la tapa de la libreta: fondo verde con una etiqueta de papel en el c
 
 ### Selector de mes
 
-Se queda fijo arriba al desplazar, sobre una línea de tinta. Fuera del mes en curso aparece "Este mes" para volver. Al cambiar de mes la página se desliza como con las pestañas: el mes siguiente entra por la derecha y el anterior por la izquierda, con el selector quieto. Tocar un mes del gráfico de Resumen no desliza nada.
+Se queda fijo arriba al desplazar, sobre una línea de tinta. Fuera del mes en curso aparece "Este mes" para volver. Cada mes es una página: al ir al siguiente se pasa la página hacia delante y al anterior hacia atrás, con el selector dentro de la página. Al saltar varios meses, como al volver a "Este mes" desde septiembre en noviembre, se pasa una página por mes viendo los de en medio, siempre en 0,6 s en total: cuantas más páginas, más deprisa pasa cada una (lo que tarda en pintarse cada mes se descuenta de las siguientes) y con seis páginas como mucho, saltando meses repartidos si hay más. Un toque mientras se hojea deja la última página al momento. Tocar un mes del gráfico de Resumen no pasa página.
 
 ### Filas de movimiento
 
@@ -267,7 +271,7 @@ Mientras cargan, renglones en blanco sin animación. Una página vacía dice qu�
 
 ### Navigation
 
-Barra acoplada abajo en la tapa, con cuatro pestañas de icono y etiqueta. La activa tiene fondo de papel y se une a la página de arriba; ese fondo se desliza a la pestaña elegida en 0,4 s. A la vez la página se desliza 24 px hacia el lado de la pestaña elegida: la que se va desaparece en 0,2 s y la nueva entra en 0,4 s. La barra y el selector de mes, si las dos pestañas lo tienen, se quedan quietos. En oscuro, una línea fina (`--linea-tapa`) separa la barra de la página y la activa la corta.
+Barra acoplada abajo en la tapa, con cuatro pestañas de icono y etiqueta que son marcapáginas de colores (`--cinta-*`): coral para Apuntar, mantequilla para Historial, menta para Resumen y lavanda para Ajustes, claros para destacar sobre cualquier tapa y con texto oscuro (`--sobre-cinta`) en los dos modos. Recogidos, solo asoma su punta de 5 px bajo la página; el de la sección abierta cuelga entero, con un pico de cola de golondrina, y lleva encima el icono y el nombre. Al cambiar, uno se recoge y el otro baja en 0,4 s. A la vez se pasa la página: la pantalla gira 0,6 s sobre el lomo, a la izquierda, levantándose hacia quien la mira con una perspectiva de 1800 px. Hacia una pestaña de la derecha la de encima se va y descubre la nueva, que sale de su sombra; hacia la izquierda la nueva cae encima y se posa suave, y la de debajo queda en sombra. La que gira se oscurece al 70 % al ponerse de canto. Ir a un marcapáginas pasa una sola página aunque haya pestañas en medio, como abrir la libreta por la cinta. Los marcapáginas no giran con la página. En oscuro, una línea fina (`--linea-tapa`) separa la barra de la página.
 
 ### Hojas inferiores
 

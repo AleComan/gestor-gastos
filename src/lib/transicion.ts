@@ -7,6 +7,9 @@ export const sinMovimiento = () => document.documentElement.dataset.movimiento =
 let activa: ViewTransition | null = null;
 let ultima: ViewTransition | null = null;
 let saltada = false;
+/** Cuántas veces un toque ha acabado una animación: así sabe `pasarPaginas` que debe ir al final. */
+let saltos = 0;
+let hojeo = 0;
 
 /** Empieza una transición de vista y la apunta, para que un toque mientras dura no se pierda. */
 export function iniciarTransicion(actualizar: () => void): ViewTransition {
@@ -24,7 +27,10 @@ document.addEventListener(
   'pointerdown',
   (e) => {
     saltada = Boolean(activa) && e.target === document.documentElement;
-    if (saltada) activa!.skipTransition();
+    if (saltada) {
+      saltos++;
+      activa!.skipTransition();
+    }
   },
   true,
 );
@@ -46,8 +52,36 @@ document.addEventListener(
 export const nombreTransicion = (nombre: string, animar = true) =>
   animar ? ({ '--vt': nombre } as CSSProperties) : undefined;
 
+/** Lo que tarda en pasar todo, sea una página o seis. Igual que `--paso` por defecto en src/estilos.css. */
+const DURACION_HOJEO = 600;
+
 /**
- * Hace el cambio con una transición de vista. Con `adelante` o `atras` la página se desliza hacia ese lado; con
+ * Pasa una página por cada cambio, una tras otra, como al hojear la libreta. Tarda siempre lo mismo: con más páginas,
+ * cada una pasa más deprisa. Un toque mientras tanto deja la última al momento, y otro hojeo sustituye a este.
+ */
+export async function pasarPaginas(cambios: (() => void)[], sentido: 'adelante' | 'atras'): Promise<void> {
+  const mio = ++hojeo;
+  const ultimo = cambios[cambios.length - 1];
+  if (!document.startViewTransition || sinMovimiento()) return ultimo();
+  const raiz = document.documentElement.style;
+  const fin = performance.now() + DURACION_HOJEO;
+  const toques = saltos;
+  for (let i = 0; i < cambios.length; i++) {
+    if (mio !== hojeo) return;
+    if (saltos !== toques) {
+      // Síncrono: el toque que la ha acabado llega después y debe encontrar ya la última página.
+      flushSync(ultimo);
+      break;
+    }
+    // Se reparte lo que queda, no lo previsto: así lo que tarda en pintarse cada mes no alarga el total.
+    raiz.setProperty('--paso', `${Math.max(50, (fin - performance.now()) / (cambios.length - i))}ms`);
+    await conTransicion(cambios[i], sentido)?.finished;
+  }
+  if (mio === hojeo) raiz.removeProperty('--paso');
+}
+
+/**
+ * Hace el cambio con una transición de vista. Con `adelante` o `atras` se pasa la página hacia ese lado; con
  * `abrir` se abre la tapa del login; con `tema` el tema nuevo se abre en círculo; sin tipo, lo que
  * lleva `nombreTransicion` se recoloca. Sin soporte o con movimiento reducido, lo hace sin más.
  */
