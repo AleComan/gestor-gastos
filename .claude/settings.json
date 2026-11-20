@@ -2,7 +2,28 @@
   "enabledPlugins": {
     "typescript-lsp@claude-plugins-official": true
   },
+  "permissions": {
+    "deny": [
+      "Bash(npm run deploy*)",
+      "Bash(*wrangler deploy*)",
+      "Bash(git push*)",
+      "PowerShell(npm run deploy*)",
+      "PowerShell(*wrangler deploy*)",
+      "PowerShell(git push*)"
+    ]
+  },
   "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/seguir-plan.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Write|Edit",
