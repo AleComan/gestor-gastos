@@ -6,12 +6,28 @@ import {
   etiquetasCola,
   fusionarCola,
   guardarCola,
+  guardarDatos,
+  guardarRejilla,
   leerCola,
+  leerDatos,
+  leerRejilla,
+  olvidarDatos,
   usarUsuario,
 } from './cola';
 import { generarCsv } from './csv';
 import { esSinConexion, mensajeError, mensajeRegistro } from './errores';
-import { diaAnterior, diaCorto, fechaCorta, hoy, paginasEntre, sumarMeses } from './fechas';
+import {
+  diaAnterior,
+  diaCorto,
+  fechaCorta,
+  hoy,
+  mesCorto,
+  mesDe,
+  mesEnFrase,
+  nombreMes,
+  paginasEntre,
+  sumarMeses,
+} from './fechas';
 import { agruparPorDia, filtrarHistorial } from './historial';
 import { claveIcono } from './iconos';
 import { centimosATexto, formatearEuros, importeParaVer, parsearImporte, teclearImporte } from './importes';
@@ -32,7 +48,15 @@ import {
   totalesMes,
 } from './resumen';
 import { type Categoria, type Movimiento, tipoGastoAlElegir } from './tipos';
-import { coloresDelTema, contraste, msHastaElCirculo, PALETAS, TEMA_INICIAL } from './tema';
+import {
+  coloresDelTema,
+  contraste,
+  guardarTema,
+  leerTema,
+  msHastaElCirculo,
+  PALETAS,
+  TEMA_INICIAL,
+} from './tema';
 
 const comida: Categoria = {
   id: 'c1',
@@ -91,9 +115,12 @@ describe('parsearImporte', () => {
     expect(parsearImporte(texto)).toBe(esperado);
   });
 
-  it.each(['', 'abc', '-5', '1,234,5', '1.2.3', '99999999999', ',5'])('rechaza %j', (texto) => {
-    expect(parsearImporte(texto)).toBeNull();
-  });
+  it.each(['', 'abc', '-5', '1,234,5', '1.2.3', '99999999999', ',5', '0,125', '0.500'])(
+    'rechaza %j',
+    (texto) => {
+      expect(parsearImporte(texto)).toBeNull();
+    },
+  );
 
   it('no arrastra errores de coma flotante', () => {
     expect(parsearImporte('1,10')).toBe(110);
@@ -356,6 +383,14 @@ describe('fechas', () => {
     expect(lejos).toHaveLength(6);
     expect(lejos.at(-1)).toBe('2026-11');
     expect(new Set(lejos).size).toBe(6);
+  });
+
+  it('da el mes de una fecha y su nombre en español', () => {
+    expect(mesDe('2026-11-05')).toBe('2026-11');
+    expect(nombreMes('2026-11')).toBe('Noviembre de 2026');
+    expect(mesEnFrase('2026-10')).toBe('octubre');
+    expect(mesCorto('2026-03')).toBe('Mar');
+    expect(mesCorto('2026-09')).toBe('Sept');
   });
 
   it('usa la fecha local', () => {
@@ -796,5 +831,56 @@ describe('movimientosDeRegla', () => {
       expect.objectContaining({ fecha: '2026-11-01', subcategoria_id: 's1', recurrente_id: 'r1' }),
       expect.objectContaining({ fecha: '2026-12-01', subcategoria_id: 's1', importe_centimos: 65000 }),
     ]);
+  });
+});
+
+describe('lo guardado en el móvil', () => {
+  function stubAlmacen() {
+    const guardado = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => guardado.get(k) ?? null,
+      setItem: (k: string, v: string) => guardado.set(k, v),
+      removeItem: (k: string) => guardado.delete(k),
+    });
+    vi.stubGlobal('window', { dispatchEvent: vi.fn() });
+    usarUsuario('prueba');
+  }
+
+  it('guarda los datos por partes y los olvida al cerrar sesión sin tocar la cola', () => {
+    stubAlmacen();
+    expect(leerDatos()).toEqual({ categorias: [], subcategorias: [], recientes: [] });
+    guardarDatos({ categorias: [comida] });
+    guardarDatos({ recientes: [mov({})] });
+    expect(leerDatos()).toEqual({ categorias: [comida], subcategorias: [], recientes: [mov({})] });
+
+    guardarCola([mov({ id: 'p1' })]);
+    olvidarDatos();
+    expect(leerDatos().categorias).toEqual([]);
+    expect(leerCola()).toHaveLength(1);
+    vi.unstubAllGlobals();
+  });
+
+  it('recuerda los huecos de la rejilla de cada tipo por separado', () => {
+    stubAlmacen();
+    expect(leerRejilla('gasto')).toEqual([]);
+    guardarRejilla('gasto', ['c1', 'c2']);
+    guardarRejilla('ingreso', ['c3']);
+    expect(leerRejilla('gasto')).toEqual(['c1', 'c2']);
+    expect(leerRejilla('ingreso')).toEqual(['c3']);
+    vi.unstubAllGlobals();
+  });
+
+  it('lee el tema con lo que falte relleno y avisa a la app al guardarlo', () => {
+    stubAlmacen();
+    expect(leerTema()).toEqual(TEMA_INICIAL);
+    guardarTema({ ...TEMA_INICIAL, paleta: 'cafe', modo: 'oscuro' });
+    expect(leerTema()).toMatchObject({ paleta: 'cafe', modo: 'oscuro', letra: 'normal' });
+    expect(leerTema()).not.toHaveProperty('aplicado');
+    expect(window.dispatchEvent).toHaveBeenCalledTimes(1);
+
+    // Un color que ya no existe vuelve a la paleta inicial.
+    guardarTema({ ...TEMA_INICIAL, paleta: 'desaparecida' });
+    expect(leerTema().paleta).toBe(TEMA_INICIAL.paleta);
+    vi.unstubAllGlobals();
   });
 });

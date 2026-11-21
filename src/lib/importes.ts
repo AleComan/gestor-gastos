@@ -16,7 +16,8 @@ export function parsearImporte(texto: string): number | null {
     if (entera.includes(limpio[ultimo])) return null;
   }
   if (decimales.length > 2 || /[.,]/.test(decimales)) return null;
-  if (!/^\d+([.,]\d{3})*$/.test(entera)) return null;
+  // Tras un 0 no hay miles: "0,125" son tres decimales, no 125 €.
+  if (!/^\d+([.,]\d{3})*$/.test(entera) || /^0[.,]/.test(entera)) return null;
 
   const centimos = Number(entera.replace(/[.,]/g, '')) * 100 + Number(decimales.padEnd(2, '0'));
   return centimos <= MAX_CENTIMOS ? centimos : null;
