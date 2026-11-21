@@ -22,7 +22,7 @@ React 19, TypeScript y Vite. Supabase (Postgres, login y RLS), sin backend propi
 - Los fallos sin capturar y los rechazos de la cola se guardan en la tabla `errores_cliente` (`registrarError` en `api.ts`, máximo 5 por sesión, sin importes ni notas). La app solo puede insertar; se leen en el panel de Supabase.
 - Las notas del mes (`notas_mes`) se cargan aparte de la carga principal y se guardan con lo demás en `localStorage`: si fallan, la app sigue. El tope de cada categoría va en `categorias.tope_centimos`.
 - `?categoria=<nombre>&importe=<importe>` y lo compartido desde otra app (`share_target` del manifiesto, por GET a `/`) rellenan Apuntar al abrir (`precargaDeEnlace` en `interpretar.ts`, que también interpreta el dictado).
-- Los viajes (`viajes`) son solo un nombre y unas fechas: lo gastado se calcula con los gastos de esas fechas, sin recurrentes. La copia de seguridad (`copia.ts`) incluye todas las tablas y se restaura con `upsert` por id.
+- La copia de seguridad (`copia.ts`) incluye todas las tablas y se restaura con `upsert` por id.
 - Los recurrentes los crea el cliente al abrir (`generarRecurrentes` en `api.ts`); el `upsert` por `recurrente_id,fecha` evita duplicados si dos dispositivos lo hacen a la vez.
 - `PRODUCT.md` y `DESIGN.md` describen el producto y el diseño "Libreta"; léelos antes de cambiar la interfaz.
 

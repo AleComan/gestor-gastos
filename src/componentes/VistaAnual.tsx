@@ -4,6 +4,7 @@ import { mesCorto, mesEnFrase } from '../lib/fechas';
 import { formatearEuros } from '../lib/importes';
 import { type ResumenAnual, resumenAnual, techoEje, textoPorcentaje } from '../lib/resumen';
 import type { Categoria, Movimiento } from '../lib/tipos';
+import { conTransicion } from '../lib/transicion';
 import { AvisoError, Esqueleto, Vacio } from './Estados';
 import { IconoAnterior, IconoCategoria, IconoSiguiente } from './Iconos';
 
@@ -14,12 +15,15 @@ export function ConmutadorPeriodo({
   anual: boolean;
   onCambio: (anual: boolean) => void;
 }) {
+  // Mes y año son páginas distintas de la libreta: el año va detrás, como el mes siguiente.
+  const cambiar = (nuevo: boolean) =>
+    nuevo !== anual && conTransicion(() => onCambio(nuevo), nuevo ? 'adelante' : 'atras');
   return (
     <div className="conmutador" role="group" aria-label="Periodo">
-      <button aria-pressed={!anual} onClick={() => onCambio(false)}>
+      <button aria-pressed={!anual} onClick={() => cambiar(false)}>
         Mes
       </button>
-      <button aria-pressed={anual} onClick={() => onCambio(true)}>
+      <button aria-pressed={anual} onClick={() => cambiar(true)}>
         Año
       </button>
     </div>

@@ -5,7 +5,6 @@ import {
   cargarNotas,
   cargarRecurrentes,
   cargarSubcategorias,
-  cargarViajes,
   restaurarCopia,
   supabase,
 } from '../lib/api';
@@ -21,7 +20,6 @@ import { Hoja } from './Hoja';
 import { IconoAnterior, IconoSiguiente } from './Iconos';
 import { Aspecto, Personalizacion } from './Personalizacion';
 import { Recurrentes } from './Recurrentes';
-import { Viajes } from './Viajes';
 
 interface Props {
   email: string;
@@ -32,12 +30,11 @@ interface Props {
   onCambio: () => void;
 }
 
-type Seccion = 'categorias' | 'recurrentes' | 'viajes' | 'personalizacion';
+type Seccion = 'categorias' | 'recurrentes' | 'personalizacion';
 
 const TITULOS: Record<Seccion, string> = {
   categorias: 'Categorías',
   recurrentes: 'Recurrentes',
-  viajes: 'Viajes',
   personalizacion: 'Texto y movimiento',
 };
 
@@ -90,13 +87,12 @@ export function Ajustes({ email, categorias, subcategorias, movimientos, onCambi
     setCopiando(true);
     setError(null);
     try {
-      const [cats, subs, recurrentes, movs, notas, viajes] = await Promise.all([
+      const [cats, subs, recurrentes, movs, notas] = await Promise.all([
         cargarCategorias(),
         cargarSubcategorias(),
         cargarRecurrentes(),
         cargarMovimientos(),
         cargarNotas(),
-        cargarViajes(),
       ]);
       const copia: Copia = {
         app: 'libreta',
@@ -107,7 +103,6 @@ export function Ajustes({ email, categorias, subcategorias, movimientos, onCambi
         recurrentes,
         movimientos: movs,
         notas,
-        viajes,
       };
       descargar(new Blob([JSON.stringify(copia)], { type: 'application/json' }), `libreta-${hoy()}.json`);
     } catch (e) {
@@ -158,8 +153,6 @@ export function Ajustes({ email, categorias, subcategorias, movimientos, onCambi
         </div>
         {seccion === 'categorias' ? (
           <Categorias categorias={categorias} subcategorias={subcategorias} onCambio={onCambio} />
-        ) : seccion === 'viajes' ? (
-          <Viajes categorias={categorias} />
         ) : seccion === 'recurrentes' ? (
           <Recurrentes
             categorias={categorias}
@@ -202,15 +195,6 @@ export function Ajustes({ email, categorias, subcategorias, movimientos, onCambi
                 <span className="ajuste-texto">
                   Recurrentes
                   <small>Lo que se apunta solo cada mes</small>
-                </span>
-                <IconoSiguiente />
-              </button>
-            </li>
-            <li>
-              <button className="ajuste" onClick={() => abrir('viajes')}>
-                <span className="ajuste-texto">
-                  Viajes
-                  <small>Cuánto has gastado en cada uno</small>
                 </span>
                 <IconoSiguiente />
               </button>
@@ -304,16 +288,11 @@ export function Ajustes({ email, categorias, subcategorias, movimientos, onCambi
       >
         {restaurar && (
           <p className="ayuda">
-            Trae{' '}
-            {[
-              cuantos(restaurar.movimientos.length, 'movimiento'),
-              cuantos(restaurar.categorias.length, 'categoría'),
-              cuantos(restaurar.recurrentes.length, 'recurrente'),
-              cuantos(restaurar.notas.length, 'nota'),
-            ].join(', ')}{' '}
-            y {cuantos(restaurar.viajes.length, 'viaje')}. Todo lo que está en la copia vuelve a quedar como
-            estaba entonces, aunque después lo cambiaras o lo borraras. Lo que no está en la copia se queda
-            como está.
+            Trae {cuantos(restaurar.movimientos.length, 'movimiento')},{' '}
+            {cuantos(restaurar.categorias.length, 'categoría')},{' '}
+            {cuantos(restaurar.recurrentes.length, 'recurrente')} y {cuantos(restaurar.notas.length, 'nota')}.
+            Todo lo que está en la copia vuelve a quedar como estaba entonces, aunque después lo cambiaras o
+            lo borraras. Lo que no está en la copia se queda como está.
           </p>
         )}
         <div className="fila-botones">

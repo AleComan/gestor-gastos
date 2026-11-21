@@ -1,4 +1,4 @@
-import type { Categoria, Movimiento, NotaMes, Recurrente, Subcategoria, Viaje } from './tipos';
+import type { Categoria, Movimiento, NotaMes, Recurrente, Subcategoria } from './tipos';
 
 /** Todo lo de una cuenta en un archivo, para guardarlo aparte y poder volver a subirlo. */
 export interface Copia {
@@ -10,10 +10,9 @@ export interface Copia {
   recurrentes: Recurrente[];
   movimientos: Movimiento[];
   notas: NotaMes[];
-  viajes: Viaje[];
 }
 
-type Tabla = 'categorias' | 'subcategorias' | 'recurrentes' | 'movimientos' | 'notas' | 'viajes';
+type Tabla = 'categorias' | 'subcategorias' | 'recurrentes' | 'movimientos' | 'notas';
 
 // Solo estas columnas entran al restaurar: nunca `user_id`, que lo pone la base de datos con la sesión.
 const CAMPOS: Record<Tabla, string[]> = {
@@ -44,7 +43,6 @@ const CAMPOS: Record<Tabla, string[]> = {
     'recurrente_id',
   ],
   notas: ['mes', 'texto'],
-  viajes: ['id', 'nombre', 'desde', 'hasta'],
 };
 
 const NO_VALE = 'Ese archivo no es una copia de la Libreta.';
@@ -79,6 +77,5 @@ export function leerCopia(texto: string): Copia {
     recurrentes: tabla('recurrentes'),
     movimientos: tabla('movimientos'),
     notas: tabla('notas'),
-    viajes: tabla('viajes'),
   };
 }

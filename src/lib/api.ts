@@ -10,7 +10,6 @@ import type {
   Movimiento,
   NotaMes,
   Recurrente,
-  Viaje,
   Subcategoria,
   Tipo,
   TipoGasto,
@@ -237,7 +236,6 @@ export async function restaurarCopia(copia: Copia): Promise<void> {
     ['recurrentes', copia.recurrentes, 'id'],
     ['movimientos', copia.movimientos, 'id'],
     ['notas_mes', copia.notas, 'user_id,mes'],
-    ['viajes', copia.viajes, 'id'],
   ];
   for (const [tabla, filas, conflicto] of pasos) {
     for (let i = 0; i < filas.length; i += FILAS_POR_SUBIDA) {
@@ -247,25 +245,4 @@ export async function restaurarCopia(copia: Copia): Promise<void> {
       comprobar(error);
     }
   }
-}
-
-export async function cargarViajes(): Promise<Viaje[]> {
-  const { data, error } = await supabase
-    .from('viajes')
-    .select('id,nombre,desde,hasta')
-    .order('desde', { ascending: false });
-  comprobar(error);
-  return data as Viaje[];
-}
-
-export async function guardarViaje(datos: Omit<Viaje, 'id'>, id?: string): Promise<void> {
-  const { error } = id
-    ? await supabase.from('viajes').update(datos).eq('id', id)
-    : await supabase.from('viajes').insert(datos);
-  comprobar(error);
-}
-
-export async function borrarViaje(id: string): Promise<void> {
-  const { error } = await supabase.from('viajes').delete().eq('id', id);
-  comprobar(error);
 }

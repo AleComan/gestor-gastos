@@ -55,7 +55,6 @@ import {
   categoriasFrecuentes,
   cierreMes,
   evolucion,
-  gastoDeViaje,
   finVentana,
   gastosMesAnterior,
   gastosPorCategoria,
@@ -1225,7 +1224,6 @@ describe('leerCopia', () => {
     recurrentes: [],
     movimientos: [mov({ id: 'm1' })],
     notas: [{ mes: '2026-10', texto: 'Boda' }],
-    viajes: [],
   };
 
   it('se queda solo con las columnas conocidas, sin user_id', () => {
@@ -1241,28 +1239,6 @@ describe('leerCopia', () => {
     expect(() => leerCopia(JSON.stringify({ ...copia, movimientos: [{ importe: 1 }] }))).toThrow(
       'no es una copia',
     );
-  });
-});
-
-describe('gastoDeViaje', () => {
-  const viaje = { id: 'v1', nombre: 'Lisboa', desde: '2026-09-03', hasta: '2026-09-08' };
-
-  it('suma los gastos de sus fechas sin recurrentes ni ingresos, y cuenta los días', () => {
-    const movs = [
-      mov({ fecha: '2026-09-03', importe_centimos: 1000 }),
-      mov({ fecha: '2026-09-08', categoria_id: 'c2', importe_centimos: 500 }),
-      mov({ fecha: '2026-09-05', importe_centimos: 50000, recurrente_id: 'r1' }),
-      mov({ fecha: '2026-09-05', tipo: 'ingreso', categoria_id: 'c3', importe_centimos: 9000 }),
-      mov({ fecha: '2026-09-09', importe_centimos: 700 }),
-    ];
-    const g = gastoDeViaje(movs, [comida, super_, nomina], viaje, '2026-11-21');
-    expect(g.total).toBe(1500);
-    expect(g.dias).toBe(6);
-    expect(g.porCategoria.map((p) => p.categoria.id)).toEqual(['c1', 'c2']);
-  });
-
-  it('en curso cuenta hasta hoy', () => {
-    expect(gastoDeViaje([], [comida], { ...viaje, hasta: null }, '2026-09-04').dias).toBe(2);
   });
 });
 

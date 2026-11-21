@@ -1903,6 +1903,38 @@ body:has(.pagina-login) {
 .tipos button[data-tipo='ingreso'][aria-pressed='true'] {
   color: var(--ingreso);
 }
+.tipos button {
+  transition:
+    color var(--rapido),
+    font-weight var(--rapido);
+}
+/* Un solo subrayado que se desliza de Gasto a Ingreso y toma el color de su bolígrafo. */
+@supports (anchor-name: --a) {
+  .tipos {
+    position: relative;
+  }
+  .tipos button[aria-pressed='true'] {
+    anchor-name: --tipo-elegido;
+    text-decoration: none;
+  }
+  .tipos::after {
+    content: '';
+    position: absolute;
+    position-anchor: --tipo-elegido;
+    left: anchor(left);
+    right: anchor(right);
+    top: calc(anchor(center) + 0.5lh + 2px);
+    height: 2px;
+    background: var(--gasto);
+    transition:
+      left var(--normal) var(--salida),
+      right var(--normal) var(--salida),
+      background-color var(--rapido);
+  }
+  .tipos:has([data-tipo='ingreso'][aria-pressed='true'])::after {
+    background: var(--ingreso);
+  }
+}
 .fechas button,
 .fecha-otra {
   font-size: var(--t-fila);
@@ -2560,15 +2592,4 @@ body:has(.pagina-login) {
 }
 .propuestas h3 {
   margin: 0 0 4px;
-}
-
-.viaje-resumen .lectura {
-  margin: 0 0 8px;
-}
-.viaje-categoria {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
-  font-size: var(--t-fila);
 }
