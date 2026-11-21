@@ -1,9 +1,12 @@
 {
   "enabledPlugins": {
-    "typescript-lsp@claude-plugins-official": true
+    "typescript-lsp@claude-plugins-official": true,
+    "agent-skills@addy-agent-skills": false,
+    "nateherk-design@nateherk": false,
+    "last30days@last30days-skill": false
   },
   "permissions": {
-    "deny": [
+    "ask": [
       "Bash(npm run deploy*)",
       "Bash(*wrangler deploy*)",
       "Bash(git push*)",

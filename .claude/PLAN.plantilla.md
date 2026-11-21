@@ -1,6 +1,6 @@
 # Plan: <qué se construye>
 
-Copia esta plantilla a `PLAN.md` en la raíz, en una rama nueva (nunca en `main`). Mientras queden casillas `- [ ]`, el hook `seguir-plan.mjs` no deja que Claude se pare.
+Copia esta plantilla a `PLAN.md` en la raíz, en una rama nueva (nunca en `main`). Mientras queden casillas `- [ ]`, el hook `seguir-plan.mjs` no deja que Claude se pare. Bórralo antes de fusionar la rama en `main`.
 
 ## Objetivo
 

@@ -7,6 +7,7 @@ React 19, TypeScript y Vite. Supabase (Postgres, login y RLS), sin backend propi
 
 ## Comandos
 - Arrancar: `npm run dev` (http://localhost:5173, usa el Supabase real de `.env.local`)
+- Probar sin el Supabase real: configuración `demo` de `.claude/launch.json` (`npm run dev -- --mode demo`, puerto 5181). Lee `.env.demo`, así que la app abre desde `localStorage` como si no hubiera red.
 - Test: `npm test` (uno solo: `npx vitest run -t "<nombre del test>"`)
 - Tipos y compilación: `npm run build`
 - Formato: Prettier, automático tras cada edición con un hook (`npx prettier --write <ruta>` a mano)
