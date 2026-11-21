@@ -94,6 +94,7 @@ export default function App() {
 
 function Principal({ email }: { email: string }) {
   const [pestana, setPestana] = useState<Pestana>('apuntar');
+  const [anual, setAnual] = useState(false);
   const refPestana = useRef(pestana);
   const [dia, setDia] = useState(hoy);
   const [mes, setMes] = useState(() => mesDe(hoy()));
@@ -460,7 +461,7 @@ function Principal({ email }: { email: string }) {
         {!editando && (
           <>
             {pestana !== 'apuntar' && avisos}
-            {(pestana === 'historial' || pestana === 'resumen') && (
+            {(pestana === 'historial' || (pestana === 'resumen' && !anual)) && (
               <SelectorMes mes={mes} onCambio={cambiarMes} />
             )}
             {sinRed && (pestana === 'historial' || pestana === 'resumen') && (
@@ -494,6 +495,8 @@ function Principal({ email }: { email: string }) {
                   dia={dia}
                   cargando={cargando}
                   fallo={error !== null}
+                  anual={anual}
+                  onAnual={setAnual}
                   onMes={setMes}
                   onVerCategoria={verCategoria}
                   onApuntar={() => cambiarPestana('apuntar')}

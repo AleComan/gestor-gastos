@@ -21,6 +21,7 @@ import type { Categoria, Movimiento } from '../lib/tipos';
 import { conTransicion, nombreTransicion } from '../lib/transicion';
 import { Esqueleto, Vacio } from './Estados';
 import { IconoCategoria } from './Iconos';
+import { ConmutadorPeriodo, VistaAnual } from './VistaAnual';
 
 const CATEGORIAS_A_LA_VISTA = 5;
 
@@ -33,6 +34,8 @@ interface Props {
   cargando: boolean;
   /** Si no se pudo cargar no se dice que el mes está vacío: el aviso de error ya lo cuenta. */
   fallo: boolean;
+  anual: boolean;
+  onAnual: (anual: boolean) => void;
   onMes: (mes: string) => void;
   onVerCategoria: (categoriaId: string) => void;
   onApuntar: () => void;
@@ -45,6 +48,8 @@ export function Resumen({
   dia,
   cargando,
   fallo,
+  anual,
+  onAnual,
   onMes,
   onVerCategoria,
   onApuntar,
@@ -58,12 +63,25 @@ export function Resumen({
   const puntos = evolucion(movimientos, finActual, MESES_EVOLUCION);
   const hayAlgo = totales.gastos > 0 || totales.ingresos > 0;
 
+  if (anual) {
+    return (
+      <VistaAnual
+        movimientos={movimientos}
+        categorias={categorias}
+        mesActual={mesDe(dia)}
+        onAnual={onAnual}
+        onApuntar={onApuntar}
+      />
+    );
+  }
+
   // Mientras llega la primera carga no hay que enseñar un mes vacío que no es real.
   if (cargando && movimientos.length === 0) return <Esqueleto />;
   if (fallo && movimientos.length === 0) return null;
 
   return (
     <div className="resumen">
+      <ConmutadorPeriodo anual={false} onCambio={onAnual} />
       {hayAlgo ? (
         <Lectura
           totales={totales}

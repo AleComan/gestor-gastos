@@ -1394,6 +1394,38 @@ body:has(.pagina-login) {
   font-weight: 700;
 }
 
+.conmutador {
+  display: flex;
+  justify-self: start;
+  border: 1.5px solid var(--tinta);
+}
+.conmutador button {
+  min-height: 36px;
+  padding: 0 16px;
+  background: none;
+  border: 0;
+  font-size: var(--t-fila);
+  color: var(--lapiz);
+}
+.conmutador button[aria-pressed='true'] {
+  background: var(--tinta);
+  color: var(--papel);
+  font-weight: 700;
+}
+.grafico-anual {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.grafico-anual .columna {
+  width: 12px;
+}
+.grafico-anual .grafico-grupo[data-caro='true'] .grafico-mes {
+  color: var(--tinta);
+  font-weight: 700;
+}
+.grafico-anual .grafico-grupo[data-caro='true'] .columna {
+  outline: 1.5px solid var(--tinta);
+}
+
 .plegable {
   margin-top: 4px;
   font-size: var(--t-fila);
