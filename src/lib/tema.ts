@@ -122,13 +122,7 @@ export function msHastaElCirculo(distancia: number, radio: number): number {
   return bezier(0.65, 0.35, desde) * 600;
 }
 
-export function nombreDelTema(tema: Tema): string {
-  const color = PALETAS.find((p) => p.id === tema.paleta)?.nombre ?? PALETAS[0].nombre;
-  const modo = { sistema: 'tema del sistema', claro: 'tema claro', oscuro: 'tema oscuro' }[tema.modo];
-  return `${color}, ${modo}`;
-}
-
-export function tapaDe(tema: Tema): string {
+function tapaDe(tema: Tema): string {
   return (PALETAS.find((p) => p.id === tema.paleta) ?? PALETAS[0]).color;
 }
 

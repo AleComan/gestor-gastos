@@ -51,7 +51,7 @@ Otras apps (Ajustes de iOS, Things, Bear, apps de banco) ponen arriba lo que se 
 - [x] 8. Inventario: funciones exportadas de `src/lib/` sin test en `logica.test.ts` y exports sin uso (grep). — hecho cuando: la lista está escrita aquí debajo.
 - [x] 9. Tests que faltan para las funciones puras del inventario. — hecho cuando: pasan y cubren casos borde (fin de mes, céntimos, vacío).
 - [x] 10. Errores reales: cada uno con un test que falla antes del arreglo y pasa después. Sin tocar la interfaz. — hecho cuando: tests pasan; si un arreglo cambiaría lo que ve el usuario, se marca `- [-]` y se explica aquí.
-- [ ] 11. Quitar código que sobra (exports y ramas muertas). — hecho cuando: grep sin usos, tests y build pasan.
+- [x] 11. Quitar código que sobra (exports y ramas muertas). — hecho cuando: grep sin usos, tests y build pasan.
 - [ ] 12. Rellenar "Para la mañana". — hecho cuando: está escrito y el último commit hecho.
 
 ### Inventario de src/lib (paso 8)

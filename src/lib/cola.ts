@@ -33,9 +33,9 @@ export function usarUsuario(id: string | undefined): void {
 }
 
 /** Lo que espera a subirse. Con `borrado` es un borrado hecho sin red: se borra en el servidor al volver. */
-export type Pendiente = Movimiento & { borrado?: true };
+type Pendiente = Movimiento & { borrado?: true };
 
-export interface DatosGuardados {
+interface DatosGuardados {
   categorias: Categoria[];
   subcategorias: Subcategoria[];
   recientes: Movimiento[];

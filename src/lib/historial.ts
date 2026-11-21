@@ -37,7 +37,7 @@ export function filtrarHistorial(movimientos: Movimiento[], filtros: Filtros): M
   });
 }
 
-export interface DiaHistorial {
+interface DiaHistorial {
   fecha: string;
   movimientos: Movimiento[];
   gastos: number;
