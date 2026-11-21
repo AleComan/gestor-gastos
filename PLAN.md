@@ -36,7 +36,7 @@ Ver cómo fue un año entero (gasto de cada mes, categorías, mes más caro, med
 
 - [x] 5. Leer `DESIGN.md` entero y anotar aquí cómo agrupan sus ajustes otras apps (ajustes de iOS, Things, Bear, apps de banco: identidad arriba, grupos con título, acciones peligrosas al final, vista previa de lo que cambia) y la agrupación final. — hecho cuando: la agrupación está escrita en este plan y cubre las 6 opciones (Categorías, Recurrentes, Personalización, Exportar CSV, Cambiar contraseña, Cerrar sesión).
 - [x] 6. Nueva pantalla principal de Ajustes con la dirección elegida (`Ajustes.tsx` y su CSS). Mismas acciones, mismos textos de estado (exportando, contraseña cambiada, email), atrás del móvil igual. — hecho cuando: build sin errores, las 6 opciones funcionan como antes y capturas en claro y oscuro.
-- [ ] 7. Pulido: cabeceras de las subpantallas coherentes con el menú nuevo, tamaños táctiles, foco con teclado, contraste en los dos temas, transición de ida y vuelta. — hecho cuando: capturas en claro y oscuro del menú y de una subpantalla sin fallos visibles.
+- [x] 7. Pulido: cabeceras de las subpantallas coherentes con el menú nuevo, tamaños táctiles, foco con teclado, contraste en los dos temas, transición de ida y vuelta. — hecho cuando: capturas en claro y oscuro del menú y de una subpantalla sin fallos visibles.
 
 ### Agrupación final de Ajustes (paso 5)
 

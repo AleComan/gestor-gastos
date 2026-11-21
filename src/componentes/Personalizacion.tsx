@@ -222,7 +222,7 @@ export function Personalizacion() {
       </section>
 
       <button type="button" className="boton" onClick={(e) => cambiar(TEMA_INICIAL, e.currentTarget)}>
-        Restablecer
+        Restablecer toda la personalización
       </button>
     </div>
   );
