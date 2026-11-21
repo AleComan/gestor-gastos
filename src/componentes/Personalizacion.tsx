@@ -48,7 +48,7 @@ const BOLIGRAFOS: { valor: Tema['boligrafos']; etiqueta: string }[] = [
   { valor: 'sepia-turquesa', etiqueta: 'Sepia y turquesa' },
 ];
 
-export function Personalizacion() {
+function useTema() {
   const [tema, setTema] = useState(leerTema);
 
   /** El tema nuevo se abre en círculo desde el centro del botón tocado, también con teclado. */
@@ -89,27 +89,46 @@ export function Personalizacion() {
     );
   }
 
-  const comun = { tema, onCambio: cambiar };
+  return { tema, cambiar };
+}
 
+/** Lo que más se cambia: modo, color principal y bolígrafos, con una página de muestra que los enseña al momento. */
+export function Aspecto() {
+  const { tema, cambiar } = useTema();
+  const paleta = PALETAS.find((p) => p.id === tema.paleta) ?? PALETAS[0];
+  const boligrafos = BOLIGRAFOS.find((b) => b.valor === tema.boligrafos) ?? BOLIGRAFOS[0];
   return (
-    <div className="personalizacion">
-      <section className="tarjeta">
-        <h2>Tema</h2>
-        <Opciones
-          titulo="Modo"
-          campo="modo"
-          opciones={[
-            ['sistema', 'Sistema'],
-            ['claro', 'Claro'],
-            ['oscuro', 'Oscuro'],
-          ]}
-          {...comun}
-        />
-      </section>
-
-      <section className="tarjeta">
-        <h2>Color principal</h2>
-        <div className="categorias muestras" role="group" aria-label="Color principal">
+    <section className="tarjeta">
+      <h2>Cómo se ve</h2>
+      <div className="muestra-pagina" aria-hidden="true">
+        <span className="muestra-lomo" />
+        <div className="muestra-renglones">
+          <p>
+            <span>Café</span>
+            <span data-tipo="gasto">3,20 €</span>
+          </p>
+          <p>
+            <span>Nómina</span>
+            <span data-tipo="ingreso">1.200,00 €</span>
+          </p>
+        </div>
+      </div>
+      <Opciones
+        titulo="Modo"
+        campo="modo"
+        opciones={[
+          ['sistema', 'Sistema'],
+          ['claro', 'Claro'],
+          ['oscuro', 'Oscuro'],
+        ]}
+        tema={tema}
+        onCambio={cambiar}
+      />
+      <div>
+        <h3>
+          Color principal <span className="ajuste-elegido">{paleta.nombre}</span>
+        </h3>
+        <div className="categorias muestras muestras-compactas" role="group" aria-label="Color principal">
           {PALETAS.map((p) => (
             <button
               key={p.id}
@@ -119,15 +138,16 @@ export function Personalizacion() {
               onClick={(e) => cambiar({ paleta: p.id }, e.currentTarget)}
             >
               <span className="muestra-tapa" style={{ '--muestra': p.color } as CSSProperties} />
-              <span className="categoria-nombre">{p.nombre}</span>
+              <span className="oculto">{p.nombre}</span>
             </button>
           ))}
         </div>
-      </section>
-
-      <section className="tarjeta">
-        <h2>Bolígrafos</h2>
-        <div className="categorias muestras" role="group" aria-label="Bolígrafos">
+      </div>
+      <div>
+        <h3>
+          Bolígrafos <span className="ajuste-elegido">{boligrafos.etiqueta}</span>
+        </h3>
+        <div className="categorias muestras muestras-compactas" role="group" aria-label="Bolígrafos">
           {BOLIGRAFOS.map((b) => (
             <button
               key={b.valor}
@@ -141,15 +161,24 @@ export function Personalizacion() {
                   <span key={tinta} style={{ background: `var(--boli-${tinta})` }} />
                 ))}
               </span>
-              <span className="categoria-nombre">{b.etiqueta}</span>
+              <span className="oculto">{b.etiqueta}</span>
             </button>
           ))}
         </div>
         <p className="ayuda">
           El primero es lo que gastas y el segundo lo que entra. Con daltonismo, rojo y verde se confunden.
         </p>
-      </section>
+      </div>
+    </section>
+  );
+}
 
+export function Personalizacion() {
+  const { tema, cambiar } = useTema();
+  const comun = { tema, onCambio: cambiar };
+
+  return (
+    <div className="personalizacion">
       <section className="tarjeta">
         <h2>Texto</h2>
         <Opciones

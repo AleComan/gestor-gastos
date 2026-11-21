@@ -1532,19 +1532,23 @@ body:has(.pagina-login) {
   font-weight: 400;
   color: var(--lapiz);
 }
-.personalizacion {
+.personalizacion,
+.ajustes-menu {
   display: grid;
   gap: 32px;
 }
-.personalizacion .tarjeta {
+.personalizacion .tarjeta,
+.ajustes-menu .tarjeta {
   display: grid;
   gap: 16px;
 }
-.personalizacion .tarjeta > h2 {
+.personalizacion .tarjeta > h2,
+.ajustes-menu .tarjeta > h2 {
   margin: 0;
 }
 /* El título ya abre la sección con su línea de tinta. */
-.personalizacion .muestras {
+.personalizacion .muestras,
+.ajustes-menu .muestras {
   border-top: 1px solid var(--renglon);
 }
 /* Una tapa en miniatura, con su hoja: se ve igual sobre papel y sobre pizarra. */
@@ -1589,6 +1593,59 @@ body:has(.pagina-login) {
   width: 16px;
   height: 16px;
   border-radius: 50%;
+}
+/* Una página de la libreta con la tapa al lado: enseña los colores elegidos antes de salir de Ajustes. */
+.muestra-pagina {
+  display: flex;
+  overflow: hidden;
+  background: var(--hoja);
+  border: 1px solid var(--renglon);
+  border-radius: var(--r-control);
+}
+.muestra-lomo {
+  flex: none;
+  width: 14px;
+  background: var(--accion);
+}
+.muestra-renglones {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 12px;
+}
+.muestra-renglones p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  font-size: var(--t-fila);
+  border-bottom: 1px solid var(--renglon);
+}
+.muestra-renglones p:last-child {
+  border-bottom: 0;
+}
+.muestra-renglones [data-tipo='gasto'] {
+  font-weight: 600;
+  color: var(--gasto);
+}
+.muestra-renglones [data-tipo='ingreso'] {
+  font-weight: 600;
+  color: var(--ingreso);
+}
+/* Sin nombres a la vista: el de lo elegido va en el título y cada botón lo lleva para lectores de pantalla. */
+.muestras-compactas {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.ajustes-menu h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.ajuste-elegido {
+  font-size: var(--t-fila);
+  font-weight: 400;
+  color: var(--lapiz);
 }
 .ajuste .icono {
   flex: none;

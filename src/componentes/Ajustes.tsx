@@ -3,13 +3,12 @@ import { cargarMovimientos, supabase } from '../lib/api';
 import { olvidarDatos } from '../lib/cola';
 import { generarCsv } from '../lib/csv';
 import { hoy } from '../lib/fechas';
-import { leerTema, nombreDelTema } from '../lib/tema';
 import { conTransicion } from '../lib/transicion';
 import type { Categoria, Subcategoria } from '../lib/tipos';
 import { CambiarContrasena } from './CambiarContrasena';
 import { Categorias } from './Categorias';
 import { IconoAnterior, IconoSiguiente } from './Iconos';
-import { Personalizacion } from './Personalizacion';
+import { Aspecto, Personalizacion } from './Personalizacion';
 import { Recurrentes } from './Recurrentes';
 
 interface Props {
@@ -24,7 +23,7 @@ type Seccion = 'categorias' | 'recurrentes' | 'personalizacion';
 const TITULOS: Record<Seccion, string> = {
   categorias: 'Categorías',
   recurrentes: 'Recurrentes',
-  personalizacion: 'Personalización',
+  personalizacion: 'Texto y movimiento',
 };
 
 export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
@@ -99,67 +98,80 @@ export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
       <div className="ajustes-titulo ajustes-titulo-menu">
         <h1>Ajustes</h1>
       </div>
-      <ul className="lista lista-filas">
-        <li>
-          <button className="ajuste" onClick={() => abrir('categorias')}>
-            <span className="ajuste-texto">
-              Categorías
-              <small>
-                {gastos} de gastos, {categorias.length - gastos} de ingresos
-              </small>
-            </span>
-            <IconoSiguiente />
-          </button>
-        </li>
-        <li>
-          <button className="ajuste" onClick={() => abrir('recurrentes')}>
-            <span className="ajuste-texto">
-              Recurrentes
-              <small>Lo que se apunta solo cada mes</small>
-            </span>
-            <IconoSiguiente />
-          </button>
-        </li>
-        <li>
-          <button className="ajuste" onClick={() => abrir('personalizacion')}>
-            <span className="ajuste-texto">
-              Personalización
-              <small>{nombreDelTema(leerTema())}</small>
-            </span>
-            <IconoSiguiente />
-          </button>
-        </li>
-        <li>
-          <button className="ajuste" disabled={exportando} onClick={exportar}>
-            <span className="ajuste-texto">
-              {exportando ? 'Exportando…' : 'Exportar a CSV'}
-              <small>Todos tus movimientos, para abrirlos en Excel</small>
-            </span>
-          </button>
-        </li>
-        <li>
-          <button className="ajuste" onClick={() => setCambiando(true)}>
-            <span className="ajuste-texto">
-              Cambiar contraseña
-              <small>{cambiada ? 'Cambiada' : 'La que usas para entrar'}</small>
-            </span>
-          </button>
-        </li>
-        <li>
-          <button
-            className="ajuste"
-            onClick={() => {
-              olvidarDatos();
-              supabase.auth.signOut();
-            }}
-          >
-            <span className="ajuste-texto">
-              Cerrar sesión
-              <small>{email}</small>
-            </span>
-          </button>
-        </li>
-      </ul>
+      <div className="ajustes-menu">
+        <Aspecto />
+
+        <section className="tarjeta">
+          <h2>Tu libreta</h2>
+          <ul className="lista lista-filas">
+            <li>
+              <button className="ajuste" onClick={() => abrir('categorias')}>
+                <span className="ajuste-texto">
+                  Categorías
+                  <small>
+                    {gastos} de gastos, {categorias.length - gastos} de ingresos
+                  </small>
+                </span>
+                <IconoSiguiente />
+              </button>
+            </li>
+            <li>
+              <button className="ajuste" onClick={() => abrir('recurrentes')}>
+                <span className="ajuste-texto">
+                  Recurrentes
+                  <small>Lo que se apunta solo cada mes</small>
+                </span>
+                <IconoSiguiente />
+              </button>
+            </li>
+            <li>
+              <button className="ajuste" onClick={() => abrir('personalizacion')}>
+                <span className="ajuste-texto">
+                  Texto y movimiento
+                  <small>Tamaño de letra, esquinas y animaciones</small>
+                </span>
+                <IconoSiguiente />
+              </button>
+            </li>
+            <li>
+              <button className="ajuste" disabled={exportando} onClick={exportar}>
+                <span className="ajuste-texto">
+                  {exportando ? 'Exportando…' : 'Exportar a CSV'}
+                  <small>Todos tus movimientos, para abrirlos en Excel</small>
+                </span>
+              </button>
+            </li>
+          </ul>
+        </section>
+
+        <section className="tarjeta">
+          <h2>Cuenta</h2>
+          <ul className="lista lista-filas">
+            <li>
+              <button className="ajuste" onClick={() => setCambiando(true)}>
+                <span className="ajuste-texto">
+                  Cambiar contraseña
+                  <small>{cambiada ? 'Cambiada' : 'La que usas para entrar'}</small>
+                </span>
+              </button>
+            </li>
+            <li>
+              <button
+                className="ajuste"
+                onClick={() => {
+                  olvidarDatos();
+                  supabase.auth.signOut();
+                }}
+              >
+                <span className="ajuste-texto">
+                  Cerrar sesión
+                  <small>{email}</small>
+                </span>
+              </button>
+            </li>
+          </ul>
+        </section>
+      </div>
       {error && (
         <p className="aviso aviso-error aviso-arriba" role="alert">
           {error}

@@ -34,9 +34,17 @@ Ver cómo fue un año entero (gasto de cada mes, categorías, mes más caro, med
 
 ### Tarea 2: Ajustes
 
-- [ ] 5. Leer `DESIGN.md` entero y anotar aquí cómo agrupan sus ajustes otras apps (ajustes de iOS, Things, Bear, apps de banco: identidad arriba, grupos con título, acciones peligrosas al final, vista previa de lo que cambia) y la agrupación final. — hecho cuando: la agrupación está escrita en este plan y cubre las 6 opciones (Categorías, Recurrentes, Personalización, Exportar CSV, Cambiar contraseña, Cerrar sesión).
-- [ ] 6. Nueva pantalla principal de Ajustes con la dirección elegida (`Ajustes.tsx` y su CSS). Mismas acciones, mismos textos de estado (exportando, contraseña cambiada, email), atrás del móvil igual. — hecho cuando: build sin errores, las 6 opciones funcionan como antes y capturas en claro y oscuro.
+- [x] 5. Leer `DESIGN.md` entero y anotar aquí cómo agrupan sus ajustes otras apps (ajustes de iOS, Things, Bear, apps de banco: identidad arriba, grupos con título, acciones peligrosas al final, vista previa de lo que cambia) y la agrupación final. — hecho cuando: la agrupación está escrita en este plan y cubre las 6 opciones (Categorías, Recurrentes, Personalización, Exportar CSV, Cambiar contraseña, Cerrar sesión).
+- [x] 6. Nueva pantalla principal de Ajustes con la dirección elegida (`Ajustes.tsx` y su CSS). Mismas acciones, mismos textos de estado (exportando, contraseña cambiada, email), atrás del móvil igual. — hecho cuando: build sin errores, las 6 opciones funcionan como antes y capturas en claro y oscuro.
 - [ ] 7. Pulido: cabeceras de las subpantallas coherentes con el menú nuevo, tamaños táctiles, foco con teclado, contraste en los dos temas, transición de ida y vuelta. — hecho cuando: capturas en claro y oscuro del menú y de una subpantalla sin fallos visibles.
+
+### Agrupación final de Ajustes (paso 5)
+
+Otras apps (Ajustes de iOS, Things, Bear, apps de banco) ponen arriba lo que se toca a menudo y con vista previa, agrupan el resto con títulos cortos y dejan al final la cuenta y salir. Aquí:
+
+1. **Cómo se ve** (lo más usado, sin entrar): una página de muestra que cambia al momento (tapa, un gasto y un ingreso con los bolígrafos), Modo, Color principal y Bolígrafos en filas compactas sin nombres (el nombre de lo elegido va en una línea) y un enlace "Texto, esquinas y animaciones" que abre la subpantalla Personalización (Texto, Forma y movimiento, Restablecer).
+2. **Tu libreta**: Categorías, Recurrentes, Exportar a CSV.
+3. **Cuenta**: Cambiar contraseña y Cerrar sesión, con el email en el título del grupo.
 
 ### Tarea 3: limpieza de src/lib
 
