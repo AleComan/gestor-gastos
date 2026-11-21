@@ -133,10 +133,12 @@ export async function generarRecurrentes(): Promise<number> {
   for (const regla of data as Recurrente[]) {
     const { fechas, siguiente } = ocurrenciasPendientes(regla.proxima, regla.dia_del_mes, hoy());
     if (fechas.length === 0) continue;
-    const { error: errorMov } = await supabase.from('movimientos').upsert(movimientosDeRegla(regla, fechas), {
-      onConflict: 'recurrente_id,fecha',
-      ignoreDuplicates: true,
-    });
+    const { error: errorMov } = await supabase
+      .from('movimientos')
+      .upsert(movimientosDeRegla(regla, fechas), {
+        onConflict: 'recurrente_id,fecha',
+        ignoreDuplicates: true,
+      });
     comprobar(errorMov);
     const { error: errorRegla } = await supabase
       .from('recurrentes')
