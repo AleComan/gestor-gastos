@@ -26,6 +26,7 @@ import {
   importesHabituales,
   ordenarCategorias,
   reparto503020,
+  resumenAnual,
   techoEje,
   textoPorcentaje,
   totalesMes,
@@ -449,6 +450,43 @@ describe('evolucion', () => {
       { mes: '2026-10', ingresos: 0, gastos: 700 },
       { mes: '2026-11', ingresos: 0, gastos: 0 },
     ]);
+  });
+});
+
+describe('resumenAnual', () => {
+  const movs = [
+    mov({ fecha: '2026-01-10', importe_centimos: 1000 }),
+    mov({ fecha: '2026-03-10', importe_centimos: 5000, pagado_centimos: 9000 }),
+    mov({ fecha: '2026-03-11', categoria_id: 'c2', importe_centimos: 2000 }),
+    mov({ fecha: '2026-02-01', tipo: 'ingreso', categoria_id: 'c3', importe_centimos: 30000 }),
+    mov({ fecha: '2025-12-31', importe_centimos: 999 }),
+    mov({ fecha: '2027-01-01', importe_centimos: 999 }),
+  ];
+
+  it('suma el año, marca el mes más caro y cuenta solo tu parte', () => {
+    const r = resumenAnual(movs, [comida, super_, nomina], 2026, '2026-11');
+    expect(r.meses).toHaveLength(12);
+    expect(r).toMatchObject({ gastos: 8000, ingresos: 30000, ahorro: 22000, mesMasCaro: '2026-03' });
+    expect(r.porCategoria.map((x) => [x.categoria.id, x.total])).toEqual([
+      ['c1', 6000],
+      ['c2', 2000],
+    ]);
+  });
+
+  it('en el año en curso la media usa los meses ya empezados', () => {
+    const r = resumenAnual(movs, [comida, super_], 2026, '2026-04');
+    expect(r.mesesContados).toBe(4);
+    expect(r.mediaMensual).toBe(2000);
+  });
+
+  it('en un año pasado la media usa 12 meses y en uno futuro no hay media', () => {
+    expect(resumenAnual(movs, [comida], 2026, '2027-05').mesesContados).toBe(12);
+    expect(resumenAnual(movs, [comida], 2028, '2027-05').mediaMensual).toBe(0);
+  });
+
+  it('un año vacío no tiene mes más caro', () => {
+    const r = resumenAnual([], [comida], 2026, '2026-11');
+    expect(r).toMatchObject({ gastos: 0, ahorro: 0, mesMasCaro: null, porCategoria: [] });
   });
 });
 

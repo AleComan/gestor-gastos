@@ -44,14 +44,15 @@ export interface GastoCategoria {
   total: number;
 }
 
+/** `periodo` es un mes ("2026-11") o un año ("2026"): vale cualquier comienzo de fecha. */
 export function gastosPorCategoria(
   movimientos: Movimiento[],
   categorias: Categoria[],
-  mes: string,
+  periodo: string,
 ): GastoCategoria[] {
   const totales = new Map<string, number>();
   for (const m of movimientos) {
-    if (m.tipo !== 'gasto' || mesDe(m.fecha) !== mes) continue;
+    if (m.tipo !== 'gasto' || !m.fecha.startsWith(periodo)) continue;
     totales.set(m.categoria_id, (totales.get(m.categoria_id) ?? 0) + m.importe_centimos);
   }
   return categorias
@@ -106,6 +107,46 @@ export function evolucion(movimientos: Movimiento[], mes: string, n: number): Pu
     const { ingresos, gastos } = totalesMes(movimientos, actual);
     return { mes: actual, ingresos, gastos };
   });
+}
+
+export interface ResumenAnual {
+  /** Los 12 meses del año, enero primero. */
+  meses: PuntoEvolucion[];
+  ingresos: number;
+  gastos: number;
+  /** Ingresos menos gastos del año. */
+  ahorro: number;
+  /** Meses que cuentan para la media: los 12, o los ya empezados si es el año en curso. */
+  mesesContados: number;
+  mediaMensual: number;
+  /** El mes de más gasto; null si no hay gastos. */
+  mesMasCaro: string | null;
+  porCategoria: GastoCategoria[];
+}
+
+/** `mesActual` ("2026-11") decide cuántos meses del año cuentan para la media. */
+export function resumenAnual(
+  movimientos: Movimiento[],
+  categorias: Categoria[],
+  año: number,
+  mesActual: string,
+): ResumenAnual {
+  const meses = evolucion(movimientos, `${año}-12`, 12);
+  const gastos = meses.reduce((t, m) => t + m.gastos, 0);
+  const ingresos = meses.reduce((t, m) => t + m.ingresos, 0);
+  const añoActual = Number(mesActual.slice(0, 4));
+  const mesesContados = año < añoActual ? 12 : año === añoActual ? Number(mesActual.slice(5)) : 0;
+  const masCaro = meses.reduce((max, m) => (m.gastos > max.gastos ? m : max));
+  return {
+    meses,
+    ingresos,
+    gastos,
+    ahorro: ingresos - gastos,
+    mesesContados,
+    mediaMensual: mesesContados > 0 ? Math.round(gastos / mesesContados) : 0,
+    mesMasCaro: masCaro.gastos > 0 ? masCaro.mes : null,
+    porCategoria: gastosPorCategoria(movimientos, categorias, String(año)),
+  };
 }
 
 /** El último mes que enseña el gráfico: no se mueve mientras el mes elegido siga dentro, y si sale, lo justo para que entre. */
