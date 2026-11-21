@@ -95,7 +95,7 @@ export function VistaAnual({ movimientos, categorias, mesActual, onAnual, onApun
             No se pudo cargar el año entero: lo que ves puede estar incompleto.
           </AvisoError>
         )}
-        {esperando && delAño.length === 0 ? (
+        {esperando ? (
           <Esqueleto />
         ) : r.gastos === 0 && r.ingresos === 0 ? (
           <Vacio accion="Apuntar un gasto" onAccion={onApuntar}>

@@ -30,7 +30,7 @@ Ver cómo fue un año entero (gasto de cada mes, categorías, mes más caro, med
 - [x] 1. `resumenAnual(movimientos, categorias, año)` en `src/lib/resumen.ts`: gasto e ingreso de cada uno de los 12 meses, total por categoría, mes más caro, media mensual (en el año en curso, entre los meses ya empezados), ingresos, ahorro y % de ahorro. — hecho cuando: tests nuevos en `logica.test.ts` pasan (año vacío, año en curso, ingresos 0, `pagado_centimos` no cuenta).
 - [x] 2. Cargar el año: `cargarMovimientos` del 1 de enero al 1 de enero siguiente (ya pagina), solo al abrir la vista del año; sin conexión, lo que haya en memoria con aviso de que puede estar incompleto. — hecho cuando: build sin errores y la vista no rompe la carga de 6 meses de Apuntar/Resumen.
 - [x] 3. Vista del año en Resumen según las respuestas (sitio, periodo, cifras): cabecera con total y media, barras de los 12 meses en HTML/CSS con el más caro marcado, categorías del año con barra y %, ingresos y ahorro. Claro y oscuro con variables de `estilos.css`. — hecho cuando: build sin errores y la vista enseña las cifras con año vacío y con datos.
-- [ ] 4. Pasada en el navegador: apuntar en la cuenta de prueba movimientos inventados en varios meses (gastos, un ingreso, uno con `pagado_centimos`), leer el texto de la vista y cuadrar las cifras a mano. — hecho cuando: las cifras del texto coinciden con las calculadas a mano.
+- [x] 4. Pasada en el navegador: apuntar en la cuenta de prueba movimientos inventados en varios meses (gastos, un ingreso, uno con `pagado_centimos`), leer el texto de la vista y cuadrar las cifras a mano. — hecho cuando: las cifras del texto coinciden con las calculadas a mano.
 
 ### Tarea 2: Ajustes
 
