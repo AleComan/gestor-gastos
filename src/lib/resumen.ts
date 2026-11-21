@@ -235,6 +235,21 @@ export function huecosRejilla(
   return celdas;
 }
 
+/** La categoría en la que más se repite un importe exacto, para ofrecerla si se escribe antes de elegir. Mismas reglas que `importesHabituales`. */
+export function categoriaPorImporte(movimientos: Movimiento[], tipo: Tipo, centimos: number): string | null {
+  const usos = new Map<string, number>();
+  movimientos
+    .filter(
+      (m) =>
+        m.tipo === tipo && m.importe_centimos === centimos && !m.recurrente_id && m.pagado_centimos === null,
+    )
+    .sort((a, b) => b.fecha.localeCompare(a.fecha))
+    .slice(0, MOVIMIENTOS_RECIENTES)
+    .forEach((m) => usos.set(m.categoria_id, (usos.get(m.categoria_id) ?? 0) + 1));
+  const [primera] = [...usos].filter(([, n]) => n >= USOS_MINIMOS).sort((a, b) => b[1] - a[1]);
+  return primera?.[0] ?? null;
+}
+
 /** Lo que más se repite en una categoría, en céntimos: a igualdad, lo más reciente. Sin recurrentes ni gastos con parte, porque ahí el importe no es lo que se teclea. */
 export function importesHabituales(movimientos: Movimiento[], categoriaId: string, cuantos = 2): number[] {
   const usos = new Map<number, number>();

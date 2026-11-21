@@ -23,6 +23,11 @@ export function parsearImporte(texto: string): number | null {
   return centimos <= MAX_CENTIMOS ? centimos : null;
 }
 
+/** Tu parte de un pago a partes iguales, redondeada al céntimo: 10,00 € entre 3 son 3,33 €. */
+export function parteEntre(centimos: number, personas: number): number {
+  return Math.round(centimos / personas);
+}
+
 /** Céntimos a texto editable sin símbolo: 1250 -> "12,50". */
 export function centimosATexto(centimos: number): string {
   const signo = centimos < 0 ? '-' : '';

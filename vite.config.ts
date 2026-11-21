@@ -1,8 +1,19 @@
 import react from '@vitejs/plugin-react';
+import { execSync } from 'node:child_process';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// El commit publicado: Ajustes lo enseña para saber qué versión tiene cada uno.
+function version(): string {
+  try {
+    return execSync('git rev-parse --short HEAD').toString().trim();
+  } catch {
+    return 'desconocida';
+  }
+}
+
 export default defineConfig({
+  define: { 'import.meta.env.VITE_VERSION': JSON.stringify(version()) },
   plugins: [
     react(),
     VitePWA({

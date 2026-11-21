@@ -15,10 +15,11 @@ import {
   formatearEuros,
   importeParaVer,
   parsearImporte,
+  parteEntre,
   teclearImporte,
 } from '../lib/importes';
 import { describirApunte, guardarRejilla, leerRejilla } from '../lib/cola';
-import { huecosRejilla, importesHabituales } from '../lib/resumen';
+import { categoriaPorImporte, huecosRejilla, importesHabituales } from '../lib/resumen';
 import {
   type Categoria,
   type DatosMovimiento,
@@ -192,6 +193,10 @@ export function FormularioMovimiento({
 
   const habituales = !inicial && !total && categoriaId ? importesHabituales(movimientos, categoriaId) : [];
   const totalCentimos = parsearImporte(total) ?? 0;
+  const sugerida =
+    !inicial && !categoriaId && !dividido && totalCentimos
+      ? porId.get(categoriaPorImporte(movimientos, tipo, totalCentimos) ?? '')
+      : undefined;
   const parteCentimos = parsearImporte(miParte);
   const parteMayor = dividido && parteCentimos !== null && parteCentimos > totalCentimos;
   const parteCuenta = dividido && parteCentimos !== null && parteCentimos < totalCentimos;
@@ -265,6 +270,8 @@ export function FormularioMovimiento({
       // Se apunta ya: la animación solo retrasa lo que se ve, nunca lo que se guarda.
       const id = onApuntar!(datos).id;
       refApuntadoEn.current = Date.now();
+      // Un toque corto confirma sin mirar. Sigue el ajuste de animaciones; iOS no vibra.
+      if (!sinMovimiento()) navigator.vibrate?.(10);
       setAnuncio(`Apuntado: ${formatearEuros(importe)} en ${nombreCategoria}`);
       const vaciar = () => {
         refVolando.current = false;
@@ -540,6 +547,13 @@ export function FormularioMovimiento({
             ))}
           </div>
         )}
+        {sugerida && (
+          <div className="habituales" role="group" aria-label="Categoría habitual con este importe">
+            <button type="button" onClick={() => elegirCategoria(sugerida.id)}>
+              {sugerida.nombre}
+            </button>
+          </div>
+        )}
         <div className="subcategorias" role="group" aria-label="Subcategoría">
           {subsDeCategoria.map((s) => (
             <button
@@ -638,6 +652,22 @@ export function FormularioMovimiento({
                 <input type="checkbox" checked={dividido} onChange={(e) => setDividido(e.target.checked)} />
                 Pagué de más y me devuelven parte
               </label>
+              {dividido && totalCentimos > 0 && (
+                <div className="habituales dividir" role="group" aria-label="Dividir a partes iguales">
+                  <span aria-hidden="true">Entre</span>
+                  {[2, 3, 4, 5, 6].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      aria-label={`Entre ${n}`}
+                      aria-pressed={parteCentimos === parteEntre(totalCentimos, n)}
+                      onClick={() => setMiParte(centimosATexto(parteEntre(totalCentimos, n)))}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              )}
               {dividido && (
                 <label className="campo">
                   Mi parte en euros

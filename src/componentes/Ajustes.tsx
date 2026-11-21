@@ -170,6 +170,7 @@ export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
               </button>
             </li>
           </ul>
+          <p className="ayuda">Versión {import.meta.env.VITE_VERSION}</p>
         </section>
       </div>
       {error && (

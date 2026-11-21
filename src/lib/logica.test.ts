@@ -30,7 +30,14 @@ import {
 } from './fechas';
 import { agruparPorDia, filtrarHistorial } from './historial';
 import { claveIcono } from './iconos';
-import { centimosATexto, formatearEuros, importeParaVer, parsearImporte, teclearImporte } from './importes';
+import {
+  centimosATexto,
+  formatearEuros,
+  importeParaVer,
+  parsearImporte,
+  parteEntre,
+  teclearImporte,
+} from './importes';
 import { diaTrasEditar, fechaEnMes, movimientosDeRegla, ocurrenciasPendientes } from './recurrentes';
 import {
   categoriasFrecuentes,
@@ -38,6 +45,7 @@ import {
   finVentana,
   gastosMesAnterior,
   gastosPorCategoria,
+  categoriaPorImporte,
   huecosRejilla,
   importesHabituales,
   ordenarCategorias,
@@ -698,6 +706,39 @@ describe('importesHabituales', () => {
       ...veces(300, 3, { pagado_centimos: 600 }),
     ];
     expect(importesHabituales(movs, 'c1')).toEqual([]);
+  });
+});
+
+describe('categoriaPorImporte', () => {
+  const veces = (categoria_id: string, n: number, p: Partial<Movimiento> = {}) =>
+    Array.from({ length: n }, () => mov({ categoria_id, importe_centimos: 240, ...p }));
+
+  it('elige la categoría donde más se repite el importe y pide al menos dos', () => {
+    expect(categoriaPorImporte([...veces('c1', 2), ...veces('c2', 3)], 'gasto', 240)).toBe('c2');
+    expect(categoriaPorImporte(veces('c1', 1), 'gasto', 240)).toBeNull();
+  });
+
+  it('a igualdad prefiere la más reciente', () => {
+    const movs = [...veces('c1', 2, { fecha: '2026-10-01' }), ...veces('c2', 2, { fecha: '2026-11-01' })];
+    expect(categoriaPorImporte(movs, 'gasto', 240)).toBe('c2');
+  });
+
+  it('ignora otro importe, otro tipo, recurrentes y gastos con parte', () => {
+    const movs = [
+      ...veces('c1', 3, { importe_centimos: 250 }),
+      ...veces('c3', 3, { tipo: 'ingreso' }),
+      ...veces('c1', 3, { recurrente_id: 'r1' }),
+      ...veces('c1', 3, { pagado_centimos: 480 }),
+    ];
+    expect(categoriaPorImporte(movs, 'gasto', 240)).toBeNull();
+  });
+});
+
+describe('parteEntre', () => {
+  it('divide a partes iguales y redondea al céntimo', () => {
+    expect(parteEntre(4800, 4)).toBe(1200);
+    expect(parteEntre(1000, 3)).toBe(333);
+    expect(parteEntre(1000, 6)).toBe(167);
   });
 });
 

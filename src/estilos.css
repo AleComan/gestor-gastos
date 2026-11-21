@@ -841,6 +841,22 @@ body:has(.pagina-login) {
   flex: none;
   accent-color: var(--accion);
 }
+.dividir {
+  align-items: center;
+  min-height: 44px;
+}
+.dividir span {
+  color: var(--lapiz);
+  font-size: var(--t-fila);
+}
+.dividir button {
+  align-self: stretch;
+}
+.dividir button[aria-pressed='true'] {
+  font-weight: 700;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
 
 .boton {
   min-height: 48px;
