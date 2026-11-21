@@ -52,7 +52,7 @@ Otras apps (Ajustes de iOS, Things, Bear, apps de banco) ponen arriba lo que se 
 - [x] 9. Tests que faltan para las funciones puras del inventario. — hecho cuando: pasan y cubren casos borde (fin de mes, céntimos, vacío).
 - [x] 10. Errores reales: cada uno con un test que falla antes del arreglo y pasa después. Sin tocar la interfaz. — hecho cuando: tests pasan; si un arreglo cambiaría lo que ve el usuario, se marca `- [-]` y se explica aquí.
 - [x] 11. Quitar código que sobra (exports y ramas muertas). — hecho cuando: grep sin usos, tests y build pasan.
-- [ ] 12. Rellenar "Para la mañana". — hecho cuando: está escrito y el último commit hecho.
+- [x] 12. Rellenar "Para la mañana". — hecho cuando: está escrito y el último commit hecho.
 
 ### Inventario de src/lib (paso 8)
 
@@ -63,4 +63,29 @@ Otras apps (Ajustes de iOS, Things, Bear, apps de banco) ponen arriba lo que se 
 
 ## Para la mañana
 
-<Al terminar, Claude escribe aquí: qué quedó hecho, qué se saltó y por qué, qué migraciones hay que ejecutar y qué revisar primero.>
+**Hecho (los 12 pasos, 12 commits en la rama `resumen-anual-ajustes`, sin push ni deploy; `npm test` 113 tests y `npm run build` sin errores):**
+
+- **Resumen del año:** conmutador Mes / Año arriba en Resumen (`VistaAnual.tsx`, `resumenAnual` en `resumen.ts`). Año natural con flechas, frase con gasto, ingresos, ahorro y %, media mensual (solo meses empezados en el año en curso), mes más caro, 12 barras con tabla y categorías del año. Carga el año entero paginando solo al abrirlo. Cifras comprobadas en el navegador a mano con la cuenta de prueba: cuadran.
+- **Ajustes:** grupos "Cómo se ve" (muestra en vivo, modo, color principal y bolígrafos sin entrar), "Tu libreta" (Categorías, Recurrentes, Texto y movimiento, Exportar) y "Cuenta". Todas las opciones siguen y hacen lo mismo. Capturas en claro y oscuro hechas. `DESIGN.md` actualizado.
+- **src/lib:** tests nuevos (fechas, datos y rejilla guardados, tema), `nombreDelTema` borrada (código muerto), cuatro exports que solo se usaban dentro de su archivo ya no se exportan.
+
+**Cambios de comportamiento que debes saber:**
+
+- `parsearImporte` ahora rechaza `0,125` y `0.500`. Antes los leía como 125 € y 500 €. Si lo escribes en un campo de importe, sale el aviso de importe no válido.
+- "Personalización" se llama ahora "Texto y movimiento" y solo guarda tamaño de letra, esquinas y animaciones; modo, color y bolígrafos están en la pantalla principal. "Restablecer" pasó a "Restablecer toda la personalización" (sigue restableciendo todo).
+
+**Revisar primero:**
+
+1. Vista del año: solo la vi leyendo texto, sin captura. Mira el gráfico de 12 barras en claro, oscuro y con un mes más caro.
+2. Ajustes en el móvil real (Safari): círculo del tema al tocar las muestras pequeñas y gesto atrás.
+3. La vista del año no abre Historial al tocar una categoría (no lo pediste; Historial filtra por mes).
+
+**No hecho / no comprobado:**
+
+- Año sin datos y años anteriores: cubiertos con tests, no vistos en pantalla.
+- Navegación con teclado y foco en Ajustes no probados a mano (reusa los estilos de siempre).
+- `.impeccable/design.json` está desfasado respecto a DESIGN.md; falta `/impeccable document`.
+
+**Datos de prueba:** la cuenta `prueba@example.com` tiene 8 movimientos inventados de 2026 (descripción "prueba"). Bórralos si molestan. No hay migraciones nuevas.
+
+**Aviso:** el Vite del puerto 5173 ya estaba arrancado antes (de otra sesión); el panel lo usó. El que arranqué yo en 5174 lo paré.
