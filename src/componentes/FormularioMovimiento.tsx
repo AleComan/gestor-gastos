@@ -19,6 +19,7 @@ import {
   teclearImporte,
 } from '../lib/importes';
 import { describirApunte, guardarRejilla, leerRejilla } from '../lib/cola';
+import { interpretarTexto, type Precarga } from '../lib/interpretar';
 import { ayerSinApuntar, categoriaPorImporte, huecosRejilla, importesHabituales } from '../lib/resumen';
 import {
   type Categoria,
@@ -39,6 +40,7 @@ import {
   IconoCalendario,
   IconoCategoria,
   IconoCerrar,
+  IconoMicro,
   IconoPapelera,
   IconoSiguiente,
   IconoTodas,
@@ -54,6 +56,28 @@ const AUSENCIA_VUELVE_A_HOY_MS = 5 * 60 * 1000;
 // Lo que dura el tachado al deshacer, igual que `--normal`.
 const TACHAR_MS = 400;
 
+// El reconocimiento de voz del navegador: Chrome lo tiene con prefijo y TypeScript aún no trae sus tipos.
+interface Reconocedor {
+  lang: string;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((e: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+}
+const ventanaVoz = window as unknown as {
+  SpeechRecognition?: new () => Reconocedor;
+  webkitSpeechRecognition?: new () => Reconocedor;
+};
+const Reconocimiento = ventanaVoz.SpeechRecognition ?? ventanaVoz.webkitSpeechRecognition;
+
+const ERRORES_DICTADO: Record<string, string> = {
+  'not-allowed': 'La app no tiene permiso para usar el micrófono.',
+  'service-not-allowed': 'La app no tiene permiso para usar el micrófono.',
+  network: 'Dictar necesita conexión.',
+  'no-speech': 'No se ha oído nada. Vuelve a probar.',
+};
+
 interface Props {
   categorias: Categoria[];
   subcategorias: Subcategoria[];
@@ -67,6 +91,8 @@ interface Props {
   /** Lo apuntado que aún no se ha subido, con lo que hay que contar en su fila. */
   pendientes?: Map<string, string>;
   inicial?: Movimiento;
+  /** Lo que llega de un enlace, una pegatina NFC o algo compartido desde otra app: se rellena al abrir. */
+  precarga?: Precarga | null;
   /** Los avisos de la app: esta pantalla no se desplaza, así que tienen que ir dentro. */
   avisos?: ReactNode;
   onGuardado: () => void;
@@ -88,6 +114,7 @@ export function FormularioMovimiento({
   dia,
   pendientes = new Map(),
   inicial,
+  precarga,
   avisos,
   onGuardado,
   onApuntar,
@@ -98,19 +125,28 @@ export function FormularioMovimiento({
   onEditar,
   onAjustes,
 }: Props) {
-  const [tipo, setTipo] = useState<Tipo>(inicial?.tipo ?? 'gasto');
+  const categoriaPrecargada = categorias.find((c) => c.id === precarga?.categoriaId);
+  const [tipo, setTipo] = useState<Tipo>(inicial?.tipo ?? categoriaPrecargada?.tipo ?? 'gasto');
   const [total, setTotal] = useState(() =>
-    inicial ? centimosATexto(inicial.pagado_centimos ?? inicial.importe_centimos) : '',
+    inicial
+      ? centimosATexto(inicial.pagado_centimos ?? inicial.importe_centimos)
+      : precarga?.centimos
+        ? centimosATexto(precarga.centimos)
+        : '',
   );
   const [dividido, setDividido] = useState(inicial?.pagado_centimos != null);
   const [miParte, setMiParte] = useState(() =>
     inicial?.pagado_centimos != null ? centimosATexto(inicial.importe_centimos) : '',
   );
-  const [categoriaId, setCategoriaId] = useState(inicial?.categoria_id ?? '');
+  const [categoriaId, setCategoriaId] = useState(inicial?.categoria_id ?? categoriaPrecargada?.id ?? '');
   const [subcategoriaId, setSubcategoriaId] = useState(inicial?.subcategoria_id ?? '');
-  const [tipoGasto, setTipoGasto] = useState<TipoGasto | null>(inicial?.tipo_gasto ?? null);
+  const [tipoGasto, setTipoGasto] = useState<TipoGasto | null>(
+    inicial ? inicial.tipo_gasto : (categoriaPrecargada?.tipo_gasto_defecto ?? null),
+  );
   const [fecha, setFecha] = useState(inicial?.fecha ?? dia ?? hoy());
-  const [descripcion, setDescripcion] = useState(inicial?.descripcion ?? '');
+  const [descripcion, setDescripcion] = useState(inicial?.descripcion ?? precarga?.nota ?? '');
+  const [escuchando, setEscuchando] = useState(false);
+  const refReconocedor = useRef<Reconocedor | null>(null);
   const [hoja, setHoja] = useState<'categorias' | 'detalles' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -330,6 +366,45 @@ export function FormularioMovimiento({
     }
   }
 
+  /** Rellena lo que se haya entendido de una frase dictada; lo demás se queda como estaba. */
+  function aplicar(p: Precarga) {
+    const categoria = porId.get(p.categoriaId ?? '');
+    if (categoria) {
+      if (categoria.tipo !== tipo) {
+        setTipo(categoria.tipo);
+        setDividido(false);
+      }
+      setSubcategoriaId('');
+      if (categoria.tipo === 'gasto') setTipoGasto(categoria.tipo_gasto_defecto);
+      setCategoriaId(categoria.id);
+    }
+    if (p.centimos) {
+      setTotal(centimosATexto(p.centimos));
+      setTecleo((n) => n + 1);
+    }
+    if (p.nota) setDescripcion(p.nota);
+  }
+
+  function dictar() {
+    if (escuchando) return refReconocedor.current?.stop();
+    const reconocedor = new Reconocimiento!();
+    reconocedor.lang = 'es-ES';
+    reconocedor.onresult = (e) => {
+      const texto = e.results[0][0].transcript;
+      const entendido = interpretarTexto(texto, categorias);
+      if (!entendido.centimos && !entendido.categoriaId) setError(`No he entendido «${texto}».`);
+      else aplicar(entendido);
+    };
+    reconocedor.onerror = (e) => {
+      if (e.error !== 'aborted') setError(ERRORES_DICTADO[e.error] ?? 'No se ha podido dictar.');
+    };
+    reconocedor.onend = () => setEscuchando(false);
+    refReconocedor.current = reconocedor;
+    setError(null);
+    setEscuchando(true);
+    reconocedor.start();
+  }
+
   /** El botón dice lo que falta; tocarlo sacude lo que hay que rellenar. */
   function avisarFalta() {
     setSacudir(
@@ -437,6 +512,12 @@ export function FormularioMovimiento({
       <div className="apuntar-avisos">
         {avisos}
         {error && <AvisoError onCerrar={() => setError(null)}>{error}</AvisoError>}
+        {escuchando && (
+          <p className="ayuda" role="status">
+            Escuchando… Di el importe y la categoría, como «12,50 en restaurantes». El audio lo procesa
+            Google.
+          </p>
+        )}
       </div>
 
       {inicial ? (
@@ -501,6 +582,17 @@ export function FormularioMovimiento({
         data-sacudir={sacudir === 'importe'}
         onAnimationEnd={pararSacudida}
       >
+        {!inicial && Reconocimiento && (
+          <button
+            type="button"
+            className="boton-icono dictar"
+            aria-label={escuchando ? 'Dejar de escuchar' : 'Dictar el gasto'}
+            aria-pressed={escuchando}
+            onClick={dictar}
+          >
+            <IconoMicro />
+          </button>
+        )}
         {dividido && <span className="importe-etiqueta">Lo que pagaste</span>}
         <output aria-label={dividido ? 'Lo que pagaste, en euros' : 'Importe en euros'}>
           {total ? (

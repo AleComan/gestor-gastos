@@ -2539,3 +2539,31 @@ body:has(.pagina-login) {
     padding-block: 4px;
   }
 }
+
+/* El micrófono, a la izquierda del importe, que se alinea a la derecha. */
+.dictar {
+  align-self: center;
+  margin: 0 auto 0 -12px;
+  color: var(--lapiz);
+}
+.dictar[aria-pressed='true'] {
+  color: var(--accion);
+}
+
+.propuestas {
+  margin-top: 24px;
+}
+.propuestas h3 {
+  margin: 0 0 4px;
+}
+
+.viaje-resumen .lectura {
+  margin: 0 0 8px;
+}
+.viaje-categoria {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: var(--t-fila);
+}

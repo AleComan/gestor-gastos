@@ -12,7 +12,7 @@ interface Filtros {
 }
 
 /** Sin mayúsculas ni acentos, para que "cafe" encuentre "Cafés". */
-function normalizar(texto: string): string {
+export function normalizar(texto: string): string {
   return texto
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')

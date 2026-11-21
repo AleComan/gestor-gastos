@@ -19,6 +19,15 @@ export interface Categoria {
   tope_centimos: number | null;
 }
 
+/** Un viaje: lo gastado en él son los gastos de sus fechas, sin recurrentes. */
+export interface Viaje {
+  id: string;
+  nombre: string;
+  desde: string;
+  /** Sin fecha de vuelta, sigue en curso. */
+  hasta: string | null;
+}
+
 /** Una nota libre para un mes, como "mudanza". */
 export interface NotaMes {
   /** Como "2026-11". */

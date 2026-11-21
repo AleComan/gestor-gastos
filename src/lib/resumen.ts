@@ -1,5 +1,5 @@
 import { diaAnterior, diasDelMes, mesDe, sumarMeses } from './fechas';
-import type { Categoria, Movimiento, Tipo } from './tipos';
+import type { Categoria, Movimiento, Tipo, Viaje } from './tipos';
 
 export const MESES_EVOLUCION = 6;
 
@@ -462,3 +462,29 @@ export function cierreMes(movimientos: Movimiento[], categorias: Categoria[], me
 
 /** El cierre del mes pasado se ofrece durante la primera semana del mes. */
 export const DIAS_CIERRE = 7;
+
+export interface GastoViaje {
+  total: number;
+  dias: number;
+  porCategoria: GastoCategoria[];
+}
+
+/** Lo gastado en un viaje: los gastos de sus fechas, sin recurrentes. Si sigue en curso, hasta hoy. */
+export function gastoDeViaje(
+  movimientos: Movimiento[],
+  categorias: Categoria[],
+  viaje: Viaje,
+  hoy: string,
+): GastoViaje {
+  const hasta = viaje.hasta ?? hoy;
+  const delViaje = movimientos.filter(
+    (m) => m.tipo === 'gasto' && !m.recurrente_id && m.fecha >= viaje.desde && m.fecha <= hasta,
+  );
+  const porCategoria = gastosPorCategoria(delViaje, categorias, '');
+  const dias = Math.round((diaADate(hasta).getTime() - diaADate(viaje.desde).getTime()) / 86_400_000) + 1;
+  return { total: porCategoria.reduce((t, g) => t + g.total, 0), dias: Math.max(dias, 1), porCategoria };
+}
+
+function diaADate(fecha: string): Date {
+  return new Date(Number(fecha.slice(0, 4)), Number(fecha.slice(5, 7)) - 1, Number(fecha.slice(8, 10)));
+}

@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import type { Copia } from './copia';
 import { mensajeError } from './errores';
 import { hoy } from './fechas';
 import { movimientosDeRegla, ocurrenciasPendientes } from './recurrentes';
@@ -9,6 +10,7 @@ import type {
   Movimiento,
   NotaMes,
   Recurrente,
+  Viaje,
   Subcategoria,
   Tipo,
   TipoGasto,
@@ -218,5 +220,52 @@ export async function guardarNota(mes: string, texto: string): Promise<void> {
 
 export async function borrarNota(mes: string): Promise<void> {
   const { error } = await supabase.from('notas_mes').delete().eq('mes', mes);
+  comprobar(error);
+}
+
+const FILAS_POR_SUBIDA = 500;
+
+/**
+ * Sube una copia con `upsert` por id: lo que ya existe se actualiza y lo que falta se crea, así que repetirla no
+ * duplica nada. Lo que tengas y no esté en la copia se queda. Va en orden, para que cada fila encuentre aquello
+ * a lo que apunta. Si una copia es de otra cuenta, sus ids chocan con filas que RLS no deja tocar y falla.
+ */
+export async function restaurarCopia(copia: Copia): Promise<void> {
+  const pasos: [string, object[], string][] = [
+    ['categorias', copia.categorias, 'id'],
+    ['subcategorias', copia.subcategorias, 'id'],
+    ['recurrentes', copia.recurrentes, 'id'],
+    ['movimientos', copia.movimientos, 'id'],
+    ['notas_mes', copia.notas, 'user_id,mes'],
+    ['viajes', copia.viajes, 'id'],
+  ];
+  for (const [tabla, filas, conflicto] of pasos) {
+    for (let i = 0; i < filas.length; i += FILAS_POR_SUBIDA) {
+      const { error } = await supabase
+        .from(tabla)
+        .upsert(filas.slice(i, i + FILAS_POR_SUBIDA), { onConflict: conflicto });
+      comprobar(error);
+    }
+  }
+}
+
+export async function cargarViajes(): Promise<Viaje[]> {
+  const { data, error } = await supabase
+    .from('viajes')
+    .select('id,nombre,desde,hasta')
+    .order('desde', { ascending: false });
+  comprobar(error);
+  return data as Viaje[];
+}
+
+export async function guardarViaje(datos: Omit<Viaje, 'id'>, id?: string): Promise<void> {
+  const { error } = id
+    ? await supabase.from('viajes').update(datos).eq('id', id)
+    : await supabase.from('viajes').insert(datos);
+  comprobar(error);
+}
+
+export async function borrarViaje(id: string): Promise<void> {
+  const { error } = await supabase.from('viajes').delete().eq('id', id);
   comprobar(error);
 }

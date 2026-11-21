@@ -17,6 +17,14 @@ export function IconoMas() {
   );
 }
 
+export function IconoMicro() {
+  return (
+    <Icono>
+      <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6" />
+    </Icono>
+  );
+}
+
 export function IconoBuscar() {
   return (
     <Icono>

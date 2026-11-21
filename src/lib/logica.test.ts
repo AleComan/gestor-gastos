@@ -40,13 +40,22 @@ import {
   parteEntre,
   teclearImporte,
 } from './importes';
-import { diaTrasEditar, fechaEnMes, movimientosDeRegla, ocurrenciasPendientes } from './recurrentes';
+import {
+  diaTrasEditar,
+  fechaEnMes,
+  movimientosDeRegla,
+  ocurrenciasPendientes,
+  sugerirRecurrentes,
+} from './recurrentes';
+import { importeEnTexto, interpretarTexto, precargaDeEnlace } from './interpretar';
+import { leerCopia } from './copia';
 import {
   ayerSinApuntar,
   calendarioMes,
   categoriasFrecuentes,
   cierreMes,
   evolucion,
+  gastoDeViaje,
   finVentana,
   gastosMesAnterior,
   gastosPorCategoria,
@@ -1100,5 +1109,159 @@ describe('cierreMes', () => {
     expect(c.primeras.map((p) => p.categoria.id)).toEqual(['c2', 'c1', 'c4']);
     expect(c.mayor?.descripcion).toBe('Cena');
     expect(c.sinGastar).toBe(29);
+  });
+});
+
+describe('importeEnTexto', () => {
+  it('lee importes con coma, punto, miles y símbolo delante o detrás', () => {
+    expect(importeEnTexto('12,50')?.centimos).toBe(1250);
+    expect(importeEnTexto('12.5 €')?.centimos).toBe(1250);
+    expect(importeEnTexto('€12.50')?.centimos).toBe(1250);
+    expect(importeEnTexto('1.234,56 EUR')?.centimos).toBe(123456);
+    expect(importeEnTexto('nada que leer')).toBeNull();
+  });
+
+  it('prefiere el que lleva moneda: el de un justificante, no el de la fecha', () => {
+    expect(importeEnTexto('Bizum del 3/11 a Pepe: 12,50 € por la cena')?.centimos).toBe(1250);
+  });
+
+  it('entiende céntimos sueltos tras "euros" o "con", pero no un número suelto', () => {
+    expect(importeEnTexto('12 euros con 50')).toEqual({ centimos: 1250, trozo: '12 euros con 50' });
+    expect(importeEnTexto('12 euros 5 céntimos')?.centimos).toBe(1205);
+    expect(importeEnTexto('12 con 50 de cena')?.centimos).toBe(1250);
+    expect(importeEnTexto('12 50')?.centimos).toBe(1200);
+  });
+});
+
+describe('interpretarTexto', () => {
+  const cafes: Categoria = { ...comida, id: 'c4', nombre: 'Cafés' };
+  const categorias = [comida, super_, nomina, cafes];
+
+  it('saca importe, categoría y deja el resto como nota', () => {
+    expect(interpretarTexto('12,50 cena con Marta en restaurantes', categorias)).toEqual({
+      centimos: 1250,
+      categoriaId: 'c1',
+      nota: 'Cena con Marta en restaurantes',
+    });
+  });
+
+  it('encuentra la categoría en singular y sin acentos, y no repite su nombre como nota', () => {
+    expect(interpretarTexto('un cafe 2,40', categorias).categoriaId).toBe('c4');
+    expect(interpretarTexto('2,40 cafés', categorias).nota).toBeNull();
+  });
+
+  it('sin importe ni categoría no rellena nada', () => {
+    expect(interpretarTexto('hola', categorias)).toEqual({ centimos: null, categoriaId: null, nota: 'Hola' });
+  });
+});
+
+describe('precargaDeEnlace', () => {
+  it('un enlace con categoría por nombre e importe', () => {
+    const p = precargaDeEnlace(new URLSearchParams('categoria=supermercado&importe=3,20'), [comida, super_]);
+    expect(p).toEqual({ centimos: 320, categoriaId: 'c2', nota: null });
+  });
+
+  it('de algo compartido solo usa importe y categoría', () => {
+    const p = precargaDeEnlace(new URLSearchParams('text=Has pagado 45,00 € en Restaurantes'), [comida]);
+    expect(p).toEqual({ centimos: 4500, categoriaId: 'c1', nota: null });
+  });
+
+  it('sin parámetros no hay precarga', () => {
+    expect(precargaDeEnlace(new URLSearchParams(''), [comida])).toBeNull();
+  });
+});
+
+describe('sugerirRecurrentes', () => {
+  const gym = (fecha: string, p: Partial<Movimiento> = {}) =>
+    mov({ fecha, categoria_id: 'c2', importe_centimos: 3500, descripcion: 'Gimnasio', ...p });
+  const tresMeses = [gym('2026-08-05'), gym('2026-09-04'), gym('2026-10-06')];
+
+  it('propone lo que se repite una vez al mes, el mismo día más o menos', () => {
+    const [s] = sugerirRecurrentes(tresMeses, [], '2026-11-02');
+    expect(s).toMatchObject({
+      categoria_id: 'c2',
+      importe_centimos: 3500,
+      dia_del_mes: 6,
+      proxima: '2026-11-06',
+    });
+  });
+
+  it('empieza el mes que viene si este ya está apuntado o si el día ya ha pasado', () => {
+    expect(sugerirRecurrentes([...tresMeses, gym('2026-11-05')], [], '2026-11-08')[0].proxima).toBe(
+      '2026-12-06',
+    );
+    expect(sugerirRecurrentes(tresMeses, [], '2026-11-20')[0].proxima).toBe('2026-12-06');
+  });
+
+  it('no propone lo diario, lo que baila mucho de día, lo que falta un mes ni lo que ya tiene regla', () => {
+    expect(sugerirRecurrentes([...tresMeses, gym('2026-09-20')], [], '2026-11-02')).toEqual([]);
+    expect(
+      sugerirRecurrentes([gym('2026-08-01'), gym('2026-09-15'), gym('2026-10-01')], [], '2026-11-02'),
+    ).toEqual([]);
+    expect(sugerirRecurrentes(tresMeses.slice(1), [], '2026-11-02')).toEqual([]);
+    const regla = {
+      id: 'r1',
+      tipo: 'gasto' as const,
+      categoria_id: 'c2',
+      importe_centimos: 3500,
+      descripcion: null,
+      tipo_gasto: null,
+      subcategoria_id: null,
+      dia_del_mes: 5,
+      proxima: '2026-11-05',
+      activa: true,
+    };
+    expect(sugerirRecurrentes(tresMeses, [regla], '2026-11-02')).toEqual([]);
+  });
+});
+
+describe('leerCopia', () => {
+  const copia = {
+    app: 'libreta',
+    version: 1,
+    creada: '2026-11-21',
+    categorias: [{ ...comida, user_id: 'de-otra-persona' }],
+    subcategorias: [],
+    recurrentes: [],
+    movimientos: [mov({ id: 'm1' })],
+    notas: [{ mes: '2026-10', texto: 'Boda' }],
+    viajes: [],
+  };
+
+  it('se queda solo con las columnas conocidas, sin user_id', () => {
+    const leida = leerCopia(JSON.stringify(copia));
+    expect(leida.categorias[0]).not.toHaveProperty('user_id');
+    expect(leida.categorias[0]).toMatchObject({ id: 'c1', nombre: 'Restaurantes', tope_centimos: null });
+    expect(leida.movimientos).toHaveLength(1);
+  });
+
+  it('rechaza lo que no es una copia', () => {
+    expect(() => leerCopia('no es json')).toThrow('no es una copia');
+    expect(() => leerCopia(JSON.stringify({ ...copia, app: 'otra' }))).toThrow('no es una copia');
+    expect(() => leerCopia(JSON.stringify({ ...copia, movimientos: [{ importe: 1 }] }))).toThrow(
+      'no es una copia',
+    );
+  });
+});
+
+describe('gastoDeViaje', () => {
+  const viaje = { id: 'v1', nombre: 'Lisboa', desde: '2026-09-03', hasta: '2026-09-08' };
+
+  it('suma los gastos de sus fechas sin recurrentes ni ingresos, y cuenta los días', () => {
+    const movs = [
+      mov({ fecha: '2026-09-03', importe_centimos: 1000 }),
+      mov({ fecha: '2026-09-08', categoria_id: 'c2', importe_centimos: 500 }),
+      mov({ fecha: '2026-09-05', importe_centimos: 50000, recurrente_id: 'r1' }),
+      mov({ fecha: '2026-09-05', tipo: 'ingreso', categoria_id: 'c3', importe_centimos: 9000 }),
+      mov({ fecha: '2026-09-09', importe_centimos: 700 }),
+    ];
+    const g = gastoDeViaje(movs, [comida, super_, nomina], viaje, '2026-11-21');
+    expect(g.total).toBe(1500);
+    expect(g.dias).toBe(6);
+    expect(g.porCategoria.map((p) => p.categoria.id)).toEqual(['c1', 'c2']);
+  });
+
+  it('en curso cuenta hasta hoy', () => {
+    expect(gastoDeViaje([], [comida], { ...viaje, hasta: null }, '2026-09-04').dias).toBe(2);
   });
 });

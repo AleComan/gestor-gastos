@@ -9,8 +9,16 @@ import {
 } from '../lib/api';
 import { fechaCorta, hoy } from '../lib/fechas';
 import { centimosATexto, parsearImporte } from '../lib/importes';
-import { diaTrasEditar } from '../lib/recurrentes';
-import type { Categoria, Recurrente, Subcategoria, Tipo, TipoGasto } from '../lib/tipos';
+import { diaTrasEditar, sugerirRecurrentes } from '../lib/recurrentes';
+import type {
+  Categoria,
+  DatosRecurrente,
+  Movimiento,
+  Recurrente,
+  Subcategoria,
+  Tipo,
+  TipoGasto,
+} from '../lib/tipos';
 import { BotonBorrar } from './BotonBorrar';
 import { Esqueleto, Vacio } from './Estados';
 import { FilaMovimiento } from './FilaMovimiento';
@@ -20,13 +28,16 @@ import { SelectorTipoGasto } from './SelectorTipoGasto';
 interface Props {
   categorias: Categoria[];
   subcategorias: Subcategoria[];
+  /** Los últimos meses: de ellos salen las propuestas de recurrentes. */
+  movimientos: Movimiento[];
   onCambio: () => void;
 }
 
-export function Recurrentes({ categorias, subcategorias, onCambio }: Props) {
+export function Recurrentes({ categorias, subcategorias, movimientos, onCambio }: Props) {
   const [reglas, setReglas] = useState<Recurrente[]>([]);
   const [cargando, setCargando] = useState(true);
   const [abierta, setAbierta] = useState<Recurrente | 'nueva' | null>(null);
+  const [propuesta, setPropuesta] = useState<DatosRecurrente | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const recargar = useCallback(async () => {
@@ -46,6 +57,8 @@ export function Recurrentes({ categorias, subcategorias, onCambio }: Props) {
 
   const porId = new Map(categorias.map((c) => [c.id, c]));
   const nombresSub = new Map(subcategorias.map((s) => [s.id, s.nombre]));
+  // Sin las reglas cargadas propondría alguna que ya existe.
+  const propuestas = cargando || error ? [] : sugerirRecurrentes(movimientos, reglas, hoy());
 
   return (
     <section className="tarjeta">
@@ -90,12 +103,43 @@ export function Recurrentes({ categorias, subcategorias, onCambio }: Props) {
         + Nuevo recurrente
       </button>
 
-      {abierta && (
+      {propuestas.length > 0 && (
+        <div className="propuestas">
+          <h3>Parece que se repiten cada mes</h3>
+          <p className="ayuda">
+            Los has apuntado a mano los tres últimos meses, más o menos el mismo día. Tócalos para que se
+            apunten solos.
+          </p>
+          <ul className="lista lista-filas">
+            {propuestas.map((p) => {
+              const categoria = porId.get(p.categoria_id);
+              return (
+                <li key={`${p.tipo}-${p.categoria_id}-${p.importe_centimos}`}>
+                  <FilaMovimiento
+                    icono={categoria?.icono}
+                    titulo={p.descripcion || categoria?.nombre}
+                    detalle={`Hacia el día ${p.dia_del_mes} · empezaría el ${fechaCorta(p.proxima)}`}
+                    tipo={p.tipo}
+                    centimos={p.importe_centimos}
+                    onClick={() => setPropuesta(p)}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+      {(abierta || propuesta) && (
         <FormularioRecurrente
           categorias={categorias}
           subcategorias={subcategorias}
-          inicial={abierta === 'nueva' ? undefined : abierta}
-          onCerrar={() => setAbierta(null)}
+          inicial={abierta === 'nueva' || !abierta ? undefined : abierta}
+          propuesta={propuesta ?? undefined}
+          onCerrar={() => {
+            setAbierta(null);
+            setPropuesta(null);
+          }}
           onGuardado={async () => {
             await recargar();
             onCambio();
@@ -110,18 +154,28 @@ interface PropsFormulario {
   categorias: Categoria[];
   subcategorias: Subcategoria[];
   inicial?: Recurrente;
+  /** Una regla nueva ya rellena con lo que se repite cada mes. */
+  propuesta?: DatosRecurrente;
   onCerrar: () => void;
   onGuardado: () => Promise<void>;
 }
 
-function FormularioRecurrente({ categorias, subcategorias, inicial, onCerrar, onGuardado }: PropsFormulario) {
-  const [tipo, setTipo] = useState<Tipo>(inicial?.tipo ?? 'gasto');
-  const [categoriaId, setCategoriaId] = useState(inicial?.categoria_id ?? '');
-  const [subcategoriaId, setSubcategoriaId] = useState(inicial?.subcategoria_id ?? '');
-  const [importe, setImporte] = useState(inicial ? centimosATexto(inicial.importe_centimos) : '');
-  const [fecha, setFecha] = useState(inicial?.proxima ?? hoy());
-  const [descripcion, setDescripcion] = useState(inicial?.descripcion ?? '');
-  const [tipoGasto, setTipoGasto] = useState<TipoGasto | null>(inicial?.tipo_gasto ?? null);
+function FormularioRecurrente({
+  categorias,
+  subcategorias,
+  inicial,
+  propuesta,
+  onCerrar,
+  onGuardado,
+}: PropsFormulario) {
+  const base = inicial ?? propuesta;
+  const [tipo, setTipo] = useState<Tipo>(base?.tipo ?? 'gasto');
+  const [categoriaId, setCategoriaId] = useState(base?.categoria_id ?? '');
+  const [subcategoriaId, setSubcategoriaId] = useState(base?.subcategoria_id ?? '');
+  const [importe, setImporte] = useState(base ? centimosATexto(base.importe_centimos) : '');
+  const [fecha, setFecha] = useState(base?.proxima ?? hoy());
+  const [descripcion, setDescripcion] = useState(base?.descripcion ?? '');
+  const [tipoGasto, setTipoGasto] = useState<TipoGasto | null>(base?.tipo_gasto ?? null);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   // Al guardar o cancelar la hoja baja primero; `onCerrar` llega cuando ha terminado.

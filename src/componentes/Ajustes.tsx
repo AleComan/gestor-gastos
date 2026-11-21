@@ -1,35 +1,55 @@
-import { useEffect, useState } from 'react';
-import { cargarMovimientos, supabase } from '../lib/api';
+import { useEffect, useRef, useState } from 'react';
+import {
+  cargarCategorias,
+  cargarMovimientos,
+  cargarNotas,
+  cargarRecurrentes,
+  cargarSubcategorias,
+  cargarViajes,
+  restaurarCopia,
+  supabase,
+} from '../lib/api';
 import { olvidarDatos } from '../lib/cola';
+import { type Copia, leerCopia } from '../lib/copia';
 import { generarCsv } from '../lib/csv';
-import { hoy } from '../lib/fechas';
+import { fechaCorta, hoy } from '../lib/fechas';
 import { conTransicion } from '../lib/transicion';
-import type { Categoria, Subcategoria } from '../lib/tipos';
+import type { Categoria, Movimiento, Subcategoria } from '../lib/tipos';
 import { CambiarContrasena } from './CambiarContrasena';
 import { Categorias } from './Categorias';
+import { Hoja } from './Hoja';
 import { IconoAnterior, IconoSiguiente } from './Iconos';
 import { Aspecto, Personalizacion } from './Personalizacion';
 import { Recurrentes } from './Recurrentes';
+import { Viajes } from './Viajes';
 
 interface Props {
   email: string;
   categorias: Categoria[];
   subcategorias: Subcategoria[];
+  /** Los últimos meses, para proponer recurrentes. */
+  movimientos: Movimiento[];
   onCambio: () => void;
 }
 
-type Seccion = 'categorias' | 'recurrentes' | 'personalizacion';
+type Seccion = 'categorias' | 'recurrentes' | 'viajes' | 'personalizacion';
 
 const TITULOS: Record<Seccion, string> = {
   categorias: 'Categorías',
   recurrentes: 'Recurrentes',
+  viajes: 'Viajes',
   personalizacion: 'Texto y movimiento',
 };
 
-export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
+export function Ajustes({ email, categorias, subcategorias, movimientos, onCambio }: Props) {
   const [seccion, setSeccion] = useState<Seccion | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [exportando, setExportando] = useState(false);
+  const [copiando, setCopiando] = useState(false);
+  // La copia leída del archivo, a la espera de confirmar.
+  const [restaurar, setRestaurar] = useState<Copia | null>(null);
+  const [restaurada, setRestaurada] = useState<string | null>(null);
+  const refArchivo = useRef<HTMLInputElement>(null);
   const [cambiando, setCambiando] = useState(false);
   const [cambiada, setCambiada] = useState(false);
   // La tecla atrás del móvil vuelve al menú en vez de salir de la app.
@@ -58,17 +78,69 @@ export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
     try {
       const csv = generarCsv(await cargarMovimientos(), categorias, subcategorias);
       // El BOM hace que Excel lea bien los acentos.
-      const url = URL.createObjectURL(new Blob(['﻿', csv], { type: 'text/csv;charset=utf-8' }));
-      const enlace = document.createElement('a');
-      enlace.href = url;
-      enlace.download = `gastos-${hoy()}.csv`;
-      enlace.click();
-      // Safari empieza la descarga más tarde: si se revoca enseguida, falla.
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      descargar(new Blob(['﻿', csv], { type: 'text/csv;charset=utf-8' }), `gastos-${hoy()}.csv`);
     } catch (e) {
       setError(`No se pudo exportar: ${(e as Error).message}`);
     } finally {
       setExportando(false);
+    }
+  }
+
+  async function copiar() {
+    setCopiando(true);
+    setError(null);
+    try {
+      const [cats, subs, recurrentes, movs, notas, viajes] = await Promise.all([
+        cargarCategorias(),
+        cargarSubcategorias(),
+        cargarRecurrentes(),
+        cargarMovimientos(),
+        cargarNotas(),
+        cargarViajes(),
+      ]);
+      const copia: Copia = {
+        app: 'libreta',
+        version: 1,
+        creada: hoy(),
+        categorias: cats,
+        subcategorias: subs,
+        recurrentes,
+        movimientos: movs,
+        notas,
+        viajes,
+      };
+      descargar(new Blob([JSON.stringify(copia)], { type: 'application/json' }), `libreta-${hoy()}.json`);
+    } catch (e) {
+      setError(`No se pudo hacer la copia: ${(e as Error).message}`);
+    } finally {
+      setCopiando(false);
+    }
+  }
+
+  async function elegirCopia(archivo: File | undefined) {
+    if (!archivo) return;
+    setError(null);
+    setRestaurada(null);
+    try {
+      setRestaurar(leerCopia(await archivo.text()));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  async function confirmarRestaurar() {
+    if (!restaurar) return;
+    setCopiando(true);
+    setError(null);
+    try {
+      await restaurarCopia(restaurar);
+      setRestaurada(`Restaurada la copia${restaurar.creada ? ` del ${fechaCorta(restaurar.creada)}` : ''}`);
+      onCambio();
+    } catch (e) {
+      setError(`No se pudo restaurar: ${(e as Error).message}`);
+    } finally {
+      setCopiando(false);
+      setRestaurar(null);
     }
   }
 
@@ -83,8 +155,15 @@ export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
         </div>
         {seccion === 'categorias' ? (
           <Categorias categorias={categorias} subcategorias={subcategorias} onCambio={onCambio} />
+        ) : seccion === 'viajes' ? (
+          <Viajes categorias={categorias} />
         ) : seccion === 'recurrentes' ? (
-          <Recurrentes categorias={categorias} subcategorias={subcategorias} onCambio={onCambio} />
+          <Recurrentes
+            categorias={categorias}
+            subcategorias={subcategorias}
+            movimientos={movimientos}
+            onCambio={onCambio}
+          />
         ) : (
           <Personalizacion />
         )}
@@ -125,6 +204,15 @@ export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
               </button>
             </li>
             <li>
+              <button className="ajuste" onClick={() => abrir('viajes')}>
+                <span className="ajuste-texto">
+                  Viajes
+                  <small>Cuánto has gastado en cada uno</small>
+                </span>
+                <IconoSiguiente />
+              </button>
+            </li>
+            <li>
               <button className="ajuste" onClick={() => abrir('personalizacion')}>
                 <span className="ajuste-texto">
                   Texto y movimiento
@@ -140,6 +228,33 @@ export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
                   <small>Todos tus movimientos, para abrirlos en Excel</small>
                 </span>
               </button>
+            </li>
+            <li>
+              <button className="ajuste" disabled={copiando} onClick={copiar}>
+                <span className="ajuste-texto">
+                  Copia de seguridad
+                  <small>Todo en un archivo, para guardarlo aparte</small>
+                </span>
+              </button>
+            </li>
+            <li>
+              <button className="ajuste" disabled={copiando} onClick={() => refArchivo.current?.click()}>
+                <span className="ajuste-texto">
+                  {copiando && restaurar ? 'Restaurando…' : 'Restaurar una copia'}
+                  <small>{restaurada ?? 'Sube un archivo de copia de seguridad'}</small>
+                </span>
+              </button>
+              <input
+                ref={refArchivo}
+                type="file"
+                accept="application/json,.json"
+                hidden
+                onChange={(e) => {
+                  elegirCopia(e.target.files?.[0]);
+                  // Así se puede volver a elegir el mismo archivo.
+                  e.target.value = '';
+                }}
+              />
             </li>
           </ul>
         </section>
@@ -178,6 +293,34 @@ export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
           {error}
         </p>
       )}
+      <Hoja
+        titulo={`¿Restaurar la copia${restaurar?.creada ? ` del ${fechaCorta(restaurar.creada)}` : ''}?`}
+        clase="confirmacion"
+        abierta={restaurar !== null && !copiando}
+        onCerrar={() => copiando || setRestaurar(null)}
+      >
+        {restaurar && (
+          <p className="ayuda">
+            Trae{' '}
+            {[
+              cuantos(restaurar.movimientos.length, 'movimiento'),
+              cuantos(restaurar.categorias.length, 'categoría'),
+              cuantos(restaurar.recurrentes.length, 'recurrente'),
+              cuantos(restaurar.notas.length, 'nota'),
+            ].join(', ')}{' '}
+            y {cuantos(restaurar.viajes.length, 'viaje')}. Lo que ya tengas igual se actualiza, lo que falte
+            se añade y lo que no esté en la copia se queda como está.
+          </p>
+        )}
+        <div className="fila-botones">
+          <button type="button" className="boton" onClick={() => setRestaurar(null)}>
+            Cancelar
+          </button>
+          <button type="button" className="boton boton-principal" onClick={confirmarRestaurar}>
+            Restaurar
+          </button>
+        </div>
+      </Hoja>
       {cambiando && (
         <CambiarContrasena
           email={email}
@@ -187,4 +330,19 @@ export function Ajustes({ email, categorias, subcategorias, onCambio }: Props) {
       )}
     </div>
   );
+}
+
+function descargar(contenido: Blob, nombre: string) {
+  const url = URL.createObjectURL(contenido);
+  const enlace = document.createElement('a');
+  enlace.href = url;
+  enlace.download = nombre;
+  enlace.click();
+  // Safari empieza la descarga más tarde: si se revoca enseguida, falla.
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+/** "1 nota", "3 notas". */
+function cuantos(n: number, palabra: string): string {
+  return `${n} ${palabra}${n === 1 ? '' : 's'}`;
 }

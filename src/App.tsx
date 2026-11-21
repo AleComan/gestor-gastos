@@ -34,6 +34,7 @@ import {
   usarUsuario,
 } from './lib/cola';
 import { esSinConexion } from './lib/errores';
+import { precargaDeEnlace } from './lib/interpretar';
 import { hoy, mesDe, paginasEntre, sumarMeses } from './lib/fechas';
 import { MESES_EVOLUCION, ordenarCategorias } from './lib/resumen';
 import type { Categoria, DatosMovimiento, Movimiento, NotaMes, Subcategoria } from './lib/tipos';
@@ -119,6 +120,16 @@ function Principal({ email }: { email: string }) {
   // El día del calendario de Resumen al que va Historial.
   const [irADia, setIrADia] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
+  // `?categoria=cafes&importe=2,40` o algo compartido desde otra app: rellena Apuntar una vez.
+  const [precarga] = useState(() =>
+    precargaDeEnlace(new URLSearchParams(window.location.search), leerDatos().categorias),
+  );
+
+  // La dirección vuelve a ser la de siempre: recargar no debe rellenar otra vez.
+  useEffect(() => {
+    if (window.location.search)
+      window.history.replaceState(window.history.state, '', window.location.pathname);
+  }, []);
 
   const refDia = useRef(dia);
   const refScroll = useRef(0);
@@ -467,6 +478,7 @@ function Principal({ email }: { email: string }) {
             movimientos={fusionarCola(recientes, cola)}
             pendientes={pendientes}
             dia={dia}
+            precarga={precarga}
             avisos={avisos}
             onGuardado={recargar}
             onApuntar={apuntar}
@@ -530,6 +542,7 @@ function Principal({ email }: { email: string }) {
                 email={email}
                 categorias={categorias}
                 subcategorias={subcategorias}
+                movimientos={recientes}
                 onCambio={recargar}
               />
             )}
