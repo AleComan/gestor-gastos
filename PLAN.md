@@ -63,7 +63,7 @@ Otras apps (Ajustes de iOS, Things, Bear, apps de banco) ponen arriba lo que se 
 
 ## Para la mañana
 
-**Hecho (los 12 pasos, 12 commits en la rama `resumen-anual-ajustes`, sin push ni deploy; `npm test` 113 tests y `npm run build` sin errores):**
+**Hecho (los 12 pasos, 9 commits en la rama `resumen-anual-ajustes`, sin push ni deploy; `npm test` 113 tests y `npm run build` sin errores):**
 
 - **Resumen del año:** conmutador Mes / Año arriba en Resumen (`VistaAnual.tsx`, `resumenAnual` en `resumen.ts`). Año natural con flechas, frase con gasto, ingresos, ahorro y %, media mensual (solo meses empezados en el año en curso), mes más caro, 12 barras con tabla y categorías del año. Carga el año entero paginando solo al abrirlo. Cifras comprobadas en el navegador a mano con la cuenta de prueba: cuadran.
 - **Ajustes:** grupos "Cómo se ve" (muestra en vivo, modo, color principal y bolígrafos sin entrar), "Tu libreta" (Categorías, Recurrentes, Texto y movimiento, Exportar) y "Cuenta". Todas las opciones siguen y hacen lo mismo. Capturas en claro y oscuro hechas. `DESIGN.md` actualizado.
