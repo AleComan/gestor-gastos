@@ -1,5 +1,5 @@
 import { formatearEuros } from './importes';
-import type { Categoria, DatosMovimiento, Movimiento, Subcategoria, Tipo } from './tipos';
+import type { Categoria, DatosMovimiento, Movimiento, NotaMes, Subcategoria, Tipo } from './tipos';
 
 const CLAVE_COLA = 'libreta.cola';
 const CLAVE_DATOS = 'libreta.datos';
@@ -39,6 +39,8 @@ interface DatosGuardados {
   categorias: Categoria[];
   subcategorias: Subcategoria[];
   recientes: Movimiento[];
+  /** Falta en lo guardado por versiones anteriores. */
+  notas?: NotaMes[];
 }
 
 export function leer<T>(clave: string, defecto: T): T {

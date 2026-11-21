@@ -1349,6 +1349,98 @@ body:has(.pagina-login) {
   width: 2px;
   background: var(--tinta);
 }
+/* Pasarse de un tope es un aviso, no dinero que sale. */
+.regla[data-mal='true'] .barra {
+  background: var(--aviso);
+}
+
+.nota-mes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: var(--t-fila);
+}
+.nota-mes .enlace {
+  flex: none;
+  margin-right: -8px;
+  color: var(--lapiz);
+}
+.nota-mes-nueva {
+  justify-self: start;
+  margin-left: -8px;
+  color: var(--lapiz);
+}
+.grafico-mes[data-nota='true']::after {
+  content: '';
+  display: block;
+  width: 4px;
+  height: 4px;
+  margin: 3px auto 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.cierre-datos {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.cierre-acciones {
+  display: flex;
+  justify-content: space-between;
+  margin: 4px -8px 0;
+}
+
+.calendario {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin-top: 8px;
+}
+.calendario-semana {
+  padding-bottom: 4px;
+  font-size: var(--t-micro);
+  color: var(--lapiz);
+  text-align: center;
+}
+.calendario-dia {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-barra);
+  background: none;
+  color: var(--tinta);
+  font-size: var(--t-micro);
+}
+.calendario-dia:disabled {
+  color: var(--lapiz);
+}
+.calendario-dia[data-nivel='1'] {
+  background: color-mix(in srgb, var(--gasto) 10%, transparent);
+}
+.calendario-dia[data-nivel='2'] {
+  background: color-mix(in srgb, var(--gasto) 20%, transparent);
+}
+.calendario-dia[data-nivel='3'] {
+  background: color-mix(in srgb, var(--gasto) 30%, transparent);
+}
+.calendario-dia[data-nivel='4'] {
+  background: color-mix(in srgb, var(--gasto) 40%, transparent);
+  font-weight: 700;
+}
+.calendario-dia[aria-current='date'] {
+  outline: 1.5px solid var(--tinta);
+  outline-offset: -1.5px;
+}
+
+/* Al llegar desde el calendario, el día no queda bajo el selector de mes. */
+.historial-seccion {
+  scroll-margin-top: calc(env(safe-area-inset-top) + 64px);
+}
 
 .leyenda {
   display: flex;

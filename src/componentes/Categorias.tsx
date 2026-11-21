@@ -7,6 +7,7 @@ import {
   crearSubcategoria,
 } from '../lib/api';
 import { CLAVES_ICONO, type ClaveIcono, claveIcono, ICONOS } from '../lib/iconos';
+import { centimosATexto, parsearImporte } from '../lib/importes';
 import type { Categoria, Subcategoria, Tipo, TipoGasto } from '../lib/tipos';
 import { BotonBorrar } from './BotonBorrar';
 import { Hoja } from './Hoja';
@@ -83,6 +84,7 @@ function FormularioCategoria({
   const [nombre, setNombre] = useState(inicial?.nombre ?? '');
   const [icono, setIcono] = useState<ClaveIcono>(claveIcono(inicial?.icono ?? ''));
   const [tipoGasto, setTipoGasto] = useState<TipoGasto | null>(inicial?.tipo_gasto_defecto ?? null);
+  const [tope, setTope] = useState(inicial?.tope_centimos ? centimosATexto(inicial.tope_centimos) : '');
   // Las subcategorías se aplican al guardar, como lo demás: Cancelar no deja nada hecho.
   const [altas, setAltas] = useState<string[]>([]);
   const [bajas, setBajas] = useState<string[]>([]);
@@ -94,12 +96,16 @@ function FormularioCategoria({
     const limpio = nombre.trim();
     if (!limpio) return setError('Escribe un nombre.');
     const defecto = tipo === 'gasto' ? tipoGasto : null;
+    const topeCentimos = tipo === 'gasto' && tope.trim() ? parsearImporte(tope) : null;
+    if (topeCentimos === 0 || (tope.trim() && tipo === 'gasto' && topeCentimos === null)) {
+      return setError('Escribe el tope como 120 o 120,50, o déjalo vacío.');
+    }
 
     setEnviando(true);
     setError(null);
     try {
-      if (inicial) await actualizarCategoria(inicial.id, limpio, icono, defecto);
-      else await crearCategoria(limpio, tipo, icono, defecto);
+      if (inicial) await actualizarCategoria(inicial.id, limpio, icono, defecto, topeCentimos);
+      else await crearCategoria(limpio, tipo, icono, defecto, topeCentimos);
       // Primero las bajas, para poder quitar un nombre y volver a añadirlo. Si algo falla, lo ya hecho sale
       // de la lista y reintentar no lo repite.
       for (const id of bajas) {
@@ -167,6 +173,20 @@ function FormularioCategoria({
             onCambio={setTipoGasto}
             etiqueta="Tipo de gasto habitual (se rellena al apuntar)"
           />
+        )}
+        {tipo === 'gasto' && (
+          <label className="campo">
+            Tope al mes en euros (opcional)
+            <input
+              inputMode="decimal"
+              placeholder="Sin tope"
+              autoComplete="off"
+              enterKeyHint="done"
+              value={tope}
+              onChange={(e) => setTope(e.target.value)}
+            />
+            <span className="ayuda">Resumen te dirá cuánto llevas de él.</span>
+          </label>
         )}
         {error && (
           <p className="aviso aviso-error" role="alert">

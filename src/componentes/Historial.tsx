@@ -21,6 +21,8 @@ interface Props {
   /** Si no se pudo cargar no se dice que el mes está vacío: el aviso de error ya lo cuenta. */
   fallo: boolean;
   filtro: string | null;
+  /** Al abrir, se coloca en este día. */
+  irADia?: string | null;
   onFiltro: (categoriaId: string | null) => void;
   onEditar: (m: Movimiento) => void;
   onApuntar: () => void;
@@ -38,6 +40,7 @@ export function Historial({
   cargando,
   fallo,
   filtro,
+  irADia,
   onFiltro,
   onEditar,
   onApuntar,
@@ -59,6 +62,10 @@ export function Historial({
       // Sin conexión, o si falla, se busca en lo que ya hay.
       .catch(() => setSinTodos(true));
   }, [buscando, todos, sinTodos]);
+
+  useEffect(() => {
+    if (irADia) document.getElementById(`dia-${irADia}`)?.scrollIntoView({ block: 'start' });
+  }, [irADia]);
 
   const porId = new Map(categorias.map((c) => [c.id, c]));
   const nombresSub = new Map(subcategorias.map((s) => [s.id, s.nombre]));
@@ -149,7 +156,7 @@ export function Historial({
       )}
 
       {dias.map((dia) => (
-        <section key={dia.fecha}>
+        <section key={dia.fecha} id={`dia-${dia.fecha}`} className="historial-seccion">
           <h2 className="historial-dia" style={nombreTransicion(`dia-${dia.fecha}`, animarFilas)}>
             {mesDe(dia.fecha) === mes ? diaCorto(dia.fecha) : fechaConAño(dia.fecha)}
             {dia.movimientos.length > 1 && dia.gastos > 0 && <span>−{formatearEuros(dia.gastos)}</span>}

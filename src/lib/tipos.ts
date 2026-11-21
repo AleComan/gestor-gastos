@@ -15,6 +15,15 @@ export interface Categoria {
   icono: string;
   /** Solo en gastos: el tipo que se rellena al elegir la categoría al apuntar. */
   tipo_gasto_defecto: TipoGasto | null;
+  /** Solo en gastos, y opcional: lo máximo que quieres gastar en ella cada mes. */
+  tope_centimos: number | null;
+}
+
+/** Una nota libre para un mes, como "mudanza". */
+export interface NotaMes {
+  /** Como "2026-11". */
+  mes: string;
+  texto: string;
 }
 
 export interface Subcategoria {

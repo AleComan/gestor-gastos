@@ -14,6 +14,7 @@ import {
   cargarCategorias,
   cargarMovimientos,
   borrarMovimiento,
+  cargarNotas,
   cargarSubcategorias,
   generarRecurrentes,
   registrarError,
@@ -35,7 +36,7 @@ import {
 import { esSinConexion } from './lib/errores';
 import { hoy, mesDe, paginasEntre, sumarMeses } from './lib/fechas';
 import { MESES_EVOLUCION, ordenarCategorias } from './lib/resumen';
-import type { Categoria, DatosMovimiento, Movimiento, Subcategoria } from './lib/tipos';
+import type { Categoria, DatosMovimiento, Movimiento, NotaMes, Subcategoria } from './lib/tipos';
 import { conTransicion, pasarPaginas } from './lib/transicion';
 
 type Pestana = 'apuntar' | 'historial' | 'resumen' | 'ajustes';
@@ -104,6 +105,7 @@ function Principal({ email }: { email: string }) {
   const [subcategorias, setSubcategorias] = useState<Subcategoria[]>(() => leerDatos().subcategorias);
   const [movimientos, setMovimientos] = useState<Movimiento[]>(() => leerDatos().recientes);
   const [recientes, setRecientes] = useState<Movimiento[]>(() => leerDatos().recientes);
+  const [notas, setNotas] = useState<NotaMes[]>(() => leerDatos().notas ?? []);
   const [cola, setCola] = useState<Movimiento[]>(leerCola);
   const [sinRed, setSinRed] = useState(false);
   const [cargando, setCargando] = useState(true);
@@ -114,6 +116,8 @@ function Principal({ email }: { email: string }) {
   const [rechazo, setRechazo] = useState<{ id: string; texto: string } | null>(null);
   const [editando, setEditando] = useState<Movimiento | null>(null);
   const [filtro, setFiltro] = useState<string | null>(null);
+  // El día del calendario de Resumen al que va Historial.
+  const [irADia, setIrADia] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
 
   const refDia = useRef(dia);
@@ -246,6 +250,16 @@ function Principal({ email }: { email: string }) {
     };
   }, [dia, version]);
 
+  // Aparte de la carga principal: sin notas, la app sirve igual.
+  useEffect(() => {
+    cargarNotas()
+      .then((lista) => {
+        setNotas(lista);
+        guardarDatos({ notas: lista });
+      })
+      .catch(() => {});
+  }, [version]);
+
   useEffect(() => {
     let vigente = true;
     setCargando(true);
@@ -371,10 +385,11 @@ function Principal({ email }: { email: string }) {
     recargar();
   }
 
-  function cambiarPestana(nueva: Pestana, filtroNuevo: string | null = null) {
+  function cambiarPestana(nueva: Pestana, filtroNuevo: string | null = null, dia: string | null = null) {
     function cambiar() {
       setPestana(nueva);
       setFiltro(filtroNuevo);
+      setIrADia(dia);
       refScroll.current = 0;
       window.scrollTo(0, 0);
     }
@@ -485,6 +500,7 @@ function Principal({ email }: { email: string }) {
                   cargando={cargando}
                   fallo={error !== null}
                   filtro={filtro}
+                  irADia={irADia}
                   onFiltro={setFiltro}
                   onEditar={abrirEdicion}
                   onApuntar={() => cambiarPestana('apuntar')}
@@ -494,6 +510,7 @@ function Principal({ email }: { email: string }) {
                 <Resumen
                   movimientos={fusionarCola(movimientos, cola)}
                   categorias={categorias}
+                  notas={notas}
                   mes={mes}
                   dia={dia}
                   cargando={cargando}
@@ -502,6 +519,8 @@ function Principal({ email }: { email: string }) {
                   onAnual={setAnual}
                   onMes={setMes}
                   onVerCategoria={verCategoria}
+                  onVerDia={(fecha) => cambiarPestana('historial', null, fecha)}
+                  onCambioNotas={recargar}
                   onApuntar={() => cambiarPestana('apuntar')}
                 />
               )}

@@ -377,3 +377,88 @@ export function porEncimaDeLoNormal(
     .sort((a, b) => b.diferencia - a.diferencia)
     .slice(0, POR_ENCIMA_A_LA_VISTA);
 }
+
+export interface TopeMes {
+  categoria: Categoria;
+  gastado: number;
+  tope: number;
+}
+
+/** Las categorías con tope y lo gastado en ellas en el mes, de la más cerca de pasarse a la que menos. */
+export function topesDelMes(movimientos: Movimiento[], categorias: Categoria[], mes: string): TopeMes[] {
+  const gastado = new Map(
+    gastosPorCategoria(movimientos, categorias, mes).map((g) => [g.categoria.id, g.total]),
+  );
+  return categorias
+    .filter((c) => c.tipo === 'gasto' && c.tope_centimos)
+    .map((categoria) => ({
+      categoria,
+      gastado: gastado.get(categoria.id) ?? 0,
+      tope: categoria.tope_centimos!,
+    }))
+    .sort((a, b) => b.gastado / b.tope - a.gastado / a.tope);
+}
+
+export interface DiaCalendario {
+  fecha: string;
+  /** Sin recurrentes: el alquiler no es un gasto del día a día. */
+  gastos: number;
+  /** De 0 (nada) a 4 (el día que más), en raíz cuadrada para que un gasto grande no apague los demás. */
+  nivel: number;
+  futuro: boolean;
+}
+
+export interface Calendario {
+  /** Huecos antes del día 1, con la semana empezando en lunes. */
+  hueco: number;
+  dias: DiaCalendario[];
+  /** Días ya pasados (o de hoy) sin gastos del día a día. */
+  sinGastar: number;
+}
+
+export function calendarioMes(movimientos: Movimiento[], mes: string, dia: string): Calendario {
+  const porDia = new Map<string, number>();
+  for (const m of movimientos) {
+    if (m.tipo === 'gasto' && !m.recurrente_id && mesDe(m.fecha) === mes)
+      porDia.set(m.fecha, (porDia.get(m.fecha) ?? 0) + m.importe_centimos);
+  }
+  const maximo = Math.max(0, ...porDia.values());
+  const dias = Array.from({ length: diasDelMes(mes) }, (_, i) => {
+    const fecha = `${mes}-${String(i + 1).padStart(2, '0')}`;
+    const gastos = porDia.get(fecha) ?? 0;
+    const nivel = gastos > 0 ? Math.min(4, Math.max(1, Math.ceil(Math.sqrt(gastos / maximo) * 4))) : 0;
+    return { fecha, gastos, nivel, futuro: fecha > dia };
+  });
+  const primero = new Date(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)) - 1, 1).getDay();
+  return {
+    hueco: (primero + 6) % 7,
+    dias,
+    sinGastar: dias.filter((d) => !d.futuro && d.gastos === 0).length,
+  };
+}
+
+export interface CierreMes {
+  totales: TotalesMes;
+  /** Las tres categorías de más gasto. */
+  primeras: GastoCategoria[];
+  /** El gasto suelto más grande, sin recurrentes. */
+  mayor: Movimiento | null;
+  sinGastar: number;
+}
+
+/** Lo que cuenta la página de cierre de un mes ya terminado. */
+export function cierreMes(movimientos: Movimiento[], categorias: Categoria[], mes: string): CierreMes {
+  const sueltos = movimientos.filter((m) => m.tipo === 'gasto' && !m.recurrente_id && mesDe(m.fecha) === mes);
+  return {
+    totales: totalesMes(movimientos, mes),
+    primeras: gastosPorCategoria(movimientos, categorias, mes).slice(0, 3),
+    mayor: sueltos.reduce<Movimiento | null>(
+      (max, m) => (!max || m.importe_centimos > max.importe_centimos ? m : max),
+      null,
+    ),
+    sinGastar: calendarioMes(movimientos, mes, `${mes}-31`).sinGastar,
+  };
+}
+
+/** El cierre del mes pasado se ofrece durante la primera semana del mes. */
+export const DIAS_CIERRE = 7;

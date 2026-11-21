@@ -7,6 +7,7 @@ import type {
   DatosMovimiento,
   DatosRecurrente,
   Movimiento,
+  NotaMes,
   Recurrente,
   Subcategoria,
   Tipo,
@@ -53,7 +54,9 @@ export function registrarError(mensaje: string, pila?: string): void {
 }
 
 export async function cargarCategorias(): Promise<Categoria[]> {
-  const { data, error } = await supabase.from('categorias').select('id,nombre,tipo,icono,tipo_gasto_defecto');
+  const { data, error } = await supabase
+    .from('categorias')
+    .select('id,nombre,tipo,icono,tipo_gasto_defecto,tope_centimos');
   comprobar(error);
   return data as Categoria[];
 }
@@ -174,10 +177,11 @@ export async function crearCategoria(
   tipo: Tipo,
   icono: string,
   tipoGastoDefecto: TipoGasto | null,
+  tope: number | null,
 ): Promise<void> {
   const { error } = await supabase
     .from('categorias')
-    .insert({ nombre, tipo, icono, tipo_gasto_defecto: tipoGastoDefecto });
+    .insert({ nombre, tipo, icono, tipo_gasto_defecto: tipoGastoDefecto, tope_centimos: tope });
   comprobar(error);
 }
 
@@ -186,15 +190,33 @@ export async function actualizarCategoria(
   nombre: string,
   icono: string,
   tipoGastoDefecto: TipoGasto | null,
+  tope: number | null,
 ): Promise<void> {
   const { error } = await supabase
     .from('categorias')
-    .update({ nombre, icono, tipo_gasto_defecto: tipoGastoDefecto })
+    .update({ nombre, icono, tipo_gasto_defecto: tipoGastoDefecto, tope_centimos: tope })
     .eq('id', id);
   comprobar(error);
 }
 
 export async function borrarCategoria(id: string): Promise<void> {
   const { error } = await supabase.from('categorias').delete().eq('id', id);
+  comprobar(error);
+}
+
+export async function cargarNotas(): Promise<NotaMes[]> {
+  const { data, error } = await supabase.from('notas_mes').select('mes,texto');
+  comprobar(error);
+  return data as NotaMes[];
+}
+
+/** Una nota por mes: guardarla otra vez la sustituye. */
+export async function guardarNota(mes: string, texto: string): Promise<void> {
+  const { error } = await supabase.from('notas_mes').upsert({ mes, texto }, { onConflict: 'user_id,mes' });
+  comprobar(error);
+}
+
+export async function borrarNota(mes: string): Promise<void> {
+  const { error } = await supabase.from('notas_mes').delete().eq('mes', mes);
   comprobar(error);
 }

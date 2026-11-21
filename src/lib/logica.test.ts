@@ -43,7 +43,9 @@ import {
 import { diaTrasEditar, fechaEnMes, movimientosDeRegla, ocurrenciasPendientes } from './recurrentes';
 import {
   ayerSinApuntar,
+  calendarioMes,
   categoriasFrecuentes,
+  cierreMes,
   evolucion,
   finVentana,
   gastosMesAnterior,
@@ -58,6 +60,7 @@ import {
   resumenAnual,
   techoEje,
   textoPorcentaje,
+  topesDelMes,
   totalesMes,
 } from './resumen';
 import { type Categoria, type Movimiento, tipoGastoAlElegir } from './tipos';
@@ -77,6 +80,7 @@ const comida: Categoria = {
   tipo: 'gasto',
   icono: '🍽️',
   tipo_gasto_defecto: null,
+  tope_centimos: null,
 };
 const super_: Categoria = {
   id: 'c2',
@@ -84,6 +88,7 @@ const super_: Categoria = {
   tipo: 'gasto',
   icono: '🛒',
   tipo_gasto_defecto: null,
+  tope_centimos: null,
 };
 const nomina: Categoria = {
   id: 'c3',
@@ -91,6 +96,7 @@ const nomina: Categoria = {
   tipo: 'ingreso',
   icono: '💼',
   tipo_gasto_defecto: null,
+  tope_centimos: null,
 };
 
 function mov(p: Partial<Movimiento>): Movimiento {
@@ -1038,5 +1044,61 @@ describe('diasDelMes y formatearEurosRedondo', () => {
   it('redondea al euro', () => {
     expect(formatearEurosRedondo(124049).replace(/\s/g, ' ')).toBe('1.240 €');
     expect(formatearEurosRedondo(124050).replace(/\s/g, ' ')).toBe('1.241 €');
+  });
+});
+
+describe('topesDelMes', () => {
+  it('solo las categorías con tope, de la más cerca de pasarse a la que menos', () => {
+    const categorias = [{ ...comida, tope_centimos: 10000 }, { ...super_, tope_centimos: 40000 }, nomina];
+    const movs = [
+      mov({ importe_centimos: 12000 }),
+      mov({ categoria_id: 'c2', importe_centimos: 10000 }),
+      mov({ fecha: '2026-10-05', importe_centimos: 99900 }),
+    ];
+    expect(topesDelMes(movs, categorias, '2026-11').map((t) => [t.categoria.id, t.gastado, t.tope])).toEqual([
+      ['c1', 12000, 10000],
+      ['c2', 10000, 40000],
+    ]);
+  });
+});
+
+describe('calendarioMes', () => {
+  it('empieza en lunes, ignora recurrentes y cuenta días sin gastar hasta hoy', () => {
+    const movs = [
+      mov({ fecha: '2026-11-02', importe_centimos: 100 }),
+      mov({ fecha: '2026-11-03', importe_centimos: 10000 }),
+      mov({ fecha: '2026-11-04', importe_centimos: 50000, recurrente_id: 'r1' }),
+      mov({ fecha: '2026-11-04', tipo: 'ingreso', categoria_id: 'c3', importe_centimos: 900 }),
+    ];
+    const c = calendarioMes(movs, '2026-11', '2026-11-05');
+    // El 1 de noviembre de 2026 es domingo.
+    expect(c.hueco).toBe(6);
+    expect(c.dias).toHaveLength(30);
+    expect(c.dias.slice(0, 5).map((d) => d.nivel)).toEqual([0, 1, 4, 0, 0]);
+    expect(c.dias[5].futuro).toBe(true);
+    expect(c.sinGastar).toBe(3);
+  });
+
+  it('un mes pasado cuenta todos sus días', () => {
+    expect(calendarioMes([], '2026-02', '2026-11-21').sinGastar).toBe(28);
+  });
+});
+
+describe('cierreMes', () => {
+  it('cuenta lo que pasó: totales, las tres primeras, el gasto suelto más grande y días sin gastar', () => {
+    const otra: Categoria = { ...comida, id: 'c4', nombre: 'Ocio' };
+    const quinta: Categoria = { ...comida, id: 'c5', nombre: 'Ropa' };
+    const movs = [
+      mov({ fecha: '2026-10-01', importe_centimos: 50000, recurrente_id: 'r1', categoria_id: 'c2' }),
+      mov({ fecha: '2026-10-02', importe_centimos: 3000, descripcion: 'Cena' }),
+      mov({ fecha: '2026-10-02', importe_centimos: 2000, categoria_id: 'c4' }),
+      mov({ fecha: '2026-10-03', importe_centimos: 100, categoria_id: 'c5' }),
+      mov({ fecha: '2026-10-05', tipo: 'ingreso', categoria_id: 'c3', importe_centimos: 100000 }),
+    ];
+    const c = cierreMes(movs, [comida, super_, nomina, otra, quinta], '2026-10');
+    expect(c.totales.balance).toBe(44900);
+    expect(c.primeras.map((p) => p.categoria.id)).toEqual(['c2', 'c1', 'c4']);
+    expect(c.mayor?.descripcion).toBe('Cena');
+    expect(c.sinGastar).toBe(29);
   });
 });
