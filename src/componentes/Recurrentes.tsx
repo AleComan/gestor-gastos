@@ -215,7 +215,8 @@ function FormularioRecurrente({
       descripcion: descripcion.trim() || null,
       tipo_gasto: tipo === 'gasto' ? tipoGasto : null,
       subcategoria_id: subcategoriaId || null,
-      dia_del_mes: inicial ? diaTrasEditar(inicial, fecha) : Number(fecha.slice(8, 10)),
+      // Una propuesta del día 31 puede empezar un 30 de noviembre y debe seguir siendo del 31.
+      dia_del_mes: base ? diaTrasEditar(base, fecha) : Number(fecha.slice(8, 10)),
       proxima: fecha,
     };
     ejecutar(async () => {

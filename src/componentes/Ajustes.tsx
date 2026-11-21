@@ -137,7 +137,10 @@ export function Ajustes({ email, categorias, subcategorias, movimientos, onCambi
       setRestaurada(`Restaurada la copia${restaurar.creada ? ` del ${fechaCorta(restaurar.creada)}` : ''}`);
       onCambio();
     } catch (e) {
-      setError(`No se pudo restaurar: ${(e as Error).message}`);
+      // shortcut: no es atómico; lo subido antes del fallo se queda. Pasar a una función de Postgres si llega a molestar.
+      setError(
+        `No se pudo restaurar entera: ${(e as Error).message} Lo que se subió antes del fallo se queda; puedes repetirla.`,
+      );
     } finally {
       setCopiando(false);
       setRestaurar(null);
@@ -308,8 +311,9 @@ export function Ajustes({ email, categorias, subcategorias, movimientos, onCambi
               cuantos(restaurar.recurrentes.length, 'recurrente'),
               cuantos(restaurar.notas.length, 'nota'),
             ].join(', ')}{' '}
-            y {cuantos(restaurar.viajes.length, 'viaje')}. Lo que ya tengas igual se actualiza, lo que falte
-            se añade y lo que no esté en la copia se queda como está.
+            y {cuantos(restaurar.viajes.length, 'viaje')}. Todo lo que está en la copia vuelve a quedar como
+            estaba entonces, aunque después lo cambiaras o lo borraras. Lo que no está en la copia se queda
+            como está.
           </p>
         )}
         <div className="fila-botones">

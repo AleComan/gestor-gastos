@@ -139,7 +139,12 @@ export function Resumen({
           enCurso={enCurso}
           anterior={gastosMesAnterior(movimientos, mes, dia)}
           prevision={mes === mesDe(dia) ? previsionMes(movimientos, dia) : null}
-          porEncima={porEncimaDeLoNormal(movimientos, categorias, mes)}
+          // Con tope, Topes ya dice cómo va: compararla también con lo normal repetiría lo mismo.
+          porEncima={porEncimaDeLoNormal(
+            movimientos,
+            categorias.filter((c) => !c.tope_centimos),
+            mes,
+          )}
         />
       ) : (
         <Vacio accion="Apuntar un gasto" onAccion={onApuntar}>
@@ -195,6 +200,7 @@ function Lectura({
   porEncima: PorEncima[];
 }) {
   const frenteAnterior = totales.gastos - anterior;
+  const verPrevision = prevision !== null && prevision > totales.gastos;
   const cuando = `${enCurso ? 'a estas alturas de' : 'en'} ${mesEnFrase(sumarMeses(mes, -1))}`;
   const salio = <strong data-tipo="gasto">{formatearEuros(totales.gastos)}</strong>;
   const entro = <strong data-tipo="ingreso">{formatearEuros(totales.ingresos)}</strong>;
@@ -219,16 +225,16 @@ function Lectura({
           </>
         )}
       </p>
-      {totales.gastos > 0 && anterior > 0 && (
+      {/* Comparación y previsión hablan del mismo gasto: van juntas, para no amontonar líneas bajo la frase. */}
+      {((totales.gastos > 0 && anterior > 0) || verPrevision) && (
         <p className="ayuda lectura-nota">
-          {frenteAnterior === 0
-            ? `Has gastado lo mismo que ${cuando}.`
-            : `Has gastado ${formatearEuros(Math.abs(frenteAnterior))} ${frenteAnterior > 0 ? 'más' : 'menos'} que ${cuando}.`}
-        </p>
-      )}
-      {prevision !== null && prevision > totales.gastos && (
-        <p className="ayuda lectura-nota">
-          Si sigues como sueles, acabarás el mes en unos {formatearEurosRedondo(prevision)}.
+          {totales.gastos > 0 &&
+            anterior > 0 &&
+            (frenteAnterior === 0
+              ? `Has gastado lo mismo que ${cuando}. `
+              : `Has gastado ${formatearEuros(Math.abs(frenteAnterior))} ${frenteAnterior > 0 ? 'más' : 'menos'} que ${cuando}. `)}
+          {verPrevision &&
+            `Si sigues como sueles, acabarás el mes en unos ${formatearEurosRedondo(prevision)}.`}
         </p>
       )}
       {porEncima.map(({ categoria, diferencia }) => (
@@ -496,7 +502,12 @@ function Cierre({
         <button type="button" className="enlace" onClick={onVer}>
           Ver {mesEnFrase(mes)}
         </button>
-        <button type="button" className="enlace" onClick={onCerrar}>
+        <button
+          type="button"
+          className="enlace"
+          aria-label={`Quitar el cierre de ${mesEnFrase(mes)}`}
+          onClick={onCerrar}
+        >
           Hecho
         </button>
       </div>

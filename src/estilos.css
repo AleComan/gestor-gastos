@@ -1324,8 +1324,13 @@ body:has(.pagina-login) {
   gap: 8px;
   font-size: var(--t-fila);
 }
+/* Si el nombre y la nota no caben en una línea, la nota baja a la siguiente, alineada a la derecha. */
+.regla-cabecera {
+  flex-wrap: wrap;
+}
 .regla-nota {
   flex: none;
+  margin-left: auto;
   font-size: var(--t-micro);
   color: var(--lapiz);
 }

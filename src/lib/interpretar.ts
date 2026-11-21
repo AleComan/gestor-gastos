@@ -11,9 +11,11 @@ export interface Precarga {
 
 // Un número con miles opcionales y hasta dos decimales, y detrás quizá "€", "eur" o "euros".
 const IMPORTE = /(\d+(?:\.\d{3})*)(?:[,.](\d{1,2}))?(?!\d)(\s*(?:€|eur(?:os?)?\b))?/gi;
-// Céntimos sueltos: tras "euros" basta el número ("12 euros 50"); sin moneda hace falta "con" ("12 con 50").
-const SUELTOS_TRAS_MONEDA = /^\s*(?:con\s+)?(\d{1,2})(?!\d)(?:\s*c[eé]ntimos?)?/i;
-const SUELTOS_CON = /^\s+con\s+(\d{1,2})(?!\d)(?:\s*c[eé]ntimos?)?/i;
+// Céntimos sueltos: tras "euros" ("12 euros 50") o tras "con" ("12 con 50"). Solo valen dos cifras sueltas o la
+// palabra "céntimos": así "12 € 21/11", "12 con 4 amigos" o "30 euros 2 cafés" no se leen como céntimos.
+const CENTIMOS = String.raw`(?:(\d{1,2})\s*c[eé]ntimos?|(\d{2})(?![\d/:.,]))`;
+const SUELTOS_TRAS_MONEDA = new RegExp(String.raw`^\s*(?:con\s+)?${CENTIMOS}`, 'i');
+const SUELTOS_CON = new RegExp(String.raw`^\s+con\s+${CENTIMOS}`, 'i');
 
 /** El importe de un texto, como "Has enviado 12,50 € a Pepe" o "12 euros con 50". Prefiere uno con "€" o "euros". */
 export function importeEnTexto(texto: string): { centimos: number; trozo: string } | null {
@@ -22,7 +24,7 @@ export function importeEnTexto(texto: string): { centimos: number; trozo: string
     const despues = texto.slice(m.index + base.length);
     const sueltos = decimales ? null : (moneda ? SUELTOS_TRAS_MONEDA : SUELTOS_CON).exec(despues);
     // "12,5" son 12,50 €, pero "12 euros 5 céntimos" son 12,05 €.
-    const cents = decimales?.padEnd(2, '0') ?? sueltos?.[1].padStart(2, '0');
+    const cents = decimales?.padEnd(2, '0') ?? (sueltos?.[1] ?? sueltos?.[2])?.padStart(2, '0');
     const centimos = parsearImporte(`${entera.replace(/\./g, '')}${cents ? `,${cents}` : ''}`);
     const euroDelante = /€\s*$/.test(texto.slice(0, m.index));
     return {

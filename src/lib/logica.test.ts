@@ -1265,3 +1265,24 @@ describe('gastoDeViaje', () => {
     expect(gastoDeViaje([], [comida], { ...viaje, hasta: null }, '2026-09-04').dias).toBe(2);
   });
 });
+
+describe('casos de la revisión', () => {
+  it('no lee como céntimos una fecha, una cuenta de personas ni una cantidad de cosas', () => {
+    expect(importeEnTexto('Compra 12 € 21/11')?.centimos).toBe(1200);
+    expect(importeEnTexto('Cena 12 con 4 amigos')?.centimos).toBe(1200);
+    expect(importeEnTexto('30 euros 2 cafés')?.centimos).toBe(3000);
+    expect(importeEnTexto('12 euros 50')?.centimos).toBe(1250);
+  });
+
+  it('una propuesta no empieza este mes si ya hay algo de esa categoría cerca de ese día, aunque cambie el importe', () => {
+    const alquiler = (fecha: string, importe_centimos = 60000) =>
+      mov({ fecha, categoria_id: 'c2', importe_centimos });
+    const movs = [
+      alquiler('2026-08-05'),
+      alquiler('2026-09-05'),
+      alquiler('2026-10-05'),
+      alquiler('2026-11-01', 61000),
+    ];
+    expect(sugerirRecurrentes(movs, [], '2026-11-02')[0].proxima).toBe('2026-12-05');
+  });
+});

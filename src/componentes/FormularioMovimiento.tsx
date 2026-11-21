@@ -586,7 +586,7 @@ export function FormularioMovimiento({
           <button
             type="button"
             className="boton-icono dictar"
-            aria-label={escuchando ? 'Dejar de escuchar' : 'Dictar el gasto'}
+            aria-label="Dictar el gasto"
             aria-pressed={escuchando}
             onClick={dictar}
           >

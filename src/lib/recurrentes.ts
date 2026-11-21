@@ -93,7 +93,16 @@ export function sugerirRecurrentes(
       continue;
     const dia = dias[0];
     const esteMes = fechaEnMes(mesActual, dia);
-    const yaEsteMes = grupo.some((m) => mesDe(m.fecha) === mesActual);
+    // Ya apuntado este mes: algo de la misma categoría cerca de ese día, aunque el importe haya cambiado
+    // (el alquiler sube de 600 a 610 €). Si no, la regla crearía un segundo pago este mes.
+    const yaEsteMes = movimientos.some(
+      (m) =>
+        !m.recurrente_id &&
+        m.tipo === ultimo.tipo &&
+        m.categoria_id === ultimo.categoria_id &&
+        mesDe(m.fecha) === mesActual &&
+        Math.abs(Number(m.fecha.slice(8)) - dia) <= MARGEN_DIAS,
+    );
     sugerencias.push({
       tipo: ultimo.tipo,
       categoria_id: ultimo.categoria_id,
