@@ -1,4 +1,4 @@
-import { mesDe, sumarMeses } from './fechas';
+import { diaAnterior, diasDelMes, mesDe, sumarMeses } from './fechas';
 import type { Categoria, Movimiento, Tipo } from './tipos';
 
 export const MESES_EVOLUCION = 6;
@@ -263,4 +263,117 @@ export function importesHabituales(movimientos: Movimiento[], categoriaId: strin
     .sort((a, b) => b[1] - a[1])
     .slice(0, cuantos)
     .map(([centimos]) => centimos);
+}
+
+const DIAS_HABITO = 14;
+const DIAS_CON_APUNTES_MINIMO = 10;
+
+/** Ayer no hay nada apuntado a mano y lo normal es apuntar casi a diario: seguramente se olvidó. Los recurrentes no cuentan. */
+export function ayerSinApuntar(movimientos: Movimiento[], dia: string): boolean {
+  const conApuntes = new Set(movimientos.filter((m) => !m.recurrente_id).map((m) => m.fecha));
+  let fecha = diaAnterior(dia);
+  if (conApuntes.has(fecha)) return false;
+  let dias = 0;
+  for (let i = 0; i < DIAS_HABITO; i++) {
+    fecha = diaAnterior(fecha);
+    if (conApuntes.has(fecha)) dias++;
+  }
+  return dias >= DIAS_CON_APUNTES_MINIMO;
+}
+
+/** Hacen falta al menos estos meses anteriores con gastos para hablar de "lo normal". */
+const MESES_PARA_LO_NORMAL = 3;
+
+function mediana(valores: number[]): number {
+  const orden = [...valores].sort((a, b) => a - b);
+  const mitad = Math.floor(orden.length / 2);
+  return orden.length % 2 ? orden[mitad] : Math.round((orden[mitad - 1] + orden[mitad]) / 2);
+}
+
+/** Los meses anteriores a `mes` que se cargan con él y tienen algún gasto, del más reciente al más antiguo. */
+function mesesAnterioresConGastos(movimientos: Movimiento[], mes: string): string[] {
+  const conGastos = new Set(movimientos.filter((m) => m.tipo === 'gasto').map((m) => mesDe(m.fecha)));
+  return Array.from({ length: MESES_EVOLUCION - 1 }, (_, i) => sumarMeses(mes, -1 - i)).filter((m) =>
+    conGastos.has(m),
+  );
+}
+
+/**
+ * Lo que se espera gastar en el mes en curso: lo que llevas, más los recurrentes del mes pasado que aún no han
+ * llegado, más tu gasto diario normal (la mediana de los meses anteriores, sin recurrentes) por los días que quedan.
+ * Con la mediana, un gasto grande y suelto no dispara la cifra. Null si no hay meses anteriores suficientes.
+ */
+export function previsionMes(movimientos: Movimiento[], dia: string): number | null {
+  const mes = mesDe(dia);
+  const anteriores = mesesAnterioresConGastos(movimientos, mes);
+  const mesPasado = sumarMeses(mes, -1);
+  const variable = new Map(anteriores.map((m) => [m, 0]));
+  const recurrentesPasado = new Map<string, number>();
+  const recurrentesEste = new Set<string>();
+  let llevas = 0;
+  for (const m of movimientos) {
+    if (m.tipo !== 'gasto') continue;
+    const suyo = mesDe(m.fecha);
+    if (suyo === mes) {
+      llevas += m.importe_centimos;
+      if (m.recurrente_id) recurrentesEste.add(m.recurrente_id);
+    } else if (m.recurrente_id) {
+      if (suyo === mesPasado)
+        recurrentesPasado.set(
+          m.recurrente_id,
+          (recurrentesPasado.get(m.recurrente_id) ?? 0) + m.importe_centimos,
+        );
+    } else if (variable.has(suyo)) {
+      variable.set(suyo, variable.get(suyo)! + m.importe_centimos);
+    }
+  }
+  // shortcut: un recurrente pausado este mes se sigue esperando, mejorar si se pausan a menudo.
+  const porLlegar = [...recurrentesPasado]
+    .filter(([id]) => !recurrentesEste.has(id))
+    .reduce((t, [, c]) => t + c, 0);
+  // Un mes con solo recurrentes es un mes sin usar la app, no un mes sin gastar.
+  const conApuntes = [...variable].filter(([, total]) => total > 0);
+  if (conApuntes.length < MESES_PARA_LO_NORMAL) return null;
+  const diario = mediana(conApuntes.map(([m, total]) => total / diasDelMes(m)));
+  const quedan = diasDelMes(mes) - Number(dia.slice(8));
+  return llevas + porLlegar + Math.round(diario * quedan);
+}
+
+export interface PorEncima {
+  categoria: Categoria;
+  /** Lo gastado este mes menos lo normal en un mes entero. */
+  diferencia: number;
+}
+
+const MARGEN_POR_ENCIMA = 1.3;
+const DIFERENCIA_MINIMA = 2000;
+const POR_ENCIMA_A_LA_VISTA = 2;
+
+/**
+ * Categorías en las que el mes ya supera claramente lo que sueles gastar en un mes entero: la mediana de los meses
+ * anteriores con gastos, contando los que no usaste esa categoría. Una categoría poco habitual no tiene "normal".
+ */
+export function porEncimaDeLoNormal(
+  movimientos: Movimiento[],
+  categorias: Categoria[],
+  mes: string,
+): PorEncima[] {
+  const anteriores = mesesAnterioresConGastos(movimientos, mes);
+  if (anteriores.length < MESES_PARA_LO_NORMAL) return [];
+  const total = (categoriaId: string, periodo: string) =>
+    movimientos
+      .filter((m) => m.tipo === 'gasto' && m.categoria_id === categoriaId && mesDe(m.fecha) === periodo)
+      .reduce((t, m) => t + m.importe_centimos, 0);
+  return categorias
+    .filter((c) => c.tipo === 'gasto')
+    .map((categoria) => {
+      const normal = mediana(anteriores.map((m) => total(categoria.id, m)));
+      const actual = total(categoria.id, mes);
+      const encima =
+        normal > 0 && actual >= normal * MARGEN_POR_ENCIMA && actual - normal >= DIFERENCIA_MINIMA;
+      return { categoria, diferencia: encima ? actual - normal : 0 };
+    })
+    .filter((p) => p.diferencia > 0)
+    .sort((a, b) => b.diferencia - a.diferencia)
+    .slice(0, POR_ENCIMA_A_LA_VISTA);
 }

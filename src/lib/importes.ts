@@ -60,3 +60,17 @@ const formato = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'E
 export function formatearEuros(centimos: number): string {
   return formato.format(centimos / 100);
 }
+
+const formatoRedondo = new Intl.NumberFormat('es-ES', {
+  style: 'currency',
+  currency: 'EUR',
+  useGrouping: 'always',
+  // El euro pide dos decimales por defecto: sin el mínimo a 0, algunos navegadores lanzan un error.
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
+
+/** Para cifras aproximadas, sin céntimos: 124000 -> "1.240 €". */
+export function formatearEurosRedondo(centimos: number): string {
+  return formatoRedondo.format(centimos / 100);
+}

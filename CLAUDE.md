@@ -19,6 +19,7 @@ React 19, TypeScript y Vite. Supabase (Postgres, login y RLS), sin backend propi
 - `src/App.tsx` tiene todo el estado (sesión, categorías, movimientos, cola, mes elegido) y se lo pasa a las pestañas de `src/componentes/`. No hay router ni librería de estado.
 - La app abre con lo guardado en `localStorage` (`leerDatos` en `cola.ts`) y luego refresca desde Supabase, así funciona sin conexión.
 - La cola se vacía en orden al arrancar, al volver la conexión (`online`) y al volver a la app (`visibilitychange`). Lo que está en la cola manda sobre lo cargado (`fusionarCola`).
+- Los fallos sin capturar y los rechazos de la cola se guardan en la tabla `errores_cliente` (`registrarError` en `api.ts`, máximo 5 por sesión, sin importes ni notas). La app solo puede insertar; se leen en el panel de Supabase.
 - Los recurrentes los crea el cliente al abrir (`generarRecurrentes` en `api.ts`); el `upsert` por `recurrente_id,fecha` evita duplicados si dos dispositivos lo hacen a la vez.
 - `PRODUCT.md` y `DESIGN.md` describen el producto y el diseño "Libreta"; léelos antes de cambiar la interfaz.
 

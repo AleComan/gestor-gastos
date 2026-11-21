@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { mesCorto, mesDe, mesEnFrase, nombreMes, sumarMeses } from '../lib/fechas';
-import { formatearEuros } from '../lib/importes';
+import { formatearEuros, formatearEurosRedondo } from '../lib/importes';
 import {
   evolucion,
   finVentana,
@@ -9,6 +9,9 @@ import {
   type GastoCategoria,
   MESES_EVOLUCION,
   OBJETIVO_503020,
+  type PorEncima,
+  porEncimaDeLoNormal,
+  previsionMes,
   type PuntoEvolucion,
   reparto503020,
   type Reparto503020,
@@ -88,6 +91,8 @@ export function Resumen({
           mes={mes}
           enCurso={mes === mesDe(dia)}
           anterior={gastosMesAnterior(movimientos, mes, dia)}
+          prevision={mes === mesDe(dia) ? previsionMes(movimientos, dia) : null}
+          porEncima={porEncimaDeLoNormal(movimientos, categorias, mes)}
         />
       ) : (
         <Vacio accion="Apuntar un gasto" onAccion={onApuntar}>
@@ -120,11 +125,15 @@ function Lectura({
   mes,
   enCurso,
   anterior,
+  prevision,
+  porEncima,
 }: {
   totales: TotalesMes;
   mes: string;
   enCurso: boolean;
   anterior: number;
+  prevision: number | null;
+  porEncima: PorEncima[];
 }) {
   const frenteAnterior = totales.gastos - anterior;
   const cuando = `${enCurso ? 'a estas alturas de' : 'en'} ${mesEnFrase(sumarMeses(mes, -1))}`;
@@ -158,6 +167,18 @@ function Lectura({
             : `Has gastado ${formatearEuros(Math.abs(frenteAnterior))} ${frenteAnterior > 0 ? 'más' : 'menos'} que ${cuando}.`}
         </p>
       )}
+      {prevision !== null && prevision > totales.gastos && (
+        <p className="ayuda lectura-nota">
+          Si sigues como sueles, acabarás el mes en unos {formatearEurosRedondo(prevision)}.
+        </p>
+      )}
+      {porEncima.map(({ categoria, diferencia }) => (
+        <p key={categoria.id} className="ayuda lectura-nota">
+          {enCurso
+            ? `${categoria.nombre} ya va ${formatearEuros(diferencia)} por encima de lo que sueles gastar en un mes.`
+            : `En ${categoria.nombre} gastaste ${formatearEuros(diferencia)} más de lo normal.`}
+        </p>
+      ))}
       {totales.adelantado > 0 && (
         <p className="ayuda lectura-nota">
           Además adelantaste {formatearEuros(totales.adelantado)} por otras personas, que no cuentan como

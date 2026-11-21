@@ -19,6 +19,7 @@ import { esSinConexion, mensajeError, mensajeRegistro } from './errores';
 import {
   diaAnterior,
   diaCorto,
+  diasDelMes,
   fechaCorta,
   hoy,
   mesCorto,
@@ -28,11 +29,12 @@ import {
   paginasEntre,
   sumarMeses,
 } from './fechas';
-import { agruparPorDia, filtrarHistorial } from './historial';
+import { agruparPorDia, filtrarHistorial, unirConTodos } from './historial';
 import { claveIcono } from './iconos';
 import {
   centimosATexto,
   formatearEuros,
+  formatearEurosRedondo,
   importeParaVer,
   parsearImporte,
   parteEntre,
@@ -40,6 +42,7 @@ import {
 } from './importes';
 import { diaTrasEditar, fechaEnMes, movimientosDeRegla, ocurrenciasPendientes } from './recurrentes';
 import {
+  ayerSinApuntar,
   categoriasFrecuentes,
   evolucion,
   finVentana,
@@ -49,6 +52,8 @@ import {
   huecosRejilla,
   importesHabituales,
   ordenarCategorias,
+  porEncimaDeLoNormal,
+  previsionMes,
   reparto503020,
   resumenAnual,
   techoEje,
@@ -923,5 +928,115 @@ describe('lo guardado en el móvil', () => {
     guardarTema({ ...TEMA_INICIAL, paleta: 'desaparecida' });
     expect(leerTema().paleta).toBe(TEMA_INICIAL.paleta);
     vi.unstubAllGlobals();
+  });
+});
+
+describe('ayerSinApuntar', () => {
+  const dias = (n: number, p: Partial<Movimiento> = {}) =>
+    Array.from({ length: n }, (_, i) => mov({ fecha: `2026-11-${String(19 - i).padStart(2, '0')}`, ...p }));
+
+  it('avisa si ayer está en blanco y sueles apuntar casi a diario', () => {
+    expect(ayerSinApuntar(dias(10), '2026-11-21')).toBe(true);
+    expect(ayerSinApuntar(dias(9), '2026-11-21')).toBe(false);
+  });
+
+  it('no avisa si ayer hay algo apuntado a mano; un recurrente no cuenta', () => {
+    expect(ayerSinApuntar([...dias(14), mov({ fecha: '2026-11-20' })], '2026-11-21')).toBe(false);
+    expect(
+      ayerSinApuntar([...dias(14), mov({ fecha: '2026-11-20', recurrente_id: 'r1' })], '2026-11-21'),
+    ).toBe(true);
+    expect(ayerSinApuntar(dias(14, { recurrente_id: 'r1' }), '2026-11-21')).toBe(false);
+  });
+});
+
+describe('previsionMes', () => {
+  // 100 €/día en octubre y septiembre, 200 €/día en agosto: lo normal son 100 €/día.
+  const historia = [
+    mov({ fecha: '2026-10-03', importe_centimos: 3100 }),
+    mov({ fecha: '2026-09-03', importe_centimos: 3000 }),
+    mov({ fecha: '2026-08-03', importe_centimos: 6200 }),
+    mov({ fecha: '2026-10-01', importe_centimos: 50000, recurrente_id: 'r1' }),
+    mov({ fecha: '2026-11-05', importe_centimos: 500 }),
+  ];
+
+  it('suma lo que llevas, los recurrentes por llegar y lo normal por los días que quedan', () => {
+    // 500 llevas + 50000 del alquiler que aún no ha llegado + 20 días a 100.
+    expect(previsionMes(historia, '2026-11-10')).toBe(52500);
+  });
+
+  it('no cuenta dos veces un recurrente que ya ha llegado', () => {
+    const conAlquiler = [
+      ...historia,
+      mov({ fecha: '2026-11-01', importe_centimos: 50000, recurrente_id: 'r1' }),
+    ];
+    expect(previsionMes(conAlquiler, '2026-11-10')).toBe(52500);
+  });
+
+  it('sin tres meses anteriores con gastos no hay previsión', () => {
+    expect(previsionMes(historia.slice(1), '2026-11-10')).toBeNull();
+  });
+});
+
+describe('porEncimaDeLoNormal', () => {
+  const normal = ['2026-08-10', '2026-09-10', '2026-10-10'].map((fecha) =>
+    mov({ fecha, importe_centimos: 10000 }),
+  );
+  const categorias = [comida, super_, nomina];
+
+  it('avisa si el mes supera bastante la mediana de un mes entero', () => {
+    const movs = [...normal, mov({ fecha: '2026-11-05', importe_centimos: 15000 })];
+    expect(porEncimaDeLoNormal(movs, categorias, '2026-11')).toEqual([
+      { categoria: comida, diferencia: 5000 },
+    ]);
+  });
+
+  it('calla con poca diferencia y con categorías sin costumbre', () => {
+    const movs = [
+      ...normal,
+      mov({ fecha: '2026-11-05', importe_centimos: 12000 }),
+      mov({ fecha: '2026-08-11', categoria_id: 'c2', importe_centimos: 5000 }),
+      mov({ fecha: '2026-11-06', categoria_id: 'c2', importe_centimos: 9000 }),
+    ];
+    expect(porEncimaDeLoNormal(movs, categorias, '2026-11')).toEqual([]);
+  });
+
+  it('sin tres meses anteriores con gastos no compara', () => {
+    const movs = [...normal.slice(1), mov({ fecha: '2026-11-05', importe_centimos: 50000 })];
+    expect(porEncimaDeLoNormal(movs, categorias, '2026-11')).toEqual([]);
+  });
+});
+
+describe('buscar en todos los meses', () => {
+  it('lo de la pantalla manda sobre lo cargado y se ordena por fecha', () => {
+    const pantalla = [mov({ id: 'x', fecha: '2026-11-02', importe_centimos: 200 })];
+    const todos = [
+      mov({ id: 'y', fecha: '2026-10-01' }),
+      mov({ id: 'x', fecha: '2026-11-02', importe_centimos: 100 }),
+    ];
+    expect(unirConTodos(pantalla, todos).map((m) => [m.id, m.importe_centimos])).toEqual([
+      ['x', 200],
+      ['y', 100],
+    ]);
+  });
+
+  it('sin mes, filtrarHistorial busca en todos', () => {
+    const movs = [
+      mov({ fecha: '2026-11-02', descripcion: 'ITV' }),
+      mov({ fecha: '2025-03-01', descripcion: 'itv' }),
+    ];
+    const filtros = { categoriaId: null, busqueda: 'itv', categorias: [], subcategorias: [] };
+    expect(filtrarHistorial(movs, { ...filtros, mes: null })).toHaveLength(2);
+    expect(filtrarHistorial(movs, { ...filtros, mes: '2026-11' })).toHaveLength(1);
+  });
+});
+
+describe('diasDelMes y formatearEurosRedondo', () => {
+  it('cuenta los días con bisiestos', () => {
+    expect([diasDelMes('2026-02'), diasDelMes('2028-02'), diasDelMes('2026-12')]).toEqual([28, 29, 31]);
+  });
+
+  it('redondea al euro', () => {
+    expect(formatearEurosRedondo(124049).replace(/\s/g, ' ')).toBe('1.240 €');
+    expect(formatearEurosRedondo(124050).replace(/\s/g, ' ')).toBe('1.241 €');
   });
 });

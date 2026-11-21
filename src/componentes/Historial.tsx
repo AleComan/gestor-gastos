@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
-import { diaCorto } from '../lib/fechas';
-import { agruparPorDia, filtrarHistorial } from '../lib/historial';
+import { useEffect, useRef, useState } from 'react';
+import { cargarMovimientos } from '../lib/api';
+import { diaCorto, fechaCorta, hoy, mesDe } from '../lib/fechas';
+import { agruparPorDia, filtrarHistorial, unirConTodos } from '../lib/historial';
 import { formatearEuros } from '../lib/importes';
 import { conTransicion, nombreTransicion } from '../lib/transicion';
 import type { Categoria, Movimiento, Subcategoria } from '../lib/tipos';
@@ -46,11 +47,24 @@ export function Historial({
   const refBusqueda = useRef<HTMLInputElement>(null);
   // Se filtra al acabar de cerrarse la hoja: si no, las filas pasarían por encima de ella.
   const refElegida = useRef<string | null>(null);
+  // Al buscar se busca en todos los meses: se cargan una vez y valen mientras esta pantalla siga abierta.
+  const buscando = busqueda.trim() !== '';
+  const [todos, setTodos] = useState<Movimiento[] | null>(null);
+  const [sinTodos, setSinTodos] = useState(false);
+
+  useEffect(() => {
+    if (!buscando || todos || sinTodos) return;
+    cargarMovimientos()
+      .then(setTodos)
+      // Sin conexión, o si falla, se busca en lo que ya hay.
+      .catch(() => setSinTodos(true));
+  }, [buscando, todos, sinTodos]);
 
   const porId = new Map(categorias.map((c) => [c.id, c]));
   const nombresSub = new Map(subcategorias.map((s) => [s.id, s.nombre]));
-  const lista = filtrarHistorial(movimientos, {
-    mes,
+  // shortcut: con miles de coincidencias se pintan todas, mejorar si la búsqueda se nota lenta en el móvil.
+  const lista = filtrarHistorial(buscando && todos ? unirConTodos(movimientos, todos) : movimientos, {
+    mes: buscando ? null : mes,
     categoriaId: filtro,
     busqueda,
     categorias,
@@ -80,8 +94,8 @@ export function Historial({
         <input
           ref={refBusqueda}
           type="search"
-          aria-label="Buscar en este mes"
-          placeholder="Buscar en este mes"
+          aria-label="Buscar en todos los meses"
+          placeholder="Buscar en todos los meses"
           enterKeyHint="search"
           autoComplete="off"
           value={busqueda}
@@ -122,6 +136,10 @@ export function Historial({
         )}
       </div>
 
+      {buscando && sinTodos && (
+        <p className="ayuda">No se han podido traer todos los meses: solo busca en los ya cargados.</p>
+      )}
+
       {lista.length > 0 && (
         <p className="historial-totales">
           {filtrando && <span>{lista.length === 1 ? '1 movimiento' : `${lista.length} movimientos`}</span>}
@@ -133,7 +151,7 @@ export function Historial({
       {dias.map((dia) => (
         <section key={dia.fecha}>
           <h2 className="historial-dia" style={nombreTransicion(`dia-${dia.fecha}`, animarFilas)}>
-            {diaCorto(dia.fecha)}
+            {mesDe(dia.fecha) === mes ? diaCorto(dia.fecha) : fechaConAño(dia.fecha)}
             {dia.movimientos.length > 1 && dia.gastos > 0 && <span>−{formatearEuros(dia.gastos)}</span>}
           </h2>
           <ul className="lista lista-filas">
@@ -171,7 +189,7 @@ export function Historial({
           <Esqueleto />
         ) : fallo ? null : filtrando ? (
           <Vacio accion="Quitar filtros" onAccion={quitarFiltros}>
-            Nada coincide en este mes.
+            {buscando ? 'Nada coincide en ningún mes.' : 'Nada coincide en este mes.'}
           </Vacio>
         ) : (
           <Vacio accion="Apuntar un gasto" onAccion={onApuntar}>
@@ -215,4 +233,10 @@ export function Historial({
       </Hoja>
     </div>
   );
+}
+
+/** Fuera del mes elegido el día necesita su mes, y su año si no es el actual: "28 oct" o "28 oct 2025". */
+function fechaConAño(fecha: string): string {
+  const año = fecha.slice(0, 4);
+  return año === hoy().slice(0, 4) ? fechaCorta(fecha) : `${fechaCorta(fecha)} ${año}`;
 }

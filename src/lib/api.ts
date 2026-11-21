@@ -31,6 +31,27 @@ function comprobar(error: { code?: string; message: string } | null): void {
   if (error) throw new Error(mensajeError(error));
 }
 
+const MAX_ERRORES_POR_SESION = 5;
+let erroresEnviados = 0;
+
+/** Guarda un fallo para leerlo en el panel. Nunca falla: si no se puede guardar, se pierde sin más. */
+export function registrarError(mensaje: string, pila?: string): void {
+  if (erroresEnviados >= MAX_ERRORES_POR_SESION || !navigator.onLine) return;
+  erroresEnviados++;
+  supabase
+    .from('errores_cliente')
+    .insert({
+      mensaje: (mensaje || 'Sin mensaje').slice(0, 1000),
+      pila: pila?.slice(0, 4000) ?? null,
+      version: import.meta.env.VITE_VERSION,
+      navegador: navigator.userAgent.slice(0, 300),
+    })
+    .then(
+      () => {},
+      () => {},
+    );
+}
+
 export async function cargarCategorias(): Promise<Categoria[]> {
   const { data, error } = await supabase.from('categorias').select('id,nombre,tipo,icono,tipo_gasto_defecto');
   comprobar(error);
@@ -133,12 +154,10 @@ export async function generarRecurrentes(): Promise<number> {
   for (const regla of data as Recurrente[]) {
     const { fechas, siguiente } = ocurrenciasPendientes(regla.proxima, regla.dia_del_mes, hoy());
     if (fechas.length === 0) continue;
-    const { error: errorMov } = await supabase
-      .from('movimientos')
-      .upsert(movimientosDeRegla(regla, fechas), {
-        onConflict: 'recurrente_id,fecha',
-        ignoreDuplicates: true,
-      });
+    const { error: errorMov } = await supabase.from('movimientos').upsert(movimientosDeRegla(regla, fechas), {
+      onConflict: 'recurrente_id,fecha',
+      ignoreDuplicates: true,
+    });
     comprobar(errorMov);
     const { error: errorRegla } = await supabase
       .from('recurrentes')

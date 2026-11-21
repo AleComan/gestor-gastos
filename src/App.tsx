@@ -16,6 +16,7 @@ import {
   borrarMovimiento,
   cargarSubcategorias,
   generarRecurrentes,
+  registrarError,
   subirMovimiento,
   supabase,
 } from './lib/api';
@@ -160,6 +161,8 @@ function Principal({ email }: { email: string }) {
         }
         setRechazados((lista) => [...lista.filter((id) => id !== siguiente.id), siguiente.id]);
         console.error(e);
+        // Sin importe ni nota: solo lo que dice el servidor.
+        registrarError(`Cola: ${(e as Error).message}`, (e as Error).stack);
         setRechazo({
           id: siguiente.id,
           texto: `No se ha podido ${siguiente.borrado ? 'borrar' : 'subir'} ${describirApunte(siguiente, leerDatos().categorias)}.`,

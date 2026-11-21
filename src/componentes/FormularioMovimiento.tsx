@@ -19,7 +19,7 @@ import {
   teclearImporte,
 } from '../lib/importes';
 import { describirApunte, guardarRejilla, leerRejilla } from '../lib/cola';
-import { categoriaPorImporte, huecosRejilla, importesHabituales } from '../lib/resumen';
+import { ayerSinApuntar, categoriaPorImporte, huecosRejilla, importesHabituales } from '../lib/resumen';
 import {
   type Categoria,
   type DatosMovimiento,
@@ -161,6 +161,9 @@ export function FormularioMovimiento({
         .sort((a, b) => Number(b.id === (ultimo ?? tachado)) - Number(a.id === (ultimo ?? tachado)))
         .reverse();
   const gastadoDia = renglones.reduce((s, m) => s + (m.tipo === 'gasto' ? m.importe_centimos : 0), 0);
+  // Solo con la página de hoy en blanco: en cuanto se apunta algo, ya no estorba.
+  const olvidoAyer =
+    !inicial && !cargando && fecha === hoyEs && renglones.length === 0 && ayerSinApuntar(movimientos, hoyEs);
 
   // Lo último queda abajo, justo encima del importe que se va a escribir. Un aviso encoge la lista.
   useLayoutEffect(() => {
@@ -445,6 +448,14 @@ export function FormularioMovimiento({
               <h2>{nombreDelDia}</h2>
               {gastadoDia > 0 && <span>−{formatearEuros(gastadoDia)}</span>}
             </li>
+            {olvidoAyer && (
+              <li className="renglones-olvido">
+                Ayer no apuntaste nada.
+                <button type="button" className="enlace" onClick={() => setFecha(ayer)}>
+                  Apuntar en ayer
+                </button>
+              </li>
+            )}
             {renglones.map((m) => {
               const categoria = porId.get(m.categoria_id);
               const titulo = m.descripcion || categoria?.nombre;

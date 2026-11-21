@@ -79,3 +79,8 @@ export function diaCorto(fecha: string, referencia = hoy()): string {
 export function fechaCorta(fecha: string): string {
   return diaADate(fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).replace('.', '');
 }
+
+/** Cuántos días tiene un mes como "2026-02". */
+export function diasDelMes(mes: string): number {
+  return new Date(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 0).getDate();
+}

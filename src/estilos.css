@@ -1869,6 +1869,19 @@ body:has(.pagina-login) {
   font-size: var(--t-fila);
   color: var(--tinta);
 }
+.renglones-olvido {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--lapiz);
+  font-size: var(--t-fila);
+}
+.renglones-olvido .enlace {
+  margin-right: -8px;
+  color: var(--tinta);
+}
 .lista-filas .renglones-titulo {
   border-bottom-color: var(--tinta);
 }
