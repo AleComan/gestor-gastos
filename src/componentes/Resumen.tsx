@@ -57,6 +57,10 @@ interface Props {
 }
 
 const CLAVE_CIERRE = 'libreta.cierre';
+const CLAVE_BASE_REPARTO = 'libreta.base-reparto';
+
+/** Sobre qué se calcula el porcentaje de cada categoría: el gasto del mes o los ingresos del mes. */
+type BaseReparto = 'gasto' | 'ingresos';
 
 export function Resumen({
   movimientos,
@@ -76,7 +80,12 @@ export function Resumen({
 }: Props) {
   // El último mes cuyo cierre se ha visto en este móvil.
   const [cierreVisto, setCierreVisto] = useState(() => leer<string>(CLAVE_CIERRE, ''));
+  const [baseElegida, setBaseElegida] = useState<BaseReparto>(() =>
+    leer<BaseReparto>(CLAVE_BASE_REPARTO, 'gasto') === 'ingresos' ? 'ingresos' : 'gasto',
+  );
   const totales = totalesMes(movimientos, mes);
+  // Sin ingresos apuntados no hay sobre qué calcular: se vuelve al gasto sin tocar lo elegido.
+  const baseReparto: BaseReparto = totales.ingresos > 0 ? baseElegida : 'gasto';
   const porCategoria = gastosPorCategoria(movimientos, categorias, mes);
   const reparto = reparto503020(movimientos, mes);
   const [fin, setFin] = useState(mes);
@@ -94,6 +103,11 @@ export function Resumen({
   const topes = topesDelMes(movimientos, categorias, mes);
   const calendario = calendarioMes(movimientos, mes, dia);
   const nota = notas.find((n) => n.mes === mes);
+
+  function elegirBase(base: BaseReparto) {
+    escribir(CLAVE_BASE_REPARTO, base);
+    setBaseElegida(base);
+  }
 
   function cerrarCierre() {
     escribir(CLAVE_CIERRE, mesPasado);
@@ -156,7 +170,23 @@ export function Resumen({
       {porCategoria.length > 0 && (
         <section className="tarjeta" style={nombreTransicion('adonde')}>
           <h2>Adónde ha ido</h2>
-          <Reparto key={mes} filas={porCategoria} total={totales.gastos} onVer={onVerCategoria} />
+          {totales.ingresos > 0 && (
+            <div className="conmutador" role="group" aria-label="Porcentaje sobre">
+              <button aria-pressed={baseReparto === 'gasto'} onClick={() => elegirBase('gasto')}>
+                Del gasto
+              </button>
+              <button aria-pressed={baseReparto === 'ingresos'} onClick={() => elegirBase('ingresos')}>
+                De los ingresos
+              </button>
+            </div>
+          )}
+          <Reparto
+            key={mes}
+            filas={porCategoria}
+            total={totales.gastos}
+            baseDelPorcentaje={baseReparto === 'ingresos' ? totales.ingresos : totales.gastos}
+            onVer={onVerCategoria}
+          />
         </section>
       )}
 
@@ -257,10 +287,14 @@ function Lectura({
 function Reparto({
   filas,
   total,
+  baseDelPorcentaje,
   onVer,
 }: {
   filas: GastoCategoria[];
+  /** El gasto del mes: la barra siempre se mide contra él, para que no salte al cambiar el porcentaje. */
   total: number;
+  /** Lo que vale 100 % en el número de cada fila: el gasto o los ingresos del mes. */
+  baseDelPorcentaje: number;
   onVer: (categoriaId: string) => void;
 }) {
   const [todas, setTodas] = useState(false);
@@ -290,7 +324,7 @@ function Reparto({
                     {categoria.nombre}
                   </span>
                 </span>
-                <span className="reparto-porcentaje">{textoPorcentaje(valor, total)}</span>
+                <span className="reparto-porcentaje">{textoPorcentaje(valor, baseDelPorcentaje)}</span>
                 <span className="reparto-importe">{formatearEuros(valor)}</span>
               </span>
               <span className="barra-pista">

@@ -383,6 +383,11 @@ describe('textoPorcentaje', () => {
     expect(textoPorcentaje(1, 1000)).toBe('<1 %');
     expect(textoPorcentaje(5, 5)).toBe('100 %');
   });
+
+  it('sirve también sobre los ingresos, incluso si el gasto los supera', () => {
+    expect(textoPorcentaje(30000, 200000)).toBe('15 %');
+    expect(textoPorcentaje(250000, 200000)).toBe('125 %');
+  });
 });
 
 describe('diaTrasEditar', () => {

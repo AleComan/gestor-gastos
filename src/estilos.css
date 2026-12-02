@@ -1525,6 +1525,10 @@ body:has(.pagina-login) {
   color: var(--papel);
   font-weight: 700;
 }
+/* Dentro de una tarjeta, el conmutador se separa del título y de la lista. */
+.tarjeta > .conmutador {
+  margin: 4px 0 4px;
+}
 .grafico-anual {
   grid-template-columns: repeat(12, minmax(0, 1fr));
 }
