@@ -1,4 +1,4 @@
-import { type SyntheticEvent, useCallback, useEffect, useState } from 'react';
+import { type SyntheticEvent, useCallback, useEffect, useRef, useState } from 'react';
 import {
   borrarOperacion,
   borrarPosicion,
@@ -9,7 +9,7 @@ import {
   guardarPosicion,
 } from '../lib/api';
 import { crearId, fusionarCola } from '../lib/cola';
-import { fechaCorta, mesCorto, nombreMes } from '../lib/fechas';
+import { fechaCorta, mesCorto, mesDe, nombreMes, sumarMeses } from '../lib/fechas';
 import { centimosATexto, formatearEuros, parsearImporte } from '../lib/importes';
 import {
   type EstadoPosicion,
@@ -64,15 +64,20 @@ export function Patrimonio({ dia, cola, version }: Props) {
   const [intento, setIntento] = useState(0);
   const [hoja, setHoja] = useState<'inicio' | 'ajuste' | 'nueva' | { posicion: string } | null>(null);
 
+  // Si llegan dos cargas desordenadas, solo vale la última: la otra enseñaría lo de antes de guardar.
+  const ultimaCarga = useRef(0);
   // shortcut: sin copia en el móvil, así que sin red no se ve; guardarla si se echa en falta.
   const cargar = useCallback(async () => {
+    const esta = ++ultimaCarga.current;
     try {
       const [posiciones, operaciones] = await Promise.all([cargarPosiciones(), cargarOperaciones()]);
       const inicio = operaciones.find((o) => o.tipo === 'inicio');
       const movimientos = inicio ? await cargarMovimientos(inicio.fecha) : [];
+      if (esta !== ultimaCarga.current) return;
       setDatos({ posiciones, operaciones, movimientos });
       setFallo(null);
     } catch (e) {
+      if (esta !== ultimaCarga.current) return;
       setFallo(`No se pudo cargar el patrimonio: ${(e as Error).message}`);
     }
   }, []);
@@ -97,6 +102,38 @@ export function Patrimonio({ dia, cola, version }: Props) {
   const realizado = [...(actual?.posiciones.values() ?? [])].reduce((s, p) => s + p.realizado, 0);
   const abierta = typeof hoja === 'object' && hoja ? posiciones.find((p) => p.id === hoja.posicion) : null;
   const cerrar = () => setHoja(null);
+  const haceUnMes = `${sumarMeses(mesDe(dia), -1)}${dia.slice(7)}`;
+  const filas = posiciones.map((p) => {
+    const estado = actual?.posiciones.get(p.id) ?? { coste: 0, valor: 0, realizado: 0 };
+    const suyas = operaciones.filter((o) => o.posicion_id === p.id);
+    const vendida = estado.valor === 0 && estado.coste === 0 && suyas.some((o) => o.tipo === 'vender');
+    return { p, estado, suyas, vendida };
+  });
+  const fila = ({ p, estado, suyas, vendida }: (typeof filas)[number]) => {
+    const fecha = fechaValor(suyas);
+    return (
+      <li key={p.id}>
+        <button className="posicion" onClick={() => setHoja({ posicion: p.id })}>
+          <span className="posicion-nombre">
+            {p.nombre}
+            {/* Solo cuando ya no es fiable: al día, la fila queda limpia. */}
+            {fecha && !vendida && fecha < haceUnMes && (
+              <small>
+                Valor del {fechaCorta(fecha)}
+                {fecha.slice(0, 4) !== dia.slice(0, 4) && ` ${fecha.slice(0, 4)}`}
+              </small>
+            )}
+          </span>
+          <span className="posicion-cifras">
+            {formatearEuros(estado.valor)}
+            <small data-signo={Math.sign(estado.valor - estado.coste)}>
+              {vendida ? 'Vendida' : suyas.length === 0 ? 'Sin apuntes' : ganancia(estado)}
+            </small>
+          </span>
+        </button>
+      </li>
+    );
+  };
 
   return (
     <div className="resumen">
@@ -115,10 +152,6 @@ export function Patrimonio({ dia, cola, version }: Props) {
               <strong data-tipo="ingreso">{formatearEuros(actual.ahorro)}</strong> de ahorro y{' '}
               <strong>{formatearEuros(actual.invertido)}</strong> en inversiones.
             </p>
-            <p className="ayuda lectura-nota">
-              El ahorro parte de {formatearEuros(inicio.importe_centimos)} el {fechaCorta(inicio.fecha)} de{' '}
-              {inicio.fecha.slice(0, 4)}.
-            </p>
             <p className="patrimonio-acciones">
               <button className="enlace" onClick={() => setHoja('ajuste')}>
                 Ajustar ahorro
@@ -131,38 +164,15 @@ export function Patrimonio({ dia, cola, version }: Props) {
 
           <section className="tarjeta">
             <h2>Inversiones</h2>
-            <ul className="lista lista-filas">
-              {posiciones.map((p) => {
-                const estado = actual.posiciones.get(p.id) ?? { coste: 0, valor: 0, realizado: 0 };
-                const suyas = operaciones.filter((o) => o.posicion_id === p.id);
-                const vacia = estado.valor === 0 && estado.coste === 0;
-                const vendida = vacia && suyas.some((o) => o.tipo === 'vender');
-                const fecha = fechaValor(suyas);
-                return (
-                  <li key={p.id}>
-                    <button className="posicion" onClick={() => setHoja({ posicion: p.id })}>
-                      <span className="posicion-nombre">
-                        {p.nombre}
-                        {fecha && !vendida && (
-                          <small>
-                            Valor del {fechaCorta(fecha)}
-                            {fecha.slice(0, 4) !== dia.slice(0, 4) && ` ${fecha.slice(0, 4)}`}
-                          </small>
-                        )}
-                      </span>
-                      <span className="posicion-cifras">
-                        {formatearEuros(estado.valor)}
-                        <small data-signo={Math.sign(estado.valor - estado.coste)}>
-                          {vendida ? 'Vendida' : suyas.length === 0 ? 'Sin apuntes' : ganancia(estado)}
-                        </small>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            {realizado !== 0 && (
-              <p className="ayuda">Ganado o perdido en lo ya vendido: {conSigno(realizado)}.</p>
+            <ul className="lista lista-filas">{filas.filter((f) => !f.vendida).map(fila)}</ul>
+            {filas.some((f) => f.vendida) && (
+              <details className="plegable">
+                <summary>Vendidas</summary>
+                <ul className="lista lista-filas">{filas.filter((f) => f.vendida).map(fila)}</ul>
+                {realizado !== 0 && (
+                  <p className="ayuda">Ganado o perdido en lo ya vendido: {conSigno(realizado)}.</p>
+                )}
+              </details>
             )}
             <button className="boton boton-anadir" onClick={() => setHoja('nueva')}>
               + Nueva inversión
@@ -531,7 +541,7 @@ function FormularioNueva({ dia, onCerrar, onGuardado }: PropsFormulario) {
   );
 }
 
-type Accion = 'aportar' | 'vender' | 'valor';
+type Accion = 'aportar' | 'vender' | 'valor' | 'nombre';
 
 function HojaPosicion({
   dia,
@@ -556,6 +566,9 @@ function HojaPosicion({
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [visible, setVisible] = useState(true);
+  const [nombre, setNombre] = useState(posicion.nombre);
+  // Recargar al borrarla la quitaría de golpe, sin animación: se recarga al acabar de cerrarse.
+  const [borrada, setBorrada] = useState(false);
 
   // Lo que valía al acabar ese día, no hoy: con él se reparte lo metido entre lo vendido y lo que queda.
   const valorEl = (el: string) => centimosATexto(estadoPosicion(operaciones, el).valor);
@@ -564,6 +577,7 @@ function HojaPosicion({
     setAccion(nuevaAccion);
     setImporte('');
     setAntes(valorEl(fecha));
+    setNombre(posicion.nombre);
     setError(null);
   }
 
@@ -577,7 +591,6 @@ function HojaPosicion({
     setError(null);
     try {
       await hacer();
-      await onCambio();
       alAcabar();
     } catch (e) {
       setError(`No se ha guardado: ${(e as Error).message}`);
@@ -589,6 +602,16 @@ function HojaPosicion({
   function enviar(e: SyntheticEvent) {
     e.preventDefault();
     if (!accion) return;
+    if (accion === 'nombre') {
+      if (!nombre.trim()) return setError('Ponle un nombre.');
+      return ejecutar(
+        async () => {
+          await guardarPosicion({ id: posicion.id, nombre: nombre.trim() });
+          await onCambio();
+        },
+        () => setAccion(null),
+      );
+    }
     const centimos = parsearImporte(importe);
     const valorAntes = parsearImporte(antes);
     if (centimos === null || (accion !== 'valor' && centimos === 0)) return setError(MAL_IMPORTE);
@@ -596,15 +619,17 @@ function HojaPosicion({
       return setError('No puedes vender más de lo que valía la inversión.');
     }
     ejecutar(
-      () =>
-        guardarOperacion({
+      async () => {
+        await guardarOperacion({
           id,
           posicion_id: posicion.id,
           tipo: accion,
           fecha,
           importe_centimos: accion === 'valor' ? 0 : centimos,
           valor_centimos: accion === 'valor' ? centimos : accion === 'vender' ? valorAntes : null,
-        }),
+        });
+        await onCambio();
+      },
       () => {
         setAccion(null);
         setId(crearId());
@@ -613,7 +638,14 @@ function HojaPosicion({
   }
 
   return (
-    <Hoja titulo={posicion.nombre} abierta={visible} onCerrar={onCerrar}>
+    <Hoja
+      titulo={posicion.nombre}
+      abierta={visible}
+      onCerrar={() => {
+        onCerrar();
+        if (borrada) onCambio();
+      }}
+    >
       <div className="formulario">
         <p className="ayuda">
           Vale {formatearEuros(estado.valor)}. Metido: {formatearEuros(estado.coste)}. Sin vender:{' '}
@@ -630,7 +662,7 @@ function HojaPosicion({
             Nuevo valor
           </button>
         </div>
-        {accion && (
+        {accion && accion !== 'nombre' && (
           <form className="formulario" onSubmit={enviar}>
             <Importe
               etiqueta={
@@ -656,6 +688,21 @@ function HojaPosicion({
           </p>
         )}
         <Historia operaciones={[...operaciones].reverse()} onCambio={onCambio} />
+        {accion === 'nombre' ? (
+          <form className="formulario" onSubmit={enviar}>
+            <label className="campo">
+              Nombre
+              <input value={nombre} maxLength={60} onChange={(e) => setNombre(e.target.value)} />
+            </label>
+            <PieFormulario error={error} enviando={enviando} />
+          </form>
+        ) : (
+          <p className="patrimonio-acciones">
+            <button type="button" className="enlace" onClick={() => elegir('nombre')}>
+              Cambiar nombre
+            </button>
+          </p>
+        )}
         <BotonBorrar
           className="boton boton-peligro"
           disabled={enviando}
@@ -664,7 +711,10 @@ function HojaPosicion({
           onConfirmar={() =>
             ejecutar(
               () => borrarPosicion(posicion.id),
-              () => setVisible(false),
+              () => {
+                setBorrada(true);
+                setVisible(false);
+              },
             )
           }
         >
