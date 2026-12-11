@@ -241,7 +241,7 @@ Ocupa justo la pantalla, sin desplazar la página: tipo y fecha arriba, la pági
 
 **Enlaces y compartir:** `/?categoria=cafes&importe=2,40` abre Apuntar con eso ya puesto (la categoría se busca por nombre, sin acentos), para un atajo o una pegatina NFC. Compartir un texto con la Libreta instalada (un justificante de Bizum) hace lo mismo con el importe que lleve, prefiriendo el que tiene "€". La dirección se limpia al abrir y nunca se apunta nada solo.
 
-**Olvidos:** si la página de hoy está en blanco, ayer no hay nada apuntado a mano y en los 14 días anteriores se apuntó en al menos 10, bajo el título del día sale "Ayer no apuntaste nada." con el enlace "Apuntar para ayer", que pone la fecha en Ayer. Desaparece en cuanto se apunta algo hoy.
+**Olvidos:** si la página de hoy está en blanco, ayer no hay nada apuntado a mano y en los 14 días anteriores se apuntó en al menos 10, bajo el título del día sale "Ayer, en blanco." con el enlace "Ir a ayer", que pone la fecha en Ayer. Desaparece en cuanto se apunta algo hoy.
 
 **Sin conexión:** apuntar funciona igual. Lo que falta por subir lleva "En el móvil" en su fila, que aparece con un fundido, mientras no hay conexión (con ella no se dice nada, porque sube al momento), se sube solo al volver y se puede corregir o borrar sin esperar. Si el servidor lo rechaza, la fila dice "No se ha podido subir", sigue a la vista para corregirlo y un aviso breve nombra el apunte y ofrece corregirlo. Historial y Resumen avisan en una línea discreta de que muestran lo último guardado y, si hay apuntes pendientes, de que están en el móvil y se subirán solos.
 

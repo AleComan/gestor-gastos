@@ -72,10 +72,10 @@ const ventanaVoz = window as unknown as {
 const Reconocimiento = ventanaVoz.SpeechRecognition ?? ventanaVoz.webkitSpeechRecognition;
 
 const ERRORES_DICTADO: Record<string, string> = {
-  'not-allowed': 'La app no tiene permiso para usar el micrófono.',
-  'service-not-allowed': 'La app no tiene permiso para usar el micrófono.',
+  'not-allowed': 'Sin permiso para el micrófono.',
+  'service-not-allowed': 'Sin permiso para el micrófono.',
   network: 'Dictar necesita conexión.',
-  'no-speech': 'No se ha oído nada. Vuelve a probar.',
+  'no-speech': 'No se ha oído nada.',
 };
 
 interface Props {
@@ -514,8 +514,7 @@ export function FormularioMovimiento({
         {error && <AvisoError onCerrar={() => setError(null)}>{error}</AvisoError>}
         {escuchando && (
           <p className="ayuda" role="status">
-            Escuchando… Di el importe y la categoría, como «12,50 en restaurantes». El audio lo procesa
-            Google.
+            Escuchando… «12,50 en restaurantes». El audio lo procesa Google.
           </p>
         )}
       </div>
@@ -531,9 +530,9 @@ export function FormularioMovimiento({
             </li>
             {olvidoAyer && (
               <li className="renglones-olvido">
-                Ayer no apuntaste nada.
+                Ayer, en blanco.
                 <button type="button" className="enlace" onClick={() => setFecha(ayer)}>
-                  Apuntar para ayer
+                  Ir a ayer
                 </button>
               </li>
             )}
@@ -753,7 +752,7 @@ export function FormularioMovimiento({
             <div className="bloque-parte">
               <label className="casilla">
                 <input type="checkbox" checked={dividido} onChange={(e) => setDividido(e.target.checked)} />
-                Pagué de más y me devuelven parte
+                Me devuelven una parte
               </label>
               {dividido && totalCentimos > 0 && (
                 <div className="habituales dividir" role="group" aria-label="Dividir a partes iguales">
@@ -785,12 +784,12 @@ export function FormularioMovimiento({
                     onChange={(e) => setMiParte(e.target.value)}
                   />
                   {parteMayor ? (
-                    <span className="ayuda ayuda-error">Tu parte no puede ser mayor que lo que pagaste.</span>
+                    <span className="ayuda ayuda-error">Tu parte supera lo que pagaste.</span>
                   ) : (
                     parteCentimos !== null && (
                       <span className="ayuda">
-                        Te devuelven {formatearEuros(totalCentimos - parteCentimos)}. Cuando lo hagan, no lo
-                        apuntes como ingreso.
+                        Te devuelven {formatearEuros(totalCentimos - parteCentimos)}: no lo apuntes como
+                        ingreso.
                       </span>
                     )
                   )}
