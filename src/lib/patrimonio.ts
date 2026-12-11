@@ -46,6 +46,22 @@ function aplicar(p: EstadoPosicion, o: Operacion): EstadoPosicion {
   }
 }
 
+/** Cómo estaba una inversión al acabar el día `hasta`, con solo sus operaciones. */
+export function estadoPosicion(operaciones: Operacion[], hasta: string): EstadoPosicion {
+  return ordenarOperaciones(operaciones)
+    .filter((o) => o.fecha <= hasta)
+    .reduce(aplicar, { coste: 0, valor: 0, realizado: 0 });
+}
+
+/**
+ * Día del último valor apuntado de una inversión: al comprarla, al venderla o al actualizarlo. Aportar después no
+ * cuenta, porque suma al valor que ya había sin renovarlo.
+ */
+export function fechaValor(operaciones: Operacion[]): string | null {
+  const [primera, ...resto] = ordenarOperaciones(operaciones);
+  return resto.reverse().find((o) => o.tipo !== 'aportar')?.fecha ?? primera?.fecha ?? null;
+}
+
 /**
  * Lo que se tenía al acabar el día `hasta`, o null si aún no había saldo inicial. El ahorro es el inicial más lo que
  * ha entrado menos lo que ha salido desde su fecha: invertir lo mueve a una posición y vender lo devuelve.

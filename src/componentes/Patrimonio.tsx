@@ -11,7 +11,14 @@ import {
 import { crearId, fusionarCola } from '../lib/cola';
 import { fechaCorta, mesCorto, nombreMes } from '../lib/fechas';
 import { centimosATexto, formatearEuros, parsearImporte } from '../lib/importes';
-import { type EstadoPosicion, evolucionPatrimonio, ordenarOperaciones, patrimonio } from '../lib/patrimonio';
+import {
+  type EstadoPosicion,
+  estadoPosicion,
+  evolucionPatrimonio,
+  fechaValor,
+  ordenarOperaciones,
+  patrimonio,
+} from '../lib/patrimonio';
 import { techoEje, textoPorcentaje } from '../lib/resumen';
 import type { Movimiento, Operacion, Posicion, TipoOperacion } from '../lib/tipos';
 import { BotonBorrar } from './BotonBorrar';
@@ -84,7 +91,8 @@ export function Patrimonio({ dia, cola, version }: Props) {
   const inicio = operaciones.find((o) => o.tipo === 'inicio');
   const actual = patrimonio(operaciones, movimientos, dia);
   const puntos = evolucionPatrimonio(operaciones, movimientos, dia);
-  const techo = techoEje(Math.max(0, ...puntos.map((p) => p.total)));
+  // Con el ahorro en negativo el total es menor que la columna que se dibuja.
+  const techo = techoEje(Math.max(0, ...puntos.map((p) => Math.max(p.ahorro, 0) + Math.max(p.invertido, 0))));
   const ajustes = ordenarOperaciones(operaciones.filter((o) => o.tipo === 'ajuste')).reverse();
   const realizado = [...(actual?.posiciones.values() ?? [])].reduce((s, p) => s + p.realizado, 0);
   const abierta = typeof hoja === 'object' && hoja ? posiciones.find((p) => p.id === hoja.posicion) : null;
@@ -126,14 +134,26 @@ export function Patrimonio({ dia, cola, version }: Props) {
             <ul className="lista lista-filas">
               {posiciones.map((p) => {
                 const estado = actual.posiciones.get(p.id) ?? { coste: 0, valor: 0, realizado: 0 };
+                const suyas = operaciones.filter((o) => o.posicion_id === p.id);
+                const vacia = estado.valor === 0 && estado.coste === 0;
+                const vendida = vacia && suyas.some((o) => o.tipo === 'vender');
+                const fecha = fechaValor(suyas);
                 return (
                   <li key={p.id}>
                     <button className="posicion" onClick={() => setHoja({ posicion: p.id })}>
-                      <span>{p.nombre}</span>
+                      <span className="posicion-nombre">
+                        {p.nombre}
+                        {fecha && !vendida && (
+                          <small>
+                            Valor del {fechaCorta(fecha)}
+                            {fecha.slice(0, 4) !== dia.slice(0, 4) && ` ${fecha.slice(0, 4)}`}
+                          </small>
+                        )}
+                      </span>
                       <span className="posicion-cifras">
                         {formatearEuros(estado.valor)}
                         <small data-signo={Math.sign(estado.valor - estado.coste)}>
-                          {estado.valor === 0 && estado.coste === 0 ? 'Vendida' : ganancia(estado)}
+                          {vendida ? 'Vendida' : suyas.length === 0 ? 'Sin apuntes' : ganancia(estado)}
                         </small>
                       </span>
                     </button>
@@ -537,11 +557,19 @@ function HojaPosicion({
   const [enviando, setEnviando] = useState(false);
   const [visible, setVisible] = useState(true);
 
+  // Lo que valía al acabar ese día, no hoy: con él se reparte lo metido entre lo vendido y lo que queda.
+  const valorEl = (el: string) => centimosATexto(estadoPosicion(operaciones, el).valor);
+
   function elegir(nuevaAccion: Accion) {
     setAccion(nuevaAccion);
     setImporte('');
-    setAntes(centimosATexto(estado.valor));
+    setAntes(valorEl(fecha));
     setError(null);
+  }
+
+  function cambiarFecha(nueva: string) {
+    setFecha(nueva);
+    setAntes(valorEl(nueva));
   }
 
   async function ejecutar(hacer: () => Promise<void>, alAcabar: () => void) {
@@ -618,7 +646,7 @@ function HojaPosicion({
             {accion === 'vender' && (
               <Importe etiqueta="Cuánto valía todo justo antes (€)" valor={antes} onCambio={setAntes} />
             )}
-            <Fecha valor={fecha} min={operaciones[0]?.fecha} max={dia} onCambio={setFecha} />
+            <Fecha valor={fecha} min={operaciones[0]?.fecha} max={dia} onCambio={cambiarFecha} />
             <PieFormulario error={error} enviando={enviando} />
           </form>
         )}

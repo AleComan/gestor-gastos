@@ -49,7 +49,7 @@ import {
 } from './recurrentes';
 import { importeEnTexto, interpretarTexto, precargaDeEnlace } from './interpretar';
 import { leerCopia } from './copia';
-import { evolucionPatrimonio, patrimonio } from './patrimonio';
+import { estadoPosicion, evolucionPatrimonio, fechaValor, patrimonio } from './patrimonio';
 import {
   ayerSinApuntar,
   calendarioMes,
@@ -1330,6 +1330,23 @@ describe('patrimonio', () => {
       ahorro: 998_500,
       invertido: 33_000,
     });
+  });
+
+  it('da el estado de una inversión en un día pasado, para vender con el valor de entonces', () => {
+    expect(estadoPosicion([valorar, aportar], '2026-10-31')).toEqual({
+      coste: 200_000,
+      valor: 200_000,
+      realizado: 0,
+    });
+    expect(estadoPosicion([valorar, aportar], '2026-11-30').valor).toBe(215_000);
+    expect(estadoPosicion([valorar], '2026-10-31')).toEqual({ coste: 0, valor: 0, realizado: 0 });
+  });
+
+  it('la fecha del valor es la del último apunte que lo renueva, no la de aportar', () => {
+    const otraMas = op({ tipo: 'aportar', fecha: '2026-11-20', importe_centimos: 10_000 });
+    expect(fechaValor([otraMas, valorar, aportar])).toBe('2026-11-10');
+    expect(fechaValor([otraMas, aportar])).toBe('2026-10-10');
+    expect(fechaValor([])).toBeNull();
   });
 
   it('da un punto por mes desde el saldo inicial', () => {

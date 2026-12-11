@@ -263,7 +263,7 @@ Arriba, un conmutador Mes / Año; cambiar pasa la página, hacia delante al ir a
 
 ### Patrimonio
 
-Como Resumen, empieza con una frase: el total, el ahorro (en azul) y lo invertido; debajo, de qué saldo parte y los enlaces "Ajustar ahorro" y "Cambiar saldo inicial". Sin saldo inicial, solo la explicación y el botón para ponerlo. **Inversiones** es una lista con el valor de cada una y, debajo, lo ganado o perdido sin vender (azul o rojo, siempre con signo). Tocar una abre una hoja con Aportar, Vender y Nuevo valor, sus apuntes (que se borran y se rehacen, no se editan) y Borrar inversión. Al crear una se pregunta si se compra ahora (sale del ahorro) o ya se tenía (no sale). **Evolución** apila ahorro (azul) e inversiones (tinta) en los últimos doce meses, con su tabla.
+Como Resumen, empieza con una frase: el total, el ahorro (en azul) y lo invertido; debajo, de qué saldo parte y los enlaces "Ajustar ahorro" y "Cambiar saldo inicial". Sin saldo inicial, solo la explicación y el botón para ponerlo. **Inversiones** es una lista con el valor de cada una y, debajo, lo ganado o perdido sin vender (azul o rojo, siempre con signo), "Vendida" o "Sin apuntes"; bajo el nombre, en lápiz, el día de ese valor ("Valor del 3 nov"), para que se note cuándo se ha quedado viejo. Tocar una abre una hoja con Aportar, Vender y Nuevo valor, sus apuntes (que se borran y se rehacen, no se editan) y Borrar inversión. Al crear una se pregunta si se compra ahora (sale del ahorro) o ya se tenía (no sale). **Evolución** apila ahorro (azul) e inversiones (tinta) en los últimos doce meses, con su tabla.
 
 ### Ajustes
 

@@ -1568,10 +1568,14 @@ body:has(.pagina-login) {
   border: 0;
   text-align: left;
 }
+.posicion-nombre,
 .posicion-cifras {
   display: grid;
+}
+.posicion-cifras {
   justify-items: end;
 }
+.posicion-nombre small,
 .posicion-cifras small {
   font-size: var(--t-micro);
   color: var(--lapiz);
