@@ -184,7 +184,6 @@ export function VistaAnual({ movimientos, categorias, mesActual, onAnual, onApun
 }
 
 function Lectura({ r }: { r: ResumenAnual }) {
-  const caro = r.meses.find((m) => m.mes === r.mesMasCaro);
   return (
     <div>
       <p className="lectura">
@@ -219,11 +218,7 @@ function Lectura({ r }: { r: ResumenAnual }) {
           ))}
       </p>
       {r.mesesContados > 0 && r.gastos > 0 && (
-        <p className="ayuda lectura-nota">
-          Media de {formatearEuros(r.mediaMensual)} al mes
-          {r.mesesContados < 12 ? `, contando ${r.mesesContados} meses` : ''}.
-          {caro && ` El mes más caro fue ${mesEnFrase(caro.mes)}, con ${formatearEuros(caro.gastos)}.`}
-        </p>
+        <p className="ayuda lectura-nota">Media de {formatearEuros(r.mediaMensual)} al mes.</p>
       )}
     </div>
   );

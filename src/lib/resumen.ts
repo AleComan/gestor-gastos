@@ -7,24 +7,20 @@ export interface TotalesMes {
   ingresos: number;
   gastos: number;
   balance: number;
-  /** Dinero que adelantaste por otras personas: lo pagado menos tu parte. */
-  adelantado: number;
 }
 
 export function totalesMes(movimientos: Movimiento[], mes: string): TotalesMes {
   let ingresos = 0;
   let gastos = 0;
-  let adelantado = 0;
   for (const m of movimientos) {
     if (mesDe(m.fecha) !== mes) continue;
     if (m.tipo === 'ingreso') {
       ingresos += m.importe_centimos;
     } else {
       gastos += m.importe_centimos;
-      if (m.pagado_centimos !== null) adelantado += m.pagado_centimos - m.importe_centimos;
     }
   }
-  return { ingresos, gastos, balance: ingresos - gastos, adelantado };
+  return { ingresos, gastos, balance: ingresos - gastos };
 }
 
 /** Lo gastado el mes anterior. Si `mes` es el que está en curso, solo hasta el mismo día: con el mes entero siempre parecería que gastas menos. */

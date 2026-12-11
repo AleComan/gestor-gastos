@@ -432,7 +432,7 @@ describe('fechas', () => {
 });
 
 describe('totalesMes', () => {
-  it('cuenta solo tu parte y separa lo adelantado', () => {
+  it('cuenta solo tu parte', () => {
     const t = totalesMes(
       [
         mov({ importe_centimos: 1500, pagado_centimos: 6000 }),
@@ -442,7 +442,7 @@ describe('totalesMes', () => {
       ],
       '2026-11',
     );
-    expect(t).toEqual({ ingresos: 200000, gastos: 2000, balance: 198000, adelantado: 4500 });
+    expect(t).toEqual({ ingresos: 200000, gastos: 2000, balance: 198000 });
   });
 });
 

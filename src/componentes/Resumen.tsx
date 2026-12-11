@@ -103,6 +103,12 @@ export function Resumen({
   const topes = topesDelMes(movimientos, categorias, mes);
   const calendario = calendarioMes(movimientos, mes, dia);
   const nota = notas.find((n) => n.mes === mes);
+  // Con tope, Topes ya dice cómo va: compararla también con lo normal repetiría lo mismo.
+  const porEncima = porEncimaDeLoNormal(
+    movimientos,
+    categorias.filter((c) => !c.tope_centimos),
+    mes,
+  );
 
   function elegirBase(base: BaseReparto) {
     escribir(CLAVE_BASE_REPARTO, base);
@@ -153,12 +159,6 @@ export function Resumen({
           enCurso={enCurso}
           anterior={gastosMesAnterior(movimientos, mes, dia)}
           prevision={mes === mesDe(dia) ? previsionMes(movimientos, dia) : null}
-          // Con tope, Topes ya dice cómo va: compararla también con lo normal repetiría lo mismo.
-          porEncima={porEncimaDeLoNormal(
-            movimientos,
-            categorias.filter((c) => !c.tope_centimos),
-            mes,
-          )}
         />
       ) : (
         <Vacio accion="Apuntar un gasto" onAccion={onApuntar}>
@@ -185,6 +185,7 @@ export function Resumen({
             filas={porCategoria}
             total={totales.gastos}
             baseDelPorcentaje={baseReparto === 'ingresos' ? totales.ingresos : totales.gastos}
+            porEncima={porEncima}
             onVer={onVerCategoria}
           />
         </section>
@@ -220,18 +221,22 @@ function Lectura({
   enCurso,
   anterior,
   prevision,
-  porEncima,
 }: {
   totales: TotalesMes;
   mes: string;
   enCurso: boolean;
   anterior: number;
   prevision: number | null;
-  porEncima: PorEncima[];
 }) {
   const frenteAnterior = totales.gastos - anterior;
+  const verComparacion = totales.gastos > 0 && anterior > 0;
   const verPrevision = prevision !== null && prevision > totales.gastos;
-  const cuando = `${enCurso ? 'a estas alturas de' : 'en'} ${mesEnFrase(sumarMeses(mes, -1))}`;
+  const mesAnterior = mesEnFrase(sumarMeses(mes, -1));
+  // En el mes en curso se compara con el anterior hasta el mismo día: "llevas" lo dice sin más palabras.
+  const comparacion =
+    frenteAnterior === 0
+      ? `${enCurso ? 'Llevas' : 'Gastaste'} lo mismo que en ${mesAnterior}`
+      : `${enCurso ? 'Llevas' : 'Gastaste'} ${formatearEuros(Math.abs(frenteAnterior))} ${frenteAnterior > 0 ? 'más' : 'menos'} que en ${mesAnterior}`;
   const salio = <strong data-tipo="gasto">{formatearEuros(totales.gastos)}</strong>;
   const entro = <strong data-tipo="ingreso">{formatearEuros(totales.ingresos)}</strong>;
   const diferencia = <strong>{formatearEuros(Math.abs(totales.balance))}</strong>;
@@ -255,29 +260,14 @@ function Lectura({
           </>
         )}
       </p>
-      {/* Comparación y previsión hablan del mismo gasto: van juntas, para no amontonar líneas bajo la frase. */}
-      {((totales.gastos > 0 && anterior > 0) || verPrevision) && (
+      {/* Comparación y previsión hablan del mismo gasto: una sola línea bajo la frase. */}
+      {(verComparacion || verPrevision) && (
         <p className="ayuda lectura-nota">
-          {totales.gastos > 0 &&
-            anterior > 0 &&
-            (frenteAnterior === 0
-              ? `Has gastado lo mismo que ${cuando}. `
-              : `Has gastado ${formatearEuros(Math.abs(frenteAnterior))} ${frenteAnterior > 0 ? 'más' : 'menos'} que ${cuando}. `)}
+          {verComparacion && comparacion}
+          {verComparacion && verPrevision && ' · '}
           {verPrevision &&
-            `Si sigues como sueles, acabarás el mes en unos ${formatearEurosRedondo(prevision)}.`}
-        </p>
-      )}
-      {porEncima.map(({ categoria, diferencia }) => (
-        <p key={categoria.id} className="ayuda lectura-nota">
-          {enCurso
-            ? `${categoria.nombre} ya va ${formatearEuros(diferencia)} por encima de lo que sueles gastar en un mes.`
-            : `En ${categoria.nombre} gastaste ${formatearEuros(diferencia)} más de lo normal.`}
-        </p>
-      ))}
-      {totales.adelantado > 0 && (
-        <p className="ayuda lectura-nota">
-          Además adelantaste {formatearEuros(totales.adelantado)} por otras personas, que no cuentan como
-          gasto.
+            `${verComparacion ? 'acabarás' : 'Acabarás'} en unos ${formatearEurosRedondo(prevision)}`}
+          .
         </p>
       )}
     </div>
@@ -288,6 +278,7 @@ function Reparto({
   filas,
   total,
   baseDelPorcentaje,
+  porEncima = [],
   onVer,
 }: {
   filas: GastoCategoria[];
@@ -295,6 +286,8 @@ function Reparto({
   total: number;
   /** Lo que vale 100 % en el número de cada fila: el gasto o los ingresos del mes. */
   baseDelPorcentaje: number;
+  /** Las que pasan bastante de lo que sueles gastar en un mes: su importe va en mostaza. */
+  porEncima?: PorEncima[];
   onVer: (categoriaId: string) => void;
 }) {
   const [todas, setTodas] = useState(false);
@@ -306,33 +299,38 @@ function Reparto({
   return (
     <>
       <ul className="lista lista-filas">
-        {visibles.map(({ categoria, total: valor }) => (
-          <li key={categoria.id} style={nombreTransicion(`rep-${categoria.id}`)}>
-            <button
-              className="reparto"
-              aria-label={`${categoria.nombre}, ${formatearEuros(valor)}. Ver sus movimientos`}
-              onClick={() => {
-                setElegida(categoria.id);
-                onVer(categoria.id);
-              }}
-            >
-              <span className="reparto-datos">
-                <IconoCategoria valor={categoria.icono} />
-                <span className="reparto-nombre">
-                  {/* Solo el texto: el hueco entero es más ancho y la animación saldría estirada. */}
-                  <span style={elegida === categoria.id ? { viewTransitionName: 'filtro' } : undefined}>
-                    {categoria.nombre}
+        {visibles.map(({ categoria, total: valor }) => {
+          const encima = porEncima.find((p) => p.categoria.id === categoria.id);
+          return (
+            <li key={categoria.id} style={nombreTransicion(`rep-${categoria.id}`)}>
+              <button
+                className="reparto"
+                aria-label={`${categoria.nombre}, ${formatearEuros(valor)}${encima ? `, ${formatearEuros(encima.diferencia)} más de lo normal` : ''}. Ver sus movimientos`}
+                onClick={() => {
+                  setElegida(categoria.id);
+                  onVer(categoria.id);
+                }}
+              >
+                <span className="reparto-datos">
+                  <IconoCategoria valor={categoria.icono} />
+                  <span className="reparto-nombre">
+                    {/* Solo el texto: el hueco entero es más ancho y la animación saldría estirada. */}
+                    <span style={elegida === categoria.id ? { viewTransitionName: 'filtro' } : undefined}>
+                      {categoria.nombre}
+                    </span>
+                  </span>
+                  <span className="reparto-porcentaje">{textoPorcentaje(valor, baseDelPorcentaje)}</span>
+                  <span className="reparto-importe" data-mal={Boolean(encima)}>
+                    {formatearEuros(valor)}
                   </span>
                 </span>
-                <span className="reparto-porcentaje">{textoPorcentaje(valor, baseDelPorcentaje)}</span>
-                <span className="reparto-importe">{formatearEuros(valor)}</span>
-              </span>
-              <span className="barra-pista">
-                <span className="barra" style={{ width: `${Math.max((valor / total) * 100, 1)}%` }} />
-              </span>
-            </button>
-          </li>
-        ))}
+                <span className="barra-pista">
+                  <span className="barra" style={{ width: `${Math.max((valor / total) * 100, 1)}%` }} />
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
       {visibles.length < filas.length && (
         <button className="enlace reparto-mas" onClick={() => conTransicion(() => setTodas(true))}>
@@ -439,10 +437,7 @@ function Regla503020({ reparto }: { reparto: Reparto503020 }) {
               <div className="regla-cabecera">
                 <span>{f.nombre}</span>
                 <span className="regla-nota" data-mal={!bien}>
-                  {String(Math.round(porcentaje)).replace('-', '−')} % ·{' '}
-                  {bien
-                    ? `${f.limite ? 'máx.' : 'mín.'} ${f.objetivo} %`
-                    : `${f.limite ? 'te pasas de' : 'no llegas a'} ${f.objetivo} %`}
+                  {String(Math.round(porcentaje)).replace('-', '−')} %
                 </span>
               </div>
               <div className="regla-pista">
@@ -453,17 +448,13 @@ function Regla503020({ reparto }: { reparto: Reparto503020 }) {
           );
         })}
       </ul>
-      {reparto.sinClasificar > 0 && (
-        <p className="ayuda">
-          Hay {formatearEuros(reparto.sinClasificar)} en gastos sin tipo: no cuentan en necesidades ni en
-          deseos, pero sí restan del ahorro.
-        </p>
-      )}
       <details className="plegable">
         <summary>Cómo se calcula</summary>
         <p className="ayuda">
           Sobre tus ingresos del mes: gasta como mucho el 50 % en necesidades y gastos fijos y el 30 % en
           deseos, y ahorra al menos el 20 %. La línea de cada barra es ese objetivo.
+          {reparto.sinClasificar > 0 &&
+            ` Hay ${formatearEuros(reparto.sinClasificar)} en gastos sin tipo: no cuentan en necesidades ni en deseos, pero sí restan del ahorro.`}
         </p>
       </details>
     </section>
@@ -563,7 +554,7 @@ function NotaDelMes({ mes, nota, onCambio }: { mes: string; nota?: NotaMes; onCa
         </p>
       ) : (
         <button type="button" className="enlace nota-mes-nueva" onClick={() => setAbierta(true)}>
-          Añadir una nota a este mes
+          Añadir nota
         </button>
       )}
       {abierta && <HojaNota mes={mes} nota={nota} onCambio={onCambio} onCerrar={() => setAbierta(false)} />}
@@ -664,10 +655,9 @@ function Topes({ topes, ritmo }: { topes: TopeMes[]; ritmo: number | null }) {
               <div className="regla-cabecera">
                 <span>{categoria.nombre}</span>
                 <span className="regla-nota" data-mal={pasado}>
-                  {formatearEuros(gastado)} de {formatearEuros(tope)} ·{' '}
                   {pasado
                     ? `te pasas ${formatearEuros(gastado - tope)}`
-                    : `quedan ${formatearEuros(tope - gastado)}`}
+                    : `${formatearEuros(gastado)} de ${formatearEuros(tope)}`}
                 </span>
               </div>
               <div className="regla-pista">
@@ -678,7 +668,6 @@ function Topes({ topes, ritmo }: { topes: TopeMes[]; ritmo: number | null }) {
           );
         })}
       </ul>
-      {ritmo !== null && <p className="ayuda">La línea marca cuánto del mes ha pasado.</p>}
     </section>
   );
 }
@@ -699,9 +688,7 @@ function Dias({
   return (
     <section className="tarjeta" style={nombreTransicion('dias')}>
       <h2>Días</h2>
-      <p className="ayuda">
-        {sinGastar === 1 ? 'Un día sin gastar' : `${sinGastar} días sin gastar`}, sin contar recurrentes.
-      </p>
+      <p className="ayuda">{sinGastar === 1 ? 'Un día sin gastar' : `${sinGastar} días sin gastar`}</p>
       <div className="calendario" role="group" aria-label="Gasto de cada día">
         {DIAS_SEMANA.map((d) => (
           <span key={d} className="calendario-semana" aria-hidden="true">

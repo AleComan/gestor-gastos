@@ -1301,6 +1301,10 @@ body:has(.pagina-login) {
   font-size: var(--t-fila);
   font-weight: 600;
 }
+/* Pasa bastante de lo que sueles gastar en un mes. */
+.reparto-importe[data-mal='true'] {
+  color: var(--aviso);
+}
 .barra-pista {
   display: block;
   height: 3px;
