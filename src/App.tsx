@@ -5,8 +5,15 @@ import { Ajustes } from './componentes/Ajustes';
 import { AvisoError } from './componentes/Estados';
 import { FormularioMovimiento } from './componentes/FormularioMovimiento';
 import { Historial } from './componentes/Historial';
-import { IconoAjustes, IconoApuntar, IconoHistorial, IconoResumen } from './componentes/Iconos';
+import {
+  IconoAjustes,
+  IconoApuntar,
+  IconoHistorial,
+  IconoPatrimonio,
+  IconoResumen,
+} from './componentes/Iconos';
 import { Login } from './componentes/Login';
+import { Patrimonio } from './componentes/Patrimonio';
 import { Resumen } from './componentes/Resumen';
 import { SelectorMes } from './componentes/SelectorMes';
 import {
@@ -40,12 +47,13 @@ import { MESES_EVOLUCION, ordenarCategorias } from './lib/resumen';
 import type { Categoria, DatosMovimiento, Movimiento, NotaMes, Subcategoria } from './lib/tipos';
 import { conTransicion, pasarPaginas } from './lib/transicion';
 
-type Pestana = 'apuntar' | 'historial' | 'resumen' | 'ajustes';
+type Pestana = 'apuntar' | 'historial' | 'resumen' | 'patrimonio' | 'ajustes';
 
 const PESTANAS: { id: Pestana; texto: string; icono: ReactNode }[] = [
   { id: 'apuntar', texto: 'Apuntar', icono: <IconoApuntar /> },
   { id: 'historial', texto: 'Historial', icono: <IconoHistorial /> },
   { id: 'resumen', texto: 'Resumen', icono: <IconoResumen /> },
+  { id: 'patrimonio', texto: 'Patrimonio', icono: <IconoPatrimonio /> },
   { id: 'ajustes', texto: 'Ajustes', icono: <IconoAjustes /> },
 ];
 
@@ -537,6 +545,7 @@ function Principal({ email }: { email: string }) {
                 />
               )}
             </div>
+            {pestana === 'patrimonio' && <Patrimonio dia={dia} cola={cola} version={version} />}
             {pestana === 'ajustes' && (
               <Ajustes
                 email={email}

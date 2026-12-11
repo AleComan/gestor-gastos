@@ -22,6 +22,7 @@ React 19, TypeScript y Vite. Supabase (Postgres, login y RLS), sin backend propi
 - Los fallos sin capturar y los rechazos de la cola se guardan en la tabla `errores_cliente` (`registrarError` en `api.ts`, máximo 5 por sesión, sin importes ni notas). La app solo puede insertar; se leen en el panel de Supabase.
 - Las notas del mes (`notas_mes`) se cargan aparte de la carga principal y se guardan con lo demás en `localStorage`: si fallan, la app sigue. El tope de cada categoría va en `categorias.tope_centimos`.
 - `?categoria=<nombre>&importe=<importe>` y lo compartido desde otra app (`share_target` del manifiesto, por GET a `/`) rellenan Apuntar al abrir (`precargaDeEnlace` en `interpretar.ts`, que también interpreta el dictado).
+- Patrimonio (`patrimonio.ts`): el ahorro no se guarda, se calcula como saldo inicial más ingresos menos gastos desde su fecha, más ajustes y ventas, menos aportaciones. Invertir mueve dinero del ahorro a una posición: nunca es un gasto ni un ingreso. Se carga al abrir la pestaña, sin copia en el móvil ni cola.
 - La copia de seguridad (`copia.ts`) incluye todas las tablas y se restaura con `upsert` por id.
 - Los recurrentes los crea el cliente al abrir (`generarRecurrentes` en `api.ts`); el `upsert` por `recurrente_id,fecha` evita duplicados si dos dispositivos lo hacen a la vez.
 - `PRODUCT.md` y `DESIGN.md` describen el producto y el diseño "Libreta"; léelos antes de cambiar la interfaz.
@@ -44,7 +45,7 @@ Cada cambio es un archivo nuevo en `supabase/migrations/`. No hay CLI enlazada: 
 Hay varios usuarios (el autor y algunos amigos). Cada uno crea su cuenta desde la app, pero solo si su email está en la tabla `invitados`, que se rellena a mano en Supabase. Una migración que cambie datos debe filtrar por el usuario al que va dirigida (`where user_id = (select id from auth.users where email = '...')`), nunca recorrer `auth.users` entero: tocaría los datos de todos.
 
 ## Límites
-- Sin importación del banco ni saldos de cuentas: los apuntes no reflejan el banco a propósito.
+- Sin importación del banco, saldos por cuenta ni cotizaciones automáticas: los apuntes no reflejan el banco a propósito. El único saldo es el de Patrimonio, calculado y a mano.
 - Nunca uses ni pidas la `secret key` de Supabase.
 - No añadas `@cloudflare/vite-plugin`: rompe `vitest`.
 - No subas TypeScript a la 7: no trae `tsserver.js` y el plugin `typescript-lsp` deja de arrancar.

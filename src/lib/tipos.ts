@@ -79,3 +79,24 @@ export function tipoGastoAlElegir(
 ): TipoGasto | null {
   return actual === null || actual === defectoAnterior ? defectoNuevo : actual;
 }
+
+/** Una inversión: un fondo, unas acciones... */
+export interface Posicion {
+  id: string;
+  nombre: string;
+}
+
+export type TipoOperacion = 'inicio' | 'ajuste' | 'alta' | 'aportar' | 'vender' | 'valor';
+
+export interface Operacion {
+  id: string;
+  /** Null en el saldo inicial y en los ajustes, que son del ahorro. */
+  posicion_id: string | null;
+  tipo: TipoOperacion;
+  fecha: string;
+  /** inicio: ahorro de partida. ajuste: diferencia, con signo. alta: lo invertido. aportar: lo metido. vender: lo recibido. */
+  importe_centimos: number;
+  /** alta y valor: lo que vale. vender: lo que valía justo antes. */
+  valor_centimos: number | null;
+  creada_en: string;
+}

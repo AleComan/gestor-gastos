@@ -6,6 +6,8 @@ import {
   cargarRecurrentes,
   cargarSubcategorias,
   restaurarCopia,
+  cargarPosiciones,
+  cargarOperaciones,
   supabase,
 } from '../lib/api';
 import { olvidarDatos } from '../lib/cola';
@@ -87,12 +89,14 @@ export function Ajustes({ email, categorias, subcategorias, movimientos, onCambi
     setCopiando(true);
     setError(null);
     try {
-      const [cats, subs, recurrentes, movs, notas] = await Promise.all([
+      const [cats, subs, recurrentes, movs, notas, posiciones, operaciones] = await Promise.all([
         cargarCategorias(),
         cargarSubcategorias(),
         cargarRecurrentes(),
         cargarMovimientos(),
         cargarNotas(),
+        cargarPosiciones(),
+        cargarOperaciones(),
       ]);
       const copia: Copia = {
         app: 'libreta',
@@ -103,6 +107,8 @@ export function Ajustes({ email, categorias, subcategorias, movimientos, onCambi
         recurrentes,
         movimientos: movs,
         notas,
+        posiciones,
+        operaciones,
       };
       descargar(new Blob([JSON.stringify(copia)], { type: 'application/json' }), `libreta-${hoy()}.json`);
     } catch (e) {
@@ -290,9 +296,10 @@ export function Ajustes({ email, categorias, subcategorias, movimientos, onCambi
           <p className="ayuda">
             Trae {cuantos(restaurar.movimientos.length, 'movimiento')},{' '}
             {cuantos(restaurar.categorias.length, 'categoría')},{' '}
-            {cuantos(restaurar.recurrentes.length, 'recurrente')} y {cuantos(restaurar.notas.length, 'nota')}.
-            Todo lo que está en la copia vuelve a quedar como estaba entonces, aunque después lo cambiaras o
-            lo borraras. Lo que no está en la copia se queda como está.
+            {cuantos(restaurar.recurrentes.length, 'recurrente')}, {cuantos(restaurar.notas.length, 'nota')} y{' '}
+            {cuantos(restaurar.operaciones.length, 'apunte')} de patrimonio. Todo lo que está en la copia
+            vuelve a quedar como estaba entonces, aunque después lo cambiaras o lo borraras. Lo que no está en
+            la copia se queda como está.
           </p>
         )}
         <div className="fila-botones">

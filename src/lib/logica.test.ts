@@ -49,6 +49,7 @@ import {
 } from './recurrentes';
 import { importeEnTexto, interpretarTexto, precargaDeEnlace } from './interpretar';
 import { leerCopia } from './copia';
+import { evolucionPatrimonio, patrimonio } from './patrimonio';
 import {
   ayerSinApuntar,
   calendarioMes,
@@ -71,7 +72,7 @@ import {
   topesDelMes,
   totalesMes,
 } from './resumen';
-import { type Categoria, type Movimiento, tipoGastoAlElegir } from './tipos';
+import { type Categoria, type Movimiento, type Operacion, tipoGastoAlElegir } from './tipos';
 import {
   coloresDelTema,
   contraste,
@@ -1236,6 +1237,8 @@ describe('leerCopia', () => {
     expect(leida.categorias[0]).not.toHaveProperty('user_id');
     expect(leida.categorias[0]).toMatchObject({ id: 'c1', nombre: 'Restaurantes', tope_centimos: null });
     expect(leida.movimientos).toHaveLength(1);
+    // Las copias anteriores a Patrimonio no traen sus tablas.
+    expect(leida.operaciones).toEqual([]);
   });
 
   it('rechaza lo que no es una copia', () => {
@@ -1265,5 +1268,75 @@ describe('casos de la revisión', () => {
       alquiler('2026-11-01', 61000),
     ];
     expect(sugerirRecurrentes(movs, [], '2026-11-02')[0].proxima).toBe('2026-12-05');
+  });
+});
+
+describe('patrimonio', () => {
+  let orden = 0;
+  const op = (datos: Partial<Operacion> & Pick<Operacion, 'tipo' | 'fecha'>): Operacion => ({
+    id: `o${++orden}`,
+    posicion_id: ['inicio', 'ajuste'].includes(datos.tipo) ? null : 'p1',
+    importe_centimos: 0,
+    valor_centimos: null,
+    creada_en: new Date(2026, 0, 1, 0, 0, orden).toISOString(),
+    ...datos,
+  });
+  const inicio = op({ tipo: 'inicio', fecha: '2026-10-01', importe_centimos: 1_000_000 });
+  const movs = [
+    mov({ id: 'antes', tipo: 'ingreso', importe_centimos: 999_999, fecha: '2026-09-30' }),
+    mov({ id: 'nomina', tipo: 'ingreso', importe_centimos: 60_000, fecha: '2026-10-05' }),
+    mov({
+      id: 'cena',
+      tipo: 'gasto',
+      importe_centimos: 10_000,
+      pagado_centimos: 40_000,
+      fecha: '2026-10-06',
+    }),
+    mov({ id: 'futuro', tipo: 'gasto', importe_centimos: 5_000, fecha: '2026-12-31' }),
+  ];
+  const aportar = op({ tipo: 'aportar', fecha: '2026-10-10', importe_centimos: 200_000 });
+  const valorar = op({ tipo: 'valor', fecha: '2026-11-10', valor_centimos: 215_000 });
+
+  it('suma al saldo inicial solo lo posterior, hasta el día pedido y con tu parte', () => {
+    expect(patrimonio([inicio], movs, '2026-11-30')?.ahorro).toBe(1_050_000);
+    expect(patrimonio([inicio], movs, '2026-09-30')).toBeNull();
+  });
+
+  it('aportar no cambia el total y actualizar el valor sí', () => {
+    expect(patrimonio([inicio, aportar], movs, '2026-10-31')).toMatchObject({
+      ahorro: 850_000,
+      invertido: 200_000,
+      total: 1_050_000,
+    });
+    expect(patrimonio([inicio, aportar, valorar], movs, '2026-11-30')?.total).toBe(1_065_000);
+  });
+
+  it('al vender una parte, el coste se reparte y lo recibido vuelve al ahorro', () => {
+    const vender = op({
+      tipo: 'vender',
+      fecha: '2026-11-20',
+      importe_centimos: 50_000,
+      valor_centimos: 250_000,
+    });
+    const r = patrimonio([vender, inicio, aportar], movs, '2026-11-30')!;
+    expect(r.posiciones.get('p1')).toEqual({ coste: 160_000, valor: 200_000, realizado: 10_000 });
+    expect(r.ahorro).toBe(900_000);
+  });
+
+  it('lo que ya se tenía no sale del ahorro, y los ajustes sí lo corrigen', () => {
+    const alta = op({ tipo: 'alta', fecha: '2026-10-02', importe_centimos: 30_000, valor_centimos: 33_000 });
+    const ajuste = op({ tipo: 'ajuste', fecha: '2026-10-20', importe_centimos: -1_500 });
+    expect(patrimonio([inicio, alta, ajuste], [], '2026-10-31')).toMatchObject({
+      ahorro: 998_500,
+      invertido: 33_000,
+    });
+  });
+
+  it('da un punto por mes desde el saldo inicial', () => {
+    const puntos = evolucionPatrimonio([inicio, aportar, valorar], movs, '2026-11-15');
+    expect(puntos.map((p) => [p.mes, p.total])).toEqual([
+      ['2026-10', 1_050_000],
+      ['2026-11', 1_065_000],
+    ]);
   });
 });

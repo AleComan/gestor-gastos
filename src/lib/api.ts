@@ -9,6 +9,8 @@ import type {
   DatosRecurrente,
   Movimiento,
   NotaMes,
+  Operacion,
+  Posicion,
   Recurrente,
   Subcategoria,
   Tipo,
@@ -222,6 +224,48 @@ export async function borrarNota(mes: string): Promise<void> {
   comprobar(error);
 }
 
+export async function cargarPosiciones(): Promise<Posicion[]> {
+  const { data, error } = await supabase.from('posiciones').select('id,nombre').order('nombre');
+  comprobar(error);
+  return data as Posicion[];
+}
+
+/** Pagina como los movimientos: con una fila de menos, el patrimonio saldría mal sin avisar. */
+export async function cargarOperaciones(): Promise<Operacion[]> {
+  const todas: Operacion[] = [];
+  for (let inicio = 0; ; inicio += TAM_PAGINA) {
+    const { data, error } = await supabase
+      .from('operaciones_patrimonio')
+      .select('id,posicion_id,tipo,fecha,importe_centimos,valor_centimos,creada_en')
+      .order('id')
+      .range(inicio, inicio + TAM_PAGINA - 1);
+    comprobar(error);
+    todas.push(...(data as Operacion[]));
+    if (data!.length < TAM_PAGINA) return todas;
+  }
+}
+
+/** Con el id creado en el cliente, reintentar no duplica. */
+export async function guardarPosicion(posicion: Posicion): Promise<void> {
+  const { error } = await supabase.from('posiciones').upsert(posicion, { onConflict: 'id' });
+  comprobar(error);
+}
+
+export async function borrarPosicion(id: string): Promise<void> {
+  const { error } = await supabase.from('posiciones').delete().eq('id', id);
+  comprobar(error);
+}
+
+export async function guardarOperacion(operacion: Omit<Operacion, 'creada_en'>): Promise<void> {
+  const { error } = await supabase.from('operaciones_patrimonio').upsert(operacion, { onConflict: 'id' });
+  comprobar(error);
+}
+
+export async function borrarOperacion(id: string): Promise<void> {
+  const { error } = await supabase.from('operaciones_patrimonio').delete().eq('id', id);
+  comprobar(error);
+}
+
 const FILAS_POR_SUBIDA = 500;
 
 /**
@@ -236,7 +280,14 @@ export async function restaurarCopia(copia: Copia): Promise<void> {
     ['recurrentes', copia.recurrentes, 'id'],
     ['movimientos', copia.movimientos, 'id'],
     ['notas_mes', copia.notas, 'user_id,mes'],
+    ['posiciones', copia.posiciones, 'id'],
+    ['operaciones_patrimonio', copia.operaciones, 'id'],
   ];
+  // Solo puede haber un saldo inicial: el de la copia sustituye al actual.
+  if (copia.operaciones.some((o) => o.tipo === 'inicio')) {
+    const { error } = await supabase.from('operaciones_patrimonio').delete().eq('tipo', 'inicio');
+    comprobar(error);
+  }
   for (const [tabla, filas, conflicto] of pasos) {
     for (let i = 0; i < filas.length; i += FILAS_POR_SUBIDA) {
       const { error } = await supabase

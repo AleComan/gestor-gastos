@@ -23,6 +23,7 @@
   --cinta-apuntar: #f3a28c;
   --cinta-historial: #f1cb6a;
   --cinta-resumen: #92d4b6;
+  --cinta-patrimonio: #9fcbee;
   --cinta-ajustes: #bdaef0;
   --sobre-cinta: #1a2320;
   --linea-tapa: #1f4a3c;
@@ -95,6 +96,7 @@
   --cinta-apuntar: #e2907b;
   --cinta-historial: #d9b65c;
   --cinta-resumen: #7ec3a5;
+  --cinta-patrimonio: #8bb6da;
   --cinta-ajustes: #a99ce0;
   --linea-tapa: #416251;
   --aviso: #e5b65e;
@@ -333,7 +335,7 @@ body:has(.pagina-login) {
   position: fixed;
   inset: auto 0 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   padding: 0 var(--margen) calc(8px + env(safe-area-inset-bottom));
   background: var(--tapa);
   /* En oscuro la tapa casi se confunde con la página: esta línea las separa, y la pestaña activa la corta. */
@@ -343,7 +345,8 @@ body:has(.pagina-login) {
 .pestana {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  /* Recorta la cinta recogida solo por arriba y abajo: "Patrimonio" en negrita puede asomar por los lados. */
+  clip-path: inset(0 -8px);
   display: grid;
   justify-items: center;
   gap: 1px;
@@ -1541,6 +1544,58 @@ body:has(.pagina-login) {
 }
 .grafico-anual .grafico-grupo[data-caro='true'] .columna {
   outline: 1.5px solid var(--tinta);
+}
+
+/* Patrimonio */
+.patrimonio-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+}
+.posicion,
+.apunte {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+}
+.posicion {
+  width: 100%;
+  padding: 6px 0;
+  background: none;
+  border: 0;
+  text-align: left;
+}
+.posicion-cifras {
+  display: grid;
+  justify-items: end;
+}
+.posicion-cifras small {
+  font-size: var(--t-micro);
+  color: var(--lapiz);
+}
+.posicion-cifras small[data-signo='1'] {
+  color: var(--ingreso);
+}
+.posicion-cifras small[data-signo='-1'] {
+  color: var(--gasto);
+}
+.apunte {
+  font-size: var(--t-fila);
+}
+.apunte span:first-child {
+  flex: 1;
+}
+.columnas-apiladas {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0;
+}
+.columna-inversion,
+.muestra-inversion {
+  background: var(--tinta);
 }
 
 .plegable {

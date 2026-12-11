@@ -124,6 +124,14 @@ export function IconoResumen() {
   );
 }
 
+export function IconoPatrimonio() {
+  return (
+    <Icono>
+      <path d="m4 17 5-5 4 3 7-8M15 7h5v5" />
+    </Icono>
+  );
+}
+
 export function IconoAjustes() {
   return (
     <Icono>
