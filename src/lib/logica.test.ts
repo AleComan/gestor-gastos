@@ -1099,7 +1099,7 @@ describe('calendarioMes', () => {
 });
 
 describe('cierreMes', () => {
-  it('cuenta lo que pasó: totales, las tres primeras, el gasto suelto más grande y días sin gastar', () => {
+  it('cuenta lo que pasó: totales y las tres categorías de más gasto', () => {
     const otra: Categoria = { ...comida, id: 'c4', nombre: 'Ocio' };
     const quinta: Categoria = { ...comida, id: 'c5', nombre: 'Ropa' };
     const movs = [
@@ -1112,8 +1112,6 @@ describe('cierreMes', () => {
     const c = cierreMes(movs, [comida, super_, nomina, otra, quinta], '2026-10');
     expect(c.totales.balance).toBe(44900);
     expect(c.primeras.map((p) => p.categoria.id)).toEqual(['c2', 'c1', 'c4']);
-    expect(c.mayor?.descripcion).toBe('Cena');
-    expect(c.sinGastar).toBe(29);
   });
 });
 

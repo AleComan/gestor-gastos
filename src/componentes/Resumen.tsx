@@ -514,10 +514,9 @@ function Cierre({
   onVer: () => void;
   onCerrar: () => void;
 }) {
-  const { totales, primeras, mayor, sinGastar } = cierreMes(movimientos, categorias, mes);
+  const { totales, primeras } = cierreMes(movimientos, categorias, mes);
   const salieron = <strong data-tipo="gasto">{formatearEuros(totales.gastos)}</strong>;
   const nombres = primeras.map((p) => p.categoria.nombre);
-  const categoriaMayor = categorias.find((c) => c.id === mayor?.categoria_id)?.nombre;
   return (
     <section className="tarjeta cierre" style={nombreTransicion('cierre')}>
       <h2>
@@ -551,14 +550,7 @@ function Cierre({
             {nombres.length > 1 ? `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}` : nombres[0]}.
           </li>
         )}
-        {mayor && (
-          <li>
-            El gasto más grande: {formatearEuros(mayor.importe_centimos)} en{' '}
-            {mayor.descripcion || categoriaMayor}.
-          </li>
-        )}
-        <li>{sinGastar === 1 ? 'Un día sin gastar.' : `${sinGastar} días sin gastar.`}</li>
-        {nota && <li>Nota: «{nota.texto}»</li>}
+        {nota && <li>«{nota.texto}»</li>}
       </ul>
       <div className="cierre-acciones">
         <button type="button" className="enlace" onClick={onVer}>

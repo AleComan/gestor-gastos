@@ -437,22 +437,13 @@ export interface CierreMes {
   totales: TotalesMes;
   /** Las tres categorías de más gasto. */
   primeras: GastoCategoria[];
-  /** El gasto suelto más grande, sin recurrentes. */
-  mayor: Movimiento | null;
-  sinGastar: number;
 }
 
 /** Lo que cuenta la página de cierre de un mes ya terminado. */
 export function cierreMes(movimientos: Movimiento[], categorias: Categoria[], mes: string): CierreMes {
-  const sueltos = movimientos.filter((m) => m.tipo === 'gasto' && !m.recurrente_id && mesDe(m.fecha) === mes);
   return {
     totales: totalesMes(movimientos, mes),
     primeras: gastosPorCategoria(movimientos, categorias, mes).slice(0, 3),
-    mayor: sueltos.reduce<Movimiento | null>(
-      (max, m) => (!max || m.importe_centimos > max.importe_centimos ? m : max),
-      null,
-    ),
-    sinGastar: calendarioMes(movimientos, mes, `${mes}-31`).sinGastar,
   };
 }
 
