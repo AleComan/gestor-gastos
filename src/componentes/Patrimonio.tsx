@@ -141,7 +141,7 @@ export function Patrimonio({ dia, cola, version }: Props) {
       {aviso}
       {!inicio || !actual ? (
         <Vacio accion="Poner saldo inicial" onAccion={() => setHoja('inicio')}>
-          Empieza con lo que tienes ahorrado: desde ese día se suman tus ingresos y se restan tus gastos.
+          Pon lo que tienes ahorrado; tus ingresos y gastos lo irán moviendo.
         </Vacio>
       ) : (
         <>
@@ -286,7 +286,7 @@ function Historia({ operaciones, onCambio }: { operaciones: Operacion[]; onCambi
                 className="enlace"
                 ariaLabel={`Borrar ${texto}, ${cifra}`}
                 titulo="¿Borrar este apunte?"
-                detalle={`${texto}, ${cifra}. El ahorro se recalcula.`}
+                detalle={`${texto}, ${cifra}.`}
                 onConfirmar={() =>
                   borrarOperacion(o.id)
                     .then(onCambio)
@@ -427,10 +427,7 @@ function FormularioInicio({ dia, inicio, onCerrar, onGuardado }: PropsFormulario
       <form className="formulario" onSubmit={enviar}>
         <Importe etiqueta="Ahorrado, sin contar inversiones (€)" valor={importe} onCambio={setImporte} />
         <Fecha etiqueta="Cuenta desde el día" valor={fecha} max={dia} onCambio={setFecha} />
-        <p className="ayuda">
-          Lo que tenías al empezar ese día. Los ingresos y gastos apuntados desde entonces se suman y restan
-          solos.
-        </p>
+        <p className="ayuda">Lo que tenías al empezar ese día.</p>
         <PieFormulario error={f.error} enviando={f.enviando} />
       </form>
     </Hoja>
@@ -464,10 +461,7 @@ function FormularioAjuste({ dia, ahorro, onCerrar, onGuardado }: PropsFormulario
   return (
     <Hoja titulo="Ajustar ahorro" abierta={f.visible} onCerrar={onCerrar}>
       <form className="formulario" onSubmit={enviar}>
-        <p className="ayuda">
-          Según tus apuntes tienes {formatearEuros(antes)}. Escribe lo que hay de verdad: la diferencia queda
-          como ajuste, no como gasto ni ingreso.
-        </p>
+        <p className="ayuda">Según tus apuntes tienes {formatearEuros(antes)}.</p>
         <Importe etiqueta="Ahorro real (€)" valor={importe} onCambio={setImporte} />
         <PieFormulario error={f.error} enviando={f.enviando} />
       </form>
@@ -516,17 +510,13 @@ function FormularioNueva({ dia, onCerrar, onGuardado }: PropsFormulario) {
             Ya la tenía
           </button>
         </div>
-        <p className="ayuda">
-          {nueva
-            ? 'El dinero sale de tu ahorro. La comisión apúntala aparte, como un gasto.'
-            : 'No se resta del ahorro, así que no la cuentes en el saldo inicial.'}
-        </p>
+        <p className="ayuda">{nueva ? 'Sale de tu ahorro.' : 'No toca tu ahorro.'}</p>
         <label className="campo">
           Nombre
           <input value={nombre} maxLength={60} onChange={(e) => setNombre(e.target.value)} />
         </label>
         <Importe
-          etiqueta={nueva ? 'Cuánto metes (€)' : 'Cuánto metiste (€)'}
+          etiqueta={nueva ? 'Cuánto metes, sin comisión (€)' : 'Cuánto metiste (€)'}
           valor={importe}
           onCambio={setImporte}
         />
@@ -666,14 +656,14 @@ function HojaPosicion({
                 accion === 'aportar'
                   ? 'Cuánto metes, sin comisión (€)'
                   : accion === 'vender'
-                    ? 'Cuánto vendes, sin restar comisión (€)'
+                    ? 'Cuánto vendes, antes de comisión (€)'
                     : 'Cuánto vale ahora (€)'
               }
               valor={importe}
               onCambio={setImporte}
             />
             {accion === 'vender' && (
-              <Importe etiqueta="Cuánto valía todo justo antes (€)" valor={antes} onCambio={setAntes} />
+              <Importe etiqueta="Valor de todo antes de vender (€)" valor={antes} onCambio={setAntes} />
             )}
             <Fecha valor={fecha} min={operaciones[0]?.fecha} max={dia} onCambio={cambiarFecha} />
             <PieFormulario error={error} enviando={enviando} />
@@ -704,7 +694,7 @@ function HojaPosicion({
           className="boton boton-peligro"
           disabled={enviando}
           titulo={`¿Borrar «${posicion.nombre}»?`}
-          detalle="Se borran también sus apuntes y el ahorro se recalcula como si no hubiera existido. Si la vendiste, apunta la venta en vez de borrarla."
+          detalle="Se borran también sus apuntes. Si la vendiste, mejor apunta la venta."
           onConfirmar={() =>
             ejecutar(
               () => borrarPosicion(posicion.id),
