@@ -392,7 +392,7 @@ export function FormularioMovimiento({
     reconocedor.onresult = (e) => {
       const texto = e.results[0][0].transcript;
       const entendido = interpretarTexto(texto, categorias);
-      if (!entendido.centimos && !entendido.categoriaId) setError(`No he entendido «${texto}».`);
+      if (!entendido.centimos && !entendido.categoriaId) setError(`No se ha entendido «${texto}».`);
       else aplicar(entendido);
     };
     reconocedor.onerror = (e) => {
@@ -533,7 +533,7 @@ export function FormularioMovimiento({
               <li className="renglones-olvido">
                 Ayer no apuntaste nada.
                 <button type="button" className="enlace" onClick={() => setFecha(ayer)}>
-                  Apuntar en ayer
+                  Apuntar para ayer
                 </button>
               </li>
             )}
@@ -789,8 +789,8 @@ export function FormularioMovimiento({
                   ) : (
                     parteCentimos !== null && (
                       <span className="ayuda">
-                        Te devuelven {formatearEuros(totalCentimos - parteCentimos)}. Solo cuenta tu parte:
-                        cuando te lo devuelvan, no lo apuntes como ingreso.
+                        Te devuelven {formatearEuros(totalCentimos - parteCentimos)}. Cuando lo hagan, no lo
+                        apuntes como ingreso.
                       </span>
                     )
                   )}

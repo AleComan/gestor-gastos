@@ -136,8 +136,8 @@ export function VistaAnual({ movimientos, categorias, mesActual, onAnual, onApun
                     <thead>
                       <tr>
                         <th scope="col">Mes</th>
-                        <th scope="col">Entró</th>
-                        <th scope="col">Salió</th>
+                        <th scope="col">Ingresos</th>
+                        <th scope="col">Gastos</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -189,18 +189,18 @@ function Lectura({ r }: { r: ResumenAnual }) {
       <p className="lectura">
         {r.gastos > 0 ? (
           <>
-            Han salido <strong data-tipo="gasto">{formatearEuros(r.gastos)}</strong>
+            Has gastado <strong data-tipo="gasto">{formatearEuros(r.gastos)}</strong>
             {r.ingresos > 0 && (
               <>
                 {' '}
-                y han entrado <strong data-tipo="ingreso">{formatearEuros(r.ingresos)}</strong>
+                e ingresado <strong data-tipo="ingreso">{formatearEuros(r.ingresos)}</strong>
               </>
             )}
             .{' '}
           </>
         ) : (
           <>
-            Han entrado <strong data-tipo="ingreso">{formatearEuros(r.ingresos)}</strong>.{' '}
+            Has ingresado <strong data-tipo="ingreso">{formatearEuros(r.ingresos)}</strong>.{' '}
           </>
         )}
         {r.ingresos > 0 &&
@@ -209,16 +209,16 @@ function Lectura({ r }: { r: ResumenAnual }) {
           ) : r.ahorro > 0 ? (
             <>
               Has ahorrado <strong>{formatearEuros(r.ahorro)}</strong> (
-              {textoPorcentaje(r.ahorro, r.ingresos)} de lo que entró).
+              {textoPorcentaje(r.ahorro, r.ingresos)} de lo ingresado).
             </>
           ) : (
             <>
-              Te has pasado <strong>{formatearEuros(-r.ahorro)}</strong>.
+              Has gastado <strong>{formatearEuros(-r.ahorro)}</strong> más de lo que has ingresado.
             </>
           ))}
       </p>
       {r.mesesContados > 0 && r.gastos > 0 && (
-        <p className="ayuda lectura-nota">Media de {formatearEuros(r.mediaMensual)} al mes.</p>
+        <p className="ayuda lectura-nota">Gasto medio: {formatearEuros(r.mediaMensual)} al mes.</p>
       )}
     </div>
   );

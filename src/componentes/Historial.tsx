@@ -144,14 +144,14 @@ export function Historial({
       </div>
 
       {buscando && sinTodos && (
-        <p className="ayuda">No se han podido traer todos los meses: solo busca en los ya cargados.</p>
+        <p className="ayuda">No se han cargado todos los meses: la búsqueda solo llega a los que ya están.</p>
       )}
 
       {lista.length > 0 && (
         <p className="historial-totales">
           {filtrando && <span>{lista.length === 1 ? '1 movimiento' : `${lista.length} movimientos`}</span>}
-          {sumar('gasto') > 0 && <span>Salió {formatearEuros(sumar('gasto'))}</span>}
-          {sumar('ingreso') > 0 && <span>Entró {formatearEuros(sumar('ingreso'))}</span>}
+          {sumar('gasto') > 0 && <span>Gastos {formatearEuros(sumar('gasto'))}</span>}
+          {sumar('ingreso') > 0 && <span>Ingresos {formatearEuros(sumar('ingreso'))}</span>}
         </p>
       )}
 

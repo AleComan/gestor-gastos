@@ -185,7 +185,7 @@ function FormularioCategoria({
               value={tope}
               onChange={(e) => setTope(e.target.value)}
             />
-            <span className="ayuda">Resumen te dirá cuánto llevas de él.</span>
+            <span className="ayuda">Resumen mostrará cuánto llevas gastado.</span>
           </label>
         )}
         {error && (

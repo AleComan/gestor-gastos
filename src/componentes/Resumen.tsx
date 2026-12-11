@@ -156,6 +156,7 @@ export function Resumen({
         <Lectura
           totales={totales}
           mes={mes}
+          dia={dia}
           enCurso={enCurso}
           anterior={gastosMesAnterior(movimientos, mes, dia)}
           prevision={mes === mesDe(dia) ? previsionMes(movimientos, dia) : null}
@@ -218,56 +219,92 @@ export function Resumen({
 function Lectura({
   totales,
   mes,
+  dia,
   enCurso,
   anterior,
   prevision,
 }: {
   totales: TotalesMes;
   mes: string;
+  dia: string;
   enCurso: boolean;
   anterior: number;
   prevision: number | null;
 }) {
+  // El mes en curso se cuenta en presente y los pasados en pasado.
+  const v = enCurso
+    ? {
+        gastado: 'Has gastado',
+        ingresado: 'ingresado',
+        soloIngreso: 'Has ingresado',
+        queda: 'Te quedan',
+        pasa: 'Gastas',
+        loQueEntra: 'lo que ingresas',
+        falta: 'Aún no hay',
+      }
+    : {
+        gastado: 'Gastaste',
+        ingresado: 'ingresaste',
+        soloIngreso: 'Ingresaste',
+        queda: 'Ahorraste',
+        pasa: 'Gastaste',
+        loQueEntra: 'lo que ingresaste',
+        falta: 'No hubo',
+      };
+  const mesAnterior = sumarMeses(mes, -1);
+  // En curso se compara hasta el mismo día del mes anterior: la fecha lo dice sin rodeos.
+  const conQue = enCurso
+    ? `a ${Math.min(Number(dia.slice(8)), diasDelMes(mesAnterior))} de ${mesEnFrase(mesAnterior)}`
+    : `en ${mesEnFrase(mesAnterior)}`;
   const frenteAnterior = totales.gastos - anterior;
-  const verComparacion = totales.gastos > 0 && anterior > 0;
-  const verPrevision = prevision !== null && prevision > totales.gastos;
-  const mesAnterior = mesEnFrase(sumarMeses(mes, -1));
-  // En el mes en curso se compara con el anterior hasta el mismo día: "llevas" lo dice sin más palabras.
   const comparacion =
-    frenteAnterior === 0
-      ? `${enCurso ? 'Llevas' : 'Gastaste'} lo mismo que en ${mesAnterior}`
-      : `${enCurso ? 'Llevas' : 'Gastaste'} ${formatearEuros(Math.abs(frenteAnterior))} ${frenteAnterior > 0 ? 'más' : 'menos'} que en ${mesAnterior}`;
-  const salio = <strong data-tipo="gasto">{formatearEuros(totales.gastos)}</strong>;
-  const entro = <strong data-tipo="ingreso">{formatearEuros(totales.ingresos)}</strong>;
+    totales.gastos > 0 && anterior > 0
+      ? frenteAnterior === 0
+        ? `${v.gastado} lo mismo que ${conQue}.`
+        : `${v.gastado} ${formatearEuros(Math.abs(frenteAnterior))} ${frenteAnterior > 0 ? 'más' : 'menos'} que ${conQue}.`
+      : '';
+  const previsto =
+    prevision !== null && prevision > totales.gastos
+      ? comparacion
+        ? ` A final de mes, unos ${formatearEurosRedondo(prevision)}.`
+        : `Gasto previsto a final de mes: unos ${formatearEurosRedondo(prevision)}.`
+      : '';
+  const gastos = <strong data-tipo="gasto">{formatearEuros(totales.gastos)}</strong>;
+  const ingresos = <strong data-tipo="ingreso">{formatearEuros(totales.ingresos)}</strong>;
   const diferencia = <strong>{formatearEuros(Math.abs(totales.balance))}</strong>;
   return (
     <div>
       <p className="lectura" style={nombreTransicion('lectura')}>
         {totales.ingresos === 0 ? (
-          <>Han salido {salio}. Aún no has apuntado ingresos.</>
+          <>
+            {v.gastado} {gastos}. {v.falta} ingresos apuntados.
+          </>
         ) : totales.gastos === 0 ? (
-          <>Han entrado {entro}. Aún no has apuntado gastos.</>
+          <>
+            {v.soloIngreso} {ingresos}. {v.falta} gastos apuntados.
+          </>
         ) : (
           <>
-            Han salido {salio} y han entrado {entro}.{' '}
+            {v.gastado} {gastos} e {v.ingresado} {ingresos}.{' '}
             {totales.balance === 0 ? (
               'Cuadra al céntimo.'
             ) : totales.balance > 0 ? (
-              <>Te sobran {diferencia}.</>
+              <>
+                {v.queda} {diferencia}.
+              </>
             ) : (
-              <>Te has pasado {diferencia}.</>
+              <>
+                {v.pasa} {diferencia} más de {v.loQueEntra}.
+              </>
             )}
           </>
         )}
       </p>
       {/* Comparación y previsión hablan del mismo gasto: una sola línea bajo la frase. */}
-      {(verComparacion || verPrevision) && (
+      {(comparacion || previsto) && (
         <p className="ayuda lectura-nota">
-          {verComparacion && comparacion}
-          {verComparacion && verPrevision && ' · '}
-          {verPrevision &&
-            `${verComparacion ? 'acabarás' : 'Acabarás'} en unos ${formatearEurosRedondo(prevision)}`}
-          .
+          {comparacion}
+          {previsto}
         </p>
       )}
     </div>
@@ -363,10 +400,10 @@ function GraficoEvolucion({
     <>
       <p className="leyenda">
         <span>
-          <i className="muestra muestra-ingresos" /> Entró
+          <i className="muestra muestra-ingresos" /> Ingresos
         </span>
         <span>
-          <i className="muestra muestra-gastos" /> Salió
+          <i className="muestra muestra-gastos" /> Gastos
         </span>
       </p>
       <div className="grafico">
@@ -374,7 +411,7 @@ function GraficoEvolucion({
           <button
             key={p.mes}
             className="grafico-grupo"
-            aria-label={`${nombreMes(p.mes)}: entró ${formatearEuros(p.ingresos)}, salió ${formatearEuros(p.gastos)}${notaDe(p.mes) ? `. Nota: ${notaDe(p.mes)}` : ''}`}
+            aria-label={`${nombreMes(p.mes)}: ingresos ${formatearEuros(p.ingresos)}, gastos ${formatearEuros(p.gastos)}${notaDe(p.mes) ? `. Nota: ${notaDe(p.mes)}` : ''}`}
             aria-pressed={p.mes === mes}
             onClick={() => onMes(p.mes)}
           >
@@ -395,8 +432,8 @@ function GraficoEvolucion({
           <thead>
             <tr>
               <th scope="col">Mes</th>
-              <th scope="col">Entró</th>
-              <th scope="col">Salió</th>
+              <th scope="col">Ingresos</th>
+              <th scope="col">Gastos</th>
             </tr>
           </thead>
           <tbody>
@@ -454,7 +491,7 @@ function Regla503020({ reparto }: { reparto: Reparto503020 }) {
           Sobre tus ingresos del mes: gasta como mucho el 50 % en necesidades y gastos fijos y el 30 % en
           deseos, y ahorra al menos el 20 %. La línea de cada barra es ese objetivo.
           {reparto.sinClasificar > 0 &&
-            ` Hay ${formatearEuros(reparto.sinClasificar)} en gastos sin tipo: no cuentan en necesidades ni en deseos, pero sí restan del ahorro.`}
+            ` Los ${formatearEuros(reparto.sinClasificar)} de gastos sin tipo no entran en necesidades ni en deseos, pero sí restan del ahorro.`}
         </p>
       </details>
     </section>
@@ -489,10 +526,10 @@ function Cierre({
       </h2>
       <p className="lectura">
         {totales.ingresos === 0 ? (
-          <>Salieron {salieron}.</>
+          <>Gastaste {salieron}.</>
         ) : (
           <>
-            Salieron {salieron} y entraron{' '}
+            Gastaste {salieron} e ingresaste{' '}
             <strong data-tipo="ingreso">{formatearEuros(totales.ingresos)}</strong>
             {totales.balance >= 0 ? (
               <>
@@ -501,7 +538,7 @@ function Cierre({
               </>
             ) : (
               <>
-                : te pasaste <strong>{formatearEuros(-totales.balance)}</strong>.
+                : gastaste <strong>{formatearEuros(-totales.balance)}</strong> más de lo que ingresaste.
               </>
             )}
           </>
@@ -510,7 +547,7 @@ function Cierre({
       <ul className="ayuda cierre-datos">
         {nombres.length > 0 && (
           <li>
-            Lo que más:{' '}
+            Donde más gastaste:{' '}
             {nombres.length > 1 ? `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}` : nombres[0]}.
           </li>
         )}
@@ -612,7 +649,6 @@ function HojaNota({
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
           />
-          <span className="ayuda">Se ve en Resumen y en el gráfico, para recordarlo más adelante.</span>
         </label>
         {error && (
           <p className="aviso aviso-error" role="alert">

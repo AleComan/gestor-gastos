@@ -105,10 +105,9 @@ export function Recurrentes({ categorias, subcategorias, movimientos, onCambio }
 
       {propuestas.length > 0 && (
         <div className="propuestas">
-          <h3>Parece que se repiten cada mes</h3>
+          <h3>Se repiten cada mes</h3>
           <p className="ayuda">
-            Los has apuntado a mano los tres últimos meses, más o menos el mismo día. Tócalos para que se
-            apunten solos.
+            Apuntados a mano los tres últimos meses, hacia el mismo día. Toca uno para que se apunte solo.
           </p>
           <ul className="lista lista-filas">
             {propuestas.map((p) => {

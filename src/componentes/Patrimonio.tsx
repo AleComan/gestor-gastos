@@ -141,8 +141,7 @@ export function Patrimonio({ dia, cola, version }: Props) {
       {aviso}
       {!inicio || !actual ? (
         <Vacio accion="Poner saldo inicial" onAccion={() => setHoja('inicio')}>
-          Di cuánto tienes ahorrado y desde qué día. A partir de ahí se suma lo que entra y se resta lo que
-          sale.
+          Empieza con lo que tienes ahorrado: desde ese día se suman tus ingresos y se restan tus gastos.
         </Vacio>
       ) : (
         <>
@@ -169,9 +168,7 @@ export function Patrimonio({ dia, cola, version }: Props) {
               <details className="plegable">
                 <summary>Vendidas</summary>
                 <ul className="lista lista-filas">{filas.filter((f) => f.vendida).map(fila)}</ul>
-                {realizado !== 0 && (
-                  <p className="ayuda">Ganado o perdido en lo ya vendido: {conSigno(realizado)}.</p>
-                )}
+                {realizado !== 0 && <p className="ayuda">Resultado de lo vendido: {conSigno(realizado)}.</p>}
               </details>
             )}
             <button className="boton boton-anadir" onClick={() => setHoja('nueva')}>
@@ -289,7 +286,7 @@ function Historia({ operaciones, onCambio }: { operaciones: Operacion[]; onCambi
                 className="enlace"
                 ariaLabel={`Borrar ${texto}, ${cifra}`}
                 titulo="¿Borrar este apunte?"
-                detalle={`${texto}, ${cifra}. El ahorro y las cifras se recalculan.`}
+                detalle={`${texto}, ${cifra}. El ahorro se recalcula.`}
                 onConfirmar={() =>
                   borrarOperacion(o.id)
                     .then(onCambio)
@@ -431,8 +428,8 @@ function FormularioInicio({ dia, inicio, onCerrar, onGuardado }: PropsFormulario
         <Importe etiqueta="Ahorrado, sin contar inversiones (€)" valor={importe} onCambio={setImporte} />
         <Fecha etiqueta="Cuenta desde el día" valor={fecha} max={dia} onCambio={setFecha} />
         <p className="ayuda">
-          Pon lo que tenías justo antes de ese día: lo apuntado desde entonces, ese día incluido, se suma o se
-          resta solo.
+          Lo que tenías al empezar ese día. Los ingresos y gastos apuntados desde entonces se suman y restan
+          solos.
         </p>
         <PieFormulario error={f.error} enviando={f.enviando} />
       </form>
@@ -468,8 +465,8 @@ function FormularioAjuste({ dia, ahorro, onCerrar, onGuardado }: PropsFormulario
     <Hoja titulo="Ajustar ahorro" abierta={f.visible} onCerrar={onCerrar}>
       <form className="formulario" onSubmit={enviar}>
         <p className="ayuda">
-          La app calcula {formatearEuros(antes)}. Escribe lo que tienes de verdad y la diferencia queda como
-          un ajuste, sin tocar tus gastos ni ingresos.
+          Según tus apuntes tienes {formatearEuros(antes)}. Escribe lo que hay de verdad: la diferencia queda
+          como ajuste, no como gasto ni ingreso.
         </p>
         <Importe etiqueta="Ahorro real (€)" valor={importe} onCambio={setImporte} />
         <PieFormulario error={f.error} enviando={f.enviando} />
@@ -522,7 +519,7 @@ function FormularioNueva({ dia, onCerrar, onGuardado }: PropsFormulario) {
         <p className="ayuda">
           {nueva
             ? 'El dinero sale de tu ahorro. La comisión apúntala aparte, como un gasto.'
-            : 'No se resta del ahorro: tu saldo inicial no debe incluirla.'}
+            : 'No se resta del ahorro, así que no la cuentes en el saldo inicial.'}
         </p>
         <label className="campo">
           Nombre
@@ -648,8 +645,8 @@ function HojaPosicion({
     >
       <div className="formulario">
         <p className="ayuda">
-          Vale {formatearEuros(estado.valor)}. Metido: {formatearEuros(estado.coste)}. Sin vender:{' '}
-          {ganancia(estado)}.{estado.realizado !== 0 && ` Ya vendido: ${conSigno(estado.realizado)}.`}
+          Vale {formatearEuros(estado.valor)} y has metido {formatearEuros(estado.coste)}: {ganancia(estado)}.
+          {estado.realizado !== 0 && ` Resultado de lo vendido: ${conSigno(estado.realizado)}.`}
         </p>
         <div className="segmentado segmentado-3" role="group" aria-label="Qué apuntar">
           <button type="button" aria-pressed={accion === 'aportar'} onClick={() => elegir('aportar')}>
@@ -707,7 +704,7 @@ function HojaPosicion({
           className="boton boton-peligro"
           disabled={enviando}
           titulo={`¿Borrar «${posicion.nombre}»?`}
-          detalle="Se borra con todos sus apuntes, y el ahorro se recalcula como si nunca hubiera existido. Si la has vendido, no la borres: apunta la venta."
+          detalle="Se borran también sus apuntes y el ahorro se recalcula como si no hubiera existido. Si la vendiste, apunta la venta en vez de borrarla."
           onConfirmar={() =>
             ejecutar(
               () => borrarPosicion(posicion.id),

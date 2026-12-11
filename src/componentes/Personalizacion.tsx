@@ -166,7 +166,7 @@ export function Aspecto() {
           ))}
         </div>
         <p className="ayuda">
-          El primero es lo que gastas y el segundo lo que entra. Con daltonismo, rojo y verde se confunden.
+          El primero, para gastos; el segundo, para ingresos. Con daltonismo, rojo y verde se confunden.
         </p>
       </div>
     </section>
@@ -216,9 +216,7 @@ export function Personalizacion() {
           // Sin elegir, se marca lo que el sistema ha decidido, que index.html ya ha aplicado.
           tema={{ ...tema, movimiento: sinMovimiento() ? 'reducido' : 'normal' }}
         />
-        <p className="ayuda">
-          Pasar página, abrir hojas y el resto del movimiento. Sin elegir, sigue al sistema.
-        </p>
+        <p className="ayuda">Pasar página, abrir hojas y demás. Sin elegir, sigue al sistema.</p>
       </section>
 
       <button type="button" className="boton" onClick={(e) => cambiar(TEMA_INICIAL, e.currentTarget)}>
