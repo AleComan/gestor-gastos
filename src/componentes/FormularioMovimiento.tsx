@@ -789,7 +789,8 @@ export function FormularioMovimiento({
                   ) : (
                     parteCentimos !== null && (
                       <span className="ayuda">
-                        Te devuelven {formatearEuros(totalCentimos - parteCentimos)}. Solo cuenta tu parte.
+                        Te devuelven {formatearEuros(totalCentimos - parteCentimos)}. Solo cuenta tu parte:
+                        cuando te lo devuelvan, no lo apuntes como ingreso.
                       </span>
                     )
                   )}
